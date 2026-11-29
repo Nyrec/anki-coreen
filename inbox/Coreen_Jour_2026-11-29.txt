@@ -1,0 +1,7 @@
+#separator:tab
+#html:true
+#deck:Coréen::Du jour
+#tags column:5
+망치다	to ruin, to mess up<br><i>gâcher, ruiner, rater</i>	시험을 망쳐서 기분이 안 좋아요.<br>I messed up my exam, so I'm in a bad mood.<br><i>J'ai raté mon examen, alors je ne suis pas de bonne humeur.</i>	[mangchida] Transitive: N을/를 망치다 (시험을 망치다 = to bomb an exam, 분위기를 망치다 = to spoil the mood). Related intransitive 망하다 = to fail, go bust.	quotidien::2026-11-29 동사 niveau::B1
+미처	(not) in time, (not) yet<br><i>pas encore, pas à temps (n'avoir pas eu le temps de)</i>	바빠서 미처 연락을 못 드렸어요.<br>I was busy, so I didn't get a chance to contact you.<br><i>J'étais très occupé, je n'ai pas pu vous contacter à temps.</i>	[micheo] Always used with a negative: 미처 못 V / 미처 V-지 못하다 (미처 생각하지 못했어요 = I hadn't thought of that).	quotidien::2026-11-29 부사 niveau::B1
+콘센트	power outlet, socket<br><i>prise électrique (murale)</i>	이 근처에 콘센트가 있어요?<br>Is there a power outlet around here?<br><i>Il y a une prise électrique près d'ici ?</i>	[konsenteu] Konglish (from 'concentric plug'). The plug itself is 플러그; 콘센트에 꽂다 = to plug into the socket.	quotidien::2026-11-29 명사 niveau::A2
