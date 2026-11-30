@@ -1,0 +1,7 @@
+#separator:tab
+#html:true
+#deck:Coréen::Du jour
+#tags column:5
+질리다	to get sick of, to be tired of<br><i>en avoir assez de, se lasser de</i>	매일 라면만 먹어서 이제 질렸어요.<br>I've eaten only ramen every day, so I'm sick of it now.<br><i>J'ai mangé des ramens tous les jours, j'en ai marre maintenant.</i>	[jillida] Takes 에 or 이/가 for the thing you're tired of (라면에 질리다). Usually used in the past tense 질렸어요. Compare 지겹다 (adjective: 'boring, tedious').	quotidien::2026-11-30 동사 niveau::B1
+바람을 쐬다	to get some fresh air<br><i>prendre l'air</i>	머리가 아파서 잠깐 밖에 나가서 바람 좀 쐬고 올게요.<br>I have a headache, so I'll step outside for some fresh air.<br><i>J'ai mal à la tête, je sors prendre l'air un moment.</i>	[barameul ssoeda] 쐬다 = to expose oneself to (wind, sunlight). Often shortened to 바람 쐬다 and also means 'to go out for a change of scenery' (바람 쐬러 가다).	quotidien::2026-11-30 표현 niveau::B1
+잔액	balance (remaining amount)<br><i>solde (compte, carte)</i>	교통카드 잔액이 부족해요.<br>My transit card balance is insufficient.<br><i>Le solde de ma carte de transport est insuffisant.</i>	[janaek] Hanja 殘額 ('remaining amount'); pronounced [자낵]. You'll hear 잔액이 부족합니다 at subway gates. Related: 잔돈 (small change), 충전하다 (to top up).	quotidien::2026-11-30 명사 niveau::B1
