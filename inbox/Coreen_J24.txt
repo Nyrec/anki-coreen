@@ -1,0 +1,20 @@
+#separator:tab
+#html:true
+#tags column:5
+#deck column:6
+심지어 -도 / 심지어 -까지	even (emphasis, adds a surprising extreme)	심지어 프랑스 사람들까지 파리 사람들이 무례하다고 말해요.<br>Even French people say that Parisians are rude.	심지어 comes first in the clause and is followed by 도 / 까지 on the surprising item.	cours::J24 회화 표현 niveau::B1	Coréen::Jihyeon::J24 · Free talk (-는 경향이 있다, 심지어)
+무례하다	to be rude, impolite	첫인상이 무례하다고 들었어요.<br>I heard that they come across as rude at first.	Hanja 無禮. Opposite: 예의 바르다. Noun: 무례 (rudeness).	cours::J24 회화 형용사 niveau::B1	Coréen::Jihyeon::J24 · Free talk (-는 경향이 있다, 심지어)
+오만하다	to be arrogant, haughty	프랑스 사람들은 오만하다고 많이 들었어요.<br>I've often heard that French people are arrogant.	Hanja 傲慢. Stronger and more formal than 거만하다 / 잘난 척하다.	cours::J24 회화 형용사 niveau::B2	Coréen::Jihyeon::J24 · Free talk (-는 경향이 있다, 심지어)
+첫인상	first impression	첫인상이 차갑다고 느꼈어요.<br>I felt the first impression was cold.	첫 (first) + 인상 (impression). 첫인상이 좋다/나쁘다 = to make a good/bad first impression.	cours::J24 회화 명사 niveau::B1	Coréen::Jihyeon::J24 · Free talk (-는 경향이 있다, 심지어)
+수도	capital city	세상의 모든 수도가 첫인상이 차가운 것 같아요.<br>I think people in all capital cities around the world seem cold at first.	Hanja 首都. 서울은 한국의 수도예요. Not to be confused with 수도 = water supply, or -(으)ㄹ 수도 있다.	cours::J24 회화 명사 niveau::A2	Coréen::Jihyeon::J24 · Free talk (-는 경향이 있다, 심지어)
+향수를 뿌리다	to spray perfume	프랑스 사람들이 향수를 많이 뿌린다고 들었어요.<br>I heard that French people wear a lot of perfume.	뿌리다 = to spray, to sprinkle, also to sow seeds. 향수를 뿌리다 is more natural than 입다/쓰다.	cours::J24 회화 표현 niveau::B1	Coréen::Jihyeon::J24 · Free talk (-는 경향이 있다, 심지어)
+중시하다	to value, to attach importance to	한국 사람들이 외모를 중시한다고 느꼈어요.<br>I felt that Koreans place a lot of importance on appearance.	Hanja 重視. Takes 을/를: 외모를 중시하다. Synonym: 중요하게 생각하다.	cours::J24 회화 동사 niveau::B2	Coréen::Jihyeon::J24 · Free talk (-는 경향이 있다, 심지어)
+-는 경향이 있다	to tend to, there is a tendency to	남쪽 사람들은 친절한 경향이 있어요.<br>People in the south tend to be friendly.	경향 (傾向) = tendency. A/V + -는/-(으)ㄴ 경향이 있다. Close to -는 편이다 but more formal.	cours::J24 회화 문법 niveau::B2	Coréen::Jihyeon::J24 · Free talk (-는 경향이 있다, 심지어)
+수줍음이 많다	to be shy, bashful	외국인들은 한국 사람들이 수줍음이 많다고 생각해요.<br>Foreigners think Koreans are shy.	Noun 수줍음 (shyness) from 수줍다. 수줍음을 타다 = to be easily shy. 부끄럼이 많다 is similar.	cours::J24 회화 표현 niveau::B2	Coréen::Jihyeon::J24 · Free talk (-는 경향이 있다, 심지어)
+친해지다	to become close, to get friendly	친해지면 소심하지 않아요.<br>Once you get to know them, they're not timid.	친하다 (close) + -아/어지다 (become). 친해지면 = once we become close.	cours::J24 회화 동사 niveau::A2	Coréen::Jihyeon::J24 · Free talk (-는 경향이 있다, 심지어)
+성형수술	plastic surgery	사람들은 한국 사람들이 성형수술을 많이 한다고 생각해요.<br>People think Koreans get a lot of plastic surgery.	Hanja 成形手術. Verb: 성형수술을 하다 / 받다. Often shortened to 성형.	cours::J24 회화 명사 niveau::B1	Coréen::Jihyeon::J24 · Free talk (-는 경향이 있다, 심지어)
+틀리다	to be wrong, to make a mistake	아니에요. 틀려요. 사실이 아니에요.<br>No. That's wrong. It's not true.	틀리다 = wrong/incorrect (answer, fact). 다르다 = different. 맞다 ↔ 틀리다.	cours::J24 회화 동사 niveau::A2	Coréen::Jihyeon::J24 · Free talk (-는 경향이 있다, 심지어)
+정원을 가꾸다	to tend a garden, to garden	남자는 물건을 잘 고치고 정원을 가꾼다고 생각해요.<br>People think men are good at fixing things and gardening.	정원 = garden, 가꾸다 = to cultivate, take care of (plants, appearance). 가꾸다 is also used for 몸, 얼굴.	cours::J24 회화 표현 niveau::B2	Coréen::Jihyeon::J24 · Free talk (-는 경향이 있다, 심지어)
+동의하다	to agree	저도 동의해요.<br>I agree too.	Hanja 同意. Takes 에: 그 의견에 동의해요. Softer in speech: 저도 그렇게 생각해요.	cours::J24 회화 동사 niveau::B1	Coréen::Jihyeon::J24 · Free talk (-는 경향이 있다, 심지어)
+사실이 아니다	to be not true, to be false	아니에요. 사실이 아니에요.<br>No. It's not true.	사실 = fact/truth; 사실이에요? = Is that true? Also adverb 사실 = actually.	cours::J24 회화 표현 niveau::A2	Coréen::Jihyeon::J24 · Free talk (-는 경향이 있다, 심지어)
+뺑오쇼콜라	pain au chocolat (also 쇼콜라틴)	남서쪽 사람들만 쇼콜라틴이라고 해요.<br>Only people in the southwest call it chocolatine.	Korean transliteration of French. Used in a regional-names debate: 뺑오쇼콜라 vs 쇼콜라틴.	cours::J24 회화 명사 niveau::B2	Coréen::Jihyeon::J24 · Free talk (-는 경향이 있다, 심지어)

@@ -1,0 +1,7 @@
+#separator:tab
+#html:true
+#deck:Coréen::Du jour
+#tags column:5
+조만간	soon, one of these days<br><i>bientôt, un de ces jours</i>	조만간 같이 밥 한번 먹어요.<br>Let's grab a meal together one of these days.<br><i>Allons manger ensemble un de ces jours.</i>	[jomangan] Sino-Korean 早晚間 (early-late-between). Typical friendly promise with 한번: 조만간 한번 봐요! Slightly vaguer than 곧.	quotidien::2026-12-01 부사 niveau::B1
+두근거리다	to pound, to flutter (heart)<br><i>battre fort (cœur), palpiter</i>	발표 전에 가슴이 너무 두근거려요.<br>My heart is pounding before the presentation.<br><i>Avant la présentation, mon cœur bat très fort.</i>	[dugeungeorida] From the onomatopoeia 두근두근 (thump-thump). Subject is usually 가슴이 or 심장이; works for nerves or excitement. Variant: 두근두근하다.	quotidien::2026-12-01 동사 niveau::B1
+반복하다	to repeat<br><i>répéter, refaire</i>	단어를 외우려면 여러 번 반복해야 해요.<br>To memorize words, you have to repeat them many times.<br><i>Pour retenir les mots, il faut les répéter plusieurs fois.</i>	[banbokhada] Hanja 反復. Noun 반복 (repetition); 반복해서 = repeatedly. For repeating words aloud, 다시 말하다 is more natural in speech.	quotidien::2026-12-01 동사 niveau::B1
