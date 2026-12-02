@@ -323,6 +323,8 @@ details.w summary .k{transition:color .12s}details.w[open] summary .k{color:var(
 @media (hover:hover){.tile,.cover,.sc,.voc,.gchip,.opt:not([disabled]){transition:transform .15s ease,box-shadow .15s ease}.tile:hover,.cover:hover,.sc:hover,.voc:hover,.gchip:hover,.opt:not([disabled]):hover{transform:translateY(-2px);box-shadow:0 12px 24px -16px rgba(0,0,0,.55)}}
 nav.tabs button[aria-current="page"] b{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--jjok) 30%,transparent)}
 ::selection{background:color-mix(in srgb,var(--jjok) 30%,transparent)}
+.calmbtn{width:100%;margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:2px}.hero .btn.calmbtn{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.55);box-shadow:none}.calmbtn small{font-weight:400;color:rgba(255,255,255,.82);font-size:13px}
+.mini.on{background:var(--jjok-soft);color:var(--jjok);border-color:var(--jjok)}
 /* parcours du jour */
 .path h2 b{margin-left:auto;color:var(--a1)}.path h2{display:flex;align-items:center;gap:6px}
 .steps{display:flex;flex-direction:column;gap:8px;margin-top:10px}
@@ -735,6 +737,7 @@ function vHome(){
     <div class="heroh"><span class="ko">${!todo&&L[0]?"오늘 목표 달성 ✓":"오늘의 목표"}</span><b>${todo?`Objectif du jour : encore ${todo} carte${todo>1?"s":""}`:(L[0]?"Objectif du jour atteint ✓":"Objectif du jour : rien pour l'instant")}</b><small class="count" style="display:block;margin:2px 0 6px">${catchingUp()?`따라잡기 · Mode rattrapage : ${dueAll()} révisions t'attendent, les nouveaux mots sont en pause jusqu'à ce qu'il en reste ${CATCHUP} ou moins.`:`복습 전부 + 새 단어 ${S.cfg.nw}개 · Toutes les révisions dues + ${S.cfg.nw} nouveaux mots`}</small><div class="week">${wk}</div></div></div>
     <div class="trio"><div><b>${st.newToday}</b><span><i class="ko">새 카드</i> nouvelles</span></div><div><b>${st.due}</b><span><i class="ko">복습</i> révisions</span></div><div><b>${L[0]}</b><span><i class="ko">완료</i> terminées</span></div></div>
     <button class="btn big" data-act="all-study">${todo?"복습하기 · Réviser":"새 카드 배우기 · Apprendre de nouvelles cartes"}</button>
+    ${todo?`<button class="btn ghost calmbtn" data-act="calm-study">✍️ 조용히 복습 · Réviser au calme<small>tu écoutes chaque mot et tu l'écris</small></button>`:""}
   </section>
   ${OFFLINE?tokWarn():""}
   ${pathHTML(st,L,nextS,nextP)}
@@ -849,10 +852,11 @@ function vStudy(s){
   const earOK=canPlay&&sndMode()!=="off"&&!!spoken(c.k),clz=clozeOf(c),wOK=canWrite(c);
   let dir="";
   if(s.dir==="ko")dir="";else if(s.dir==="fr")dir=wOK?"write":"fr";else if(s.dir==="ear")dir=earOK?"ear":"";else if(s.dir==="ctx")dir=clz?"ctx":"";
+  else if(s.calm&&wOK)dir=earOK?"dict":"write";
   else if(cs&&cs[1]>=3){const modes=[""];if(clz)modes.push("ctx");if(cs[1]>=7)modes.push(wOK?"write":c.p!=="gram"?"fr":"");if(earOK)modes.push("ear");dir=modes[cs[3]%modes.length]}
   const front=dir==="fr"?biH(c):dir==="ear"||dir==="ctx"?"":esc(c.k);
   const qn=s.queue.filter(k=>!S.c[k]).length,ql=s.queue.filter(k=>S.c[k]&&S.c[k][1]===0).length,qr=s.queue.length-qn-ql;
-  const head=`${backBtn()}<div class="study"><div class="meta"><span class="qc"><b style="color:var(--jjok)">${qn}</b> 새 카드 · <b style="color:var(--chija)">${ql}</b> 배우는 중 · <b style="color:var(--a1)">${qr}</b> 복습<br>nouvelles · en apprentissage · révisions</span><button class="mini" data-act="dir">${s.dir==="fr"?"번역 → 한국어 · Traduction → coréen":s.dir==="ko"?"한국어 → 번역 · Coréen → traduction":s.dir==="ear"?"듣기 → 뜻 · Écoute → sens":s.dir==="ctx"?"빈칸 · Phrase à trou":"방향 : 자동 · Sens : automatique"}</button>${canPlay?`<button class="mini snd ${sndMode()}" data-act="snd">${SND[sndMode()]}</button>`:""}${s.last?`<button class="mini" data-act="undo">되돌리기 · Annuler</button>`:""}</div>
+  const head=`${backBtn()}<div class="study"><div class="meta"><span class="qc"><b style="color:var(--jjok)">${qn}</b> 새 카드 · <b style="color:var(--chija)">${ql}</b> 배우는 중 · <b style="color:var(--a1)">${qr}</b> 복습<br>nouvelles · en apprentissage · révisions</span><button class="mini" data-act="dir">${s.dir==="fr"?"번역 → 한국어 · Traduction → coréen":s.dir==="ko"?"한국어 → 번역 · Coréen → traduction":s.dir==="ear"?"듣기 → 뜻 · Écoute → sens":s.dir==="ctx"?"빈칸 · Phrase à trou":"방향 : 자동 · Sens : automatique"}</button><button class="mini${s.calm?" on":""}" data-act="calm" aria-pressed="${!!s.calm}">${s.calm?"✍️ 조용히 · Au calme : écouter et écrire":"✍️ 조용히 · Au calme"}</button>${canPlay?`<button class="mini snd ${sndMode()}" data-act="snd">${SND[sndMode()]}</button>`:""}${s.last?`<button class="mini" data-act="undo">되돌리기 · Annuler</button>`:""}</div>
   <div class="bar sess" style="--c:var(--a1)"><i style="width:${s.done+s.queue.length?Math.round(100*s.done/(s.done+s.queue.length)):0}%"></i></div>`;
   const listen=(word,ex)=>canPlay?`<div class="actions center">${word&&spoken(c.k)?`<button class="mini" data-say="${esc(c.k)}">단어 듣기 · Écouter le mot</button>`:""}${ex&&c.x?`<button class="mini" data-say="${esc(c.x)}">문장 듣기 · Écouter la phrase</button>`:""}</div>`:"";
   const backSide=()=>`<div class="ans">${esc(c.f||c.e)}${c.f&&c.e&&c.f!==c.e?`<small>${esc(c.e)}</small>`:""}</div>${c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${esc(c.z||c.y||"")}</div>`:""}${c.n?`<div class="hint">${esc(c.n)}</div>`:""}`;
@@ -884,13 +888,16 @@ function vStudy(s){
   const tagR=`<span class="tag lvband ${c.l}">${cs&&cs[1]===0?"배우는 중 · En apprentissage":"복습 · Révision"} · ${courseLabel(c.c)} · ${c.l}</span>`;
   const gradesHTML=sug=>`<div class="grades two"><button class="grade g1${sug===1?" sugg":""}" data-grade="1"><small>revient dans cette série</small><span class="ko">몰랐어요</span>Je ne savais pas</button><button class="grade g3${sug===3?" sugg":""}" data-grade="3"><small>revient dans ${fmtIvl(nextIvl(cs,3))}</small><span class="ko">알았어요</span>${sug===3&&s.tw&&!s.tw.ok?"J'avais juste":"Je savais"}</button></div>`;
   // 3a) Écrire le mot en coréen : la production la plus proche de « parler », corrigée automatiquement.
-  if(dir==="write"){
+  // 3a bis) Au calme : écouter le mot et l'écrire, pour vérifier que l'oreille a bien entendu (même correction que 3a).
+  if(dir==="write"||dir==="dict"){
+    const ear=dir==="dict";
     if(!s.tw||s.tw.k!==c.k){s.tw={k:c.k,ans:"",ok:null};s.rev=false;s.t0=Date.now()}
     const w=s.tw,done=w.ok!=null,alt=exAlts(c)[0];
-    $("#view").innerHTML=`${head}<div class="flash">${tagR}<div class="big small">${biH(c)}</div>
-    ${done?`<div class="hint" style="font-weight:600;color:${w.ok?"var(--a1)":"var(--red)"}">${w.ok?"맞아요 · Juste":w.sim>=70?"거의 · Presque":"틀렸어요 · Faux"}</div>${w.ok?`<div class="big ko small">${esc(c.k)}</div>`:`<div class="dres" style="margin-top:6px"><small>정답 · La bonne réponse</small><p class="ko big2">${markText(alt,lcs(hang(alt),hang(w.ans)).ma)}</p><small>내 답 · Ta réponse</small><p class="ko">${w.ans.trim()?markText(w.ans,lcs(hang(alt),hang(w.ans)).mb):"—"}</p></div>`}${c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${esc(c.z||c.y||"")}</div>`:""}`:`<div class="hint">한국어로 쓰세요 · Écris le mot en coréen</div>`}</div>
+    $("#view").innerHTML=`${head}<div class="flash">${tagR}${ear?(done?`<div class="big small">${biH(c)}</div>`:`<button class="earbtn" data-say="${esc(spoken(c.k))}" aria-label="Réécouter">🔊</button><div class="actions center"><button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">천천히 · Lent</button></div>`):`<div class="big small">${biH(c)}</div>`}
+    ${done?`<div class="hint" style="font-weight:600;color:${w.ok?"var(--a1)":"var(--red)"}">${w.ok?"맞아요 · Juste":w.sim>=70?"거의 · Presque":"틀렸어요 · Faux"}</div>${w.ok?`<div class="big ko small">${esc(c.k)}</div>`:`<div class="dres" style="margin-top:6px"><small>정답 · La bonne réponse</small><p class="ko big2">${markText(alt,lcs(hang(alt),hang(w.ans)).ma)}</p><small>내 답 · Ta réponse</small><p class="ko">${w.ans.trim()?markText(w.ans,lcs(hang(alt),hang(w.ans)).mb):"—"}</p></div>`}${c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${esc(c.z||c.y||"")}</div>`:""}`:`<div class="hint">${ear?"듣고 쓰세요 · Écoute et écris le mot que tu entends":"한국어로 쓰세요 · Écris le mot en coréen"}</div>`}</div>
     <input id="twq" data-ko-ime class="ko dq" placeholder="한국어로 쓰세요" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(w.ans)}" ${done?"disabled":""}>${done?"":imeHelp()}
-    ${done?listen(true,true)+gradesHTML(w.ok?3:1)+`<p class="count keys">${w.ok?"":"Faute de frappe ou autre forme correcte ? Choisis « J'avais juste ». "}Espace pour valider le choix en surbrillance.</p>`:`<div class="actions"><button class="btn big" data-act="twcheck">확인 · Vérifier</button><button class="btn ghost" data-act="twskip">모르겠어요 · Je ne sais pas</button></div><p class="count keys">Entrée pour vérifier.${IME_DESK?"":" Il te faut le clavier coréen."}</p>`}</div>`;
+    ${done?listen(true,true)+gradesHTML(w.ok?3:1)+`<p class="count keys">${w.ok?"":"Faute de frappe ou autre forme correcte ? Choisis « J'avais juste ». "}Espace pour valider le choix en surbrillance.</p>`:`<div class="actions"><button class="btn big" data-act="twcheck">확인 · Vérifier</button><button class="btn ghost" data-act="twskip">모르겠어요 · Je ne sais pas</button></div><p class="count keys">Entrée pour vérifier.${ear?" Touche 🔊 pour réécouter autant de fois que tu veux.":""}${IME_DESK?"":" Il te faut le clavier coréen."}</p>`}</div>`;
+    if(ear&&!done&&s.spoken!==c.k+"|d"){s.spoken=c.k+"|d";speak(spoken(c.k))}
     if(!done){const i=$("#twq");setTimeout(()=>{try{i.focus()}catch(e){}},60);i.oninput=()=>{w.ans=i.value};i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();document.querySelector('[data-act="twcheck"]').click()}}}
     else if(canPlay&&sndMode()!=="off"&&s.spoken!==c.k+"|w"){s.spoken=c.k+"|w";sayCard(c)}
     return}
@@ -1035,7 +1042,7 @@ document.addEventListener("click",e=>{
     if(act==="back"){back();return}
     if(act==="more"){s.limit+=200;s.keepScroll=true;render();s.keepScroll=false;return}
     if(act==="study"||act==="quiz"){const cs=filtered(s);if(cs.length){s.scroll=$("#main").scrollTop;go({v:act,cards:cs})}return}
-    if(act==="all-study"){go({v:"study",cards:CARDS,recent:true,extra:stats(CARDS).due+stats(CARDS).newToday?0:10});return}
+    if(act==="all-study"||act==="calm-study"){go({v:"study",cards:CARDS,recent:true,calm:act==="calm-study",extra:stats(CARDS).due+stats(CARDS).newToday?0:10});return}
     if(act==="bulk"){if(!s.bulk){s.bulk=1;s.keepScroll=true;render();s.keepScroll=false;return}const cs=filtered(s).filter(isNew),t0=today();cs.forEach(c=>{S.c[c.k]=[t0+7+Math.floor(Math.random()*50),30,2.5,1,0]});save();s.bulk=0;s.keepScroll=true;render();s.keepScroll=false;return}
     if(act==="more-new"){s.extra=(s.extra||0)+10+Math.max(0,logToday()[3]-S.cfg.nw);delete s.queue;render();return}
     if(act==="nw-"||act==="nw+"){S.cfg.nw=Math.max(0,Math.min(100,S.cfg.nw+(act==="nw+"?5:-5)));save();s.keepScroll=true;render();s.keepScroll=false;return}
@@ -1053,6 +1060,7 @@ document.addEventListener("click",e=>{
     if(act==="mcq-next"&&s.v==="study"&&s.mq&&s.mq.pick!=null&&s.queue[0]===s.mq.k){const k=s.queue.shift(),dk=dstr(today()),ok=s.mq.opts[s.mq.pick].k===k;s.last={k,card:S.c[k]?S.c[k].slice():null,log:S.log[dk]?S.log[dk].slice():null,dk};
       const again=answer(k,ok?3:1,Date.now()-(s.t0||Date.now()));if(ok&&S.c[k]){S.c[k][5]=Math.min(2,(S.c[k][5]||0)+1);save()}
       s.last.again=again;s.mq=null;if(again)s.queue.splice(Math.min(s.queue.length,3+Math.floor(Math.random()*4)),0,k);else s.done++;render();return}
+    if(act==="calm"&&s.v==="study"){s.calm=!s.calm;s.rev=false;s.tw=null;s.spoken=null;render();return}
     if(act==="dir"){s.dir=!s.dir?"ko":s.dir==="ko"?"ctx":s.dir==="ctx"?"fr":s.dir==="fr"&&canPlay?"ear":"";s.rev=false;s.tw=null;render();return}
         if(act==="restart"){delete s.queue;delete s.qs;render();return}
     if(act==="next"){s.i++;s.pick=null;render();return}
