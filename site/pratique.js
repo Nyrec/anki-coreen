@@ -349,3 +349,13 @@ function imeHelp(){if(!IME_DESK)return "";const on=imeOn(),show=on&&S.cfg.kbd!==
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-act="ime-tog"],[data-act="kbd-tog"]');if(!b)return;e.stopPropagation();
   if(b.dataset.act==="ime-tog")S.cfg.ime=!imeOn();else S.cfg.kbd=S.cfg.kbd===false;save();
   imeRerender(document.activeElement&&document.activeElement.matches&&document.activeElement.matches("[data-ko-ime]")?document.activeElement:document.querySelector("[data-ko-ime]"))},true);
+// Boutons Vérifier / Je ne sais pas juste sous la case, sans avoir à défiler : l'antisèche du clavier passe en dessous.
+(()=>{const fix=()=>{document.querySelectorAll("#view [data-ko-ime]").forEach(inp=>{
+  const help=[];let n=inp.nextElementSibling;while(n&&(n.classList.contains("imebar")||n.classList.contains("kbd"))){help.push(n);n=n.nextElementSibling}
+  if(!help.length)return;let a=n;while(a&&!a.classList.contains("actions"))a=a.nextElementSibling;if(!a)return;
+  let after=a;if(after.nextElementSibling&&after.nextElementSibling.matches("p.count"))after=after.nextElementSibling;
+  help.forEach(h=>{after.after(h);after=h})})};
+  const v=document.getElementById("view");if(v)new MutationObserver(fix).observe(v,{childList:true});fix()})();
+// Tablette / téléphone : quand le clavier de l'écran s'ouvre, on garde les boutons visibles sous la case.
+document.addEventListener("focusin",e=>{const el=e.target;if(!el||!el.matches||!el.matches("#view [data-ko-ime]"))return;
+  setTimeout(()=>{let a=el.nextElementSibling;while(a&&!a.classList.contains("actions"))a=a.nextElementSibling;if(a){const r=a.getBoundingClientRect(),h=(window.visualViewport||{}).height||innerHeight;if(r.bottom>h)a.scrollIntoView({block:"end",behavior:"smooth"})}},350)});
