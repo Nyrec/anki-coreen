@@ -1,0 +1,7 @@
+#separator:tab
+#html:true
+#deck:Coréen::Du jour
+#tags column:5
+서먹하다	awkward, distant (between people)<br><i>être distant, gêné (dans une relation)</i>	오랜만에 만나서 처음에는 좀 서먹했어요.<br>We hadn't met in a long time, so it was a bit awkward at first.<br><i>On ne s'était pas vus depuis longtemps, alors au début c'était un peu froid entre nous.</i>	[seomeokhada] Describes a cool, uneasy distance between people (vs 어색하다, awkwardness in general). Common: 사이가 서먹하다, 서먹해지다 (to drift apart, e.g. after a fight).	quotidien::2026-12-02 형용사 niveau::B1
+도대체	on earth, what the heck<br><i>mais enfin, bon sang (dans une question)</i>	도대체 왜 이렇게 늦었어요?<br>Why on earth are you so late?<br><i>Mais pourquoi diable es-tu arrivé si tard ?</i>	[dodaeche] Hanja 都大體. Used in questions with 왜/뭐/어떻게 to show frustration or surprise. Shorter colloquial form: 대체.	quotidien::2026-12-02 부사 niveau::B1
+손잡이	handle; strap (on bus/subway)<br><i>poignée (porte, tasse, barre du métro)</i>	지하철이 흔들리니까 손잡이를 꼭 잡으세요.<br>The subway shakes, so hold on tight to the handle.<br><i>Le métro bouge, alors tenez bien la poignée.</i>	[sonjabi] 손 (hand) + 잡이 (from 잡다, to grab). Typical collocation: 손잡이를 잡다. Same pattern: 문손잡이 (doorknob).	quotidien::2026-12-02 명사 niveau::A2
