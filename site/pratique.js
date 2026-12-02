@@ -301,7 +301,9 @@ document.addEventListener("keydown",e=>{const s=cur();if(s.v!=="exam"||!s.qs||e.
    Si un clavier coréen du système est déjà actif, on ne touche à rien. Sur téléphone et tablette : clavier du système. */
 // Ordinateur repéré par la souris… ou, si le navigateur ne le dit pas (PC tactile, Brave, iPad avec clavier),
 // dès la première vraie touche de clavier physique tapée dans une case coréenne (retenu sur cet appareil).
-let IME_DESK=(()=>{try{return matchMedia("(hover:hover) and (pointer:fine)").matches||localStorage.getItem("hgn-kbd")==="1"}catch(e){return false}})();
+// Téléphone et tablette (iPhone, iPad, Android) : jamais — on y utilise le clavier coréen de l'appareil.
+const TOUCH_OS=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+let IME_DESK=!TOUCH_OS&&(()=>{try{return matchMedia("(hover:hover) and (pointer:fine)").matches||localStorage.getItem("hgn-kbd")==="1"}catch(e){return false}})();
 function imeRerender(el){const all=[...document.querySelectorAll("[data-ko-ime]")],i=all.indexOf(el),val=el?el.value:null,s=cur();s.keepScroll=true;render();s.keepScroll=false;
   const n=document.querySelectorAll("[data-ko-ime]")[i<0?0:i];if(n&&val!=null&&!n.disabled){n.value=val;n._seq=[...val];n.dispatchEvent(new Event("input",{bubbles:true}));n.focus();try{n.setSelectionRange(val.length,val.length)}catch(e){}}}
 const imeOn=()=>IME_DESK&&S.cfg.ime!==false;
@@ -329,7 +331,7 @@ function hCompose(seq){let out="",c="",v="",f=[];
 function imeSet(el,seq){el._seq=seq;el._ime=true;el.value=hCompose(seq);try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}el.dispatchEvent(new Event("input",{bubbles:true}));el._ime=false}
 document.addEventListener("keydown",e=>{const el=e.target;
   if(!el||!el.matches||!el.matches("[data-ko-ime]")||el.disabled)return;
-  if(!IME_DESK&&/^Key[A-Z]$/.test(e.code)&&e.key.length===1&&!e.isComposing&&!e.ctrlKey&&!e.metaKey){IME_DESK=true;try{localStorage.setItem("hgn-kbd","1")}catch(x){}setTimeout(()=>imeRerender(el),0)}
+  if(!IME_DESK&&!TOUCH_OS&&/^Key[A-Z]$/.test(e.code)&&e.key.length===1&&!e.isComposing&&!e.ctrlKey&&!e.metaKey){IME_DESK=true;try{localStorage.setItem("hgn-kbd","1")}catch(x){}setTimeout(()=>imeRerender(el),0)}
   if(!imeOn())return;
   if(e.isComposing||e.key==="Process"||e.ctrlKey||e.metaKey||e.altKey)return; // clavier coréen du système actif, ou raccourci
   if(el.selectionStart!==el.value.length||el.selectionEnd!==el.value.length)return; // curseur au milieu : on laisse faire
