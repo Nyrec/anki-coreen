@@ -54,9 +54,9 @@ function lcs(a,b){const n=a.length,m=b.length,d=Array.from({length:n+1},()=>new 
   return {len:d[0][0],ma,mb}}
 function markText(text,set){let k=-1;return [...text].map(ch=>/[가-힣]/.test(ch)?(k++,`<span class="${set.has(k)?"okc":"bad"}">${esc(ch)}</span>`):esc(ch)).join("")}
 function dPool(s){const ok=c=>(!s.lv||lvKey(c)===s.lv);
-  const p=s.mode==="mot"?CARDS.filter(c=>ok(c)&&c.p!=="gram"&&spoken(c.k)&&spoken(c.k).length>=2):CARDS.filter(c=>ok(c)&&c.x&&/^[가-힣 ,.?!~]+$/.test(c.x)&&c.x.length<=38);
+  const p=s.mode==="mot"?CARDS.filter(c=>ok(c)&&c.p!=="gram"&&sp(c)&&sp(c).length>=2):CARDS.filter(c=>ok(c)&&c.x&&/^[가-힣 ,.?!~]+$/.test(c.x)&&c.x.length<=38);
   const seen=shuffle(p.filter(c=>S.c[c.k])),rest=shuffle(p.filter(c=>!S.c[c.k]));return seen.concat(rest).slice(0,10)}
-const dText=(s,c)=>s.mode==="mot"?spoken(c.k):c.x;
+const dText=(s,c)=>s.mode==="mot"?sp(c):c.x;
 function vDictee(s){
   s.mode=s.mode||"phrase";
   if(!s.items){
@@ -216,7 +216,7 @@ function exLearned(){const t=today(),out=[];
   for(const k in S.c){const c=CARDIDX[k],s=S.c[k];if(!c||!s)continue;const f=fState(s);
     out.push({c,learned:s[1]>0&&stage(k)>=2,r:f?fR(Math.max(0,t-f[2]),f[0]*fmul()):0})}
   return out}
-const exAlts=c=>spoken(c.k).split(/\s*,\s*/).filter(Boolean);
+const exAlts=c=>sp(c).split(/\s*,\s*/).filter(Boolean);
 function exBuild(){
   const all=exLearned();let pool=all.filter(x=>x.learned),note="";
   if(pool.length<10){note=`Tu n'as que ${pool.length} carte${pool.length>1?"s":""} vraiment apprise${pool.length>1?"s":""} : le test est complété avec des cartes encore en apprentissage.`;pool=all}
@@ -224,7 +224,7 @@ function exBuild(){
   const weak=pool.slice().sort((a,b)=>a.r-b.r).slice(0,5),rest=shuffle(pool.filter(x=>!weak.includes(x))).slice(0,10-weak.length);
   const cards=shuffle(weak.concat(rest).map(x=>x.c));
   const want=shuffle(["write","write","write","write","recall","recall","recall","ear","ear","ear"]);
-  const canW=c=>c.p!=="gram"&&!!spoken(c.k)&&!!(c.f||c.e),canE=c=>canPlay&&!!spoken(c.k)&&!!mcqOpts(c,CARDS);
+  const canW=c=>c.p!=="gram"&&!!sp(c)&&!!(c.f||c.e),canE=c=>canPlay&&!!sp(c)&&!!mcqOpts(c,CARDS);
   const qs=cards.map((c,i)=>{let ty=want[i]||"recall";if(ty==="write"&&!canW(c))ty="recall";if(ty==="ear"&&!canE(c))ty=mcqOpts(c,CARDS)?"mcq":"recall";
     return {c,ty,opts:ty==="ear"||ty==="mcq"?mcqOpts(c,CARDS):null,ok:null,ans:"",sim:null}});
   return {qs,note}}
@@ -267,8 +267,8 @@ function vExam(s){
   }
   $("#view").innerHTML=top+body+`</div>`;
   if(q.ty==="write"&&!done){const i=$("#exq");setTimeout(()=>{try{i.focus()}catch(e){}},60);i.oninput=()=>{q.ans=i.value};i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();document.querySelector('[data-act="excheck"]').click()}}}
-  if(q.ty==="ear"&&!done&&s.played!==s.i){s.played=s.i;setTimeout(()=>speak(spoken(c.k)),250)}
-  if(done&&canPlay&&s.said!==s.i&&spoken(c.k)&&q.ty!=="ear"){s.said=s.i;speak(spoken(c.k))}
+  if(q.ty==="ear"&&!done&&s.played!==s.i){s.played=s.i;setTimeout(()=>speak(sp(c)),250)}
+  if(done&&canPlay&&s.said!==s.i&&sp(c)&&q.ty!=="ear"){s.said=s.i;speak(sp(c))}
 }
 function exCheck(q){const A=hang(q.ans||"").join("");
   const alts=exAlts(q.c).map(a=>hang(a).join(""));
@@ -285,7 +285,7 @@ document.addEventListener("click",e=>{const s=cur();if(s.v!=="exam")return;const
   if(a==="exfix"){q.ok=true;render();return}
   if(a==="exflip"){s.rev=true;render();return}
   if(a==="exyes"||a==="exno"){q.ok=a==="exyes";render();return}
-  if(a==="explay"){speak(spoken(q.c.k));return}
+  if(a==="explay"){speak(sp(q.c));return}
   if(a==="exnext"){s.i++;s.rev=false;render();return}
 },true);
 document.addEventListener("keydown",e=>{const s=cur();if(s.v!=="exam"||!s.qs||e.target.matches("input,textarea")||e.metaKey||e.ctrlKey)return;

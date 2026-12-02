@@ -7,6 +7,14 @@ Les fichiers déjà présents dans --dir ne sont pas refaits.
 """
 import argparse, asyncio, json, os, sys
 VOICES = {"hyunsu": "ko-KR-HyunsuMultilingualNeural", "sunhi": "ko-KR-SunHiNeural", "injoon": "ko-KR-InJoonNeural"}
+# « hyunsu@ko » : même voix, mais le document SSML annonce le coréen (edge-tts écrit xml:lang='en-US' en dur).
+# Sans ça, la voix multilingue lit parfois un mot court comme un mot étranger (accent, mauvaise syllabe).
+def _force_korean():
+    import edge_tts.communicate as ec
+    if getattr(ec.mkssml, "_ko", False): return
+    orig = ec.mkssml
+    def mk(*args, **kw): return orig(*args, **kw).replace("xml:lang='en-US'", "xml:lang='ko-KR'")
+    mk._ko = True; ec.mkssml = mk
 ap = argparse.ArgumentParser()
 ap.add_argument("--todo", required=True); ap.add_argument("--dir", required=True)
 ap.add_argument("--max", type=int, default=6000); ap.add_argument("--jobs", type=int, default=6)
@@ -19,6 +27,7 @@ async def one(sem, voice, text, fn):
     global ok, ko
     import edge_tts
     path = os.path.join(a.dir, fn); tmp = path + ".part"
+    voice = voice.split("@")[0]; _force_korean()
     async with sem:
         for attempt in range(4):
             try:

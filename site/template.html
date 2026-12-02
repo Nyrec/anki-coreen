@@ -486,13 +486,13 @@ const isDue=c=>!!S.c[c.k]&&S.c[c.k][0]<=today();
 const logToday=()=>S.log[dstr(today())]||[0,0,0,0];
 const stage=k=>!S.c[k]?-1:S.c[k][5]==null?2:S.c[k][5];
 // Phrase à trou : on cherche le mot (ou son radical, pour les verbes conjugués) dans la phrase d'exemple.
-function clozeOf(c){if(!c.x||c.p==="gram")return null;const w=(spoken(c.k)||"").split(", ")[0];if(!w)return null;
+function clozeOf(c){if(!c.x||c.p==="gram")return null;const w=(sp(c)||"").split(", ")[0];if(!w)return null;
   const stem=w.length>1&&/다$/.test(w)?w.slice(0,-1):w,minL=stem.length===1?1:2;
   for(let L=stem.length;L>=minL;L--){const p=stem.slice(0,L);let i=c.x.indexOf(p);
     if(L===1)while(i>0&&c.x[i-1]!==" ")i=c.x.indexOf(p,i+1); // un seul caractère : seulement en début de mot
     if(i>=0)return {pre:c.x.slice(0,i),mid:p,post:c.x.slice(i+L)}}
   return null}
-const canWrite=c=>c.p!=="gram"&&!!spoken(c.k)&&!!(c.f||c.e);
+const canWrite=c=>c.p!=="gram"&&!!sp(c)&&!!(c.f||c.e);
 // Quatre choix : la bonne réponse et trois pièges plausibles. On préfère les mots qu'on confond vraiment :
 // même thème, même cours, même nature (nom, verbe…), syllabes en commun, longueur proche. On écarte les quasi-synonymes.
 function mcqOpts(c,cards){
@@ -650,15 +650,23 @@ if(canSpeak){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){
 const canPlay=canSpeak||HAS_AUDIO;
 function fnv(str,seed){let h=seed>>>0;for(const x of new TextEncoder().encode(str)){h^=x;h=Math.imul(h,16777619)>>>0}return h.toString(16).padStart(8,"0")}
 const afile=(v,t)=>"audio/"+fnv(v+"|"+t,2166136261)+fnv(v+"|"+t,84696351)+".mp3";
+// Fichier audio d'un texte : même règle que build.py (akey). Les textes courts (≤ 6 syllabes : mots, expressions)
+// sont enregistrés en forçant le coréen (« @ko ») : la voix multilingue Hyunsu les lisait parfois avec un accent étranger.
+const anorm=t=>spoken(t)||String(t);
+function akey(v,t){const n=anorm(t),syl=(n.match(/[가-힣]/g)||[]).length;return [syl&&syl<=6?v+"@ko":v,n]}
 // Texte prononçable d'une entrée de carte : sans parenthèses, « / » lu comme une virgule. Vide si ce n'est pas du coréen pur (structure de grammaire).
-function spoken(t){const c=t.replace(/\(.*?\)/g,"").replace(/\s*[\/↔]\s*/g,", ").trim();return /^[가-힣 ,?.!~]+$/.test(c)?c:""}
+// « 배 (교통) » → 배 (précision finale retirée) ; « (으)로 », « 약이 (잘) 듣다» → parenthèses enlevées, contenu gardé ;
+// « / », « ↔ », « ~ » entre deux mots → virgule (petite pause) ; « ~ » final retiré.
+function spoken(t){const c=String(t).replace(/\s+\([^()]*\)\s*$/,"").replace(/[()]/g,"").replace(/\s*~\s*$/,"").replace(/\s*[\/↔~]\s*/g,", ").replace(/\s+/g," ").trim();return /[가-힣]/.test(c)&&/^[가-힣 ,?.!]+$/.test(c)?c:""}
+// Ce qu'on prononce pour le mot d'une carte : rien pour la grammaire (une terminaison seule sonne faux : on fait entendre l'exemple).
+const sp=c=>c.p==="gram"?"":spoken(c.k);
 function stopAudio(){try{if(player){player.onended=null;player.onerror=null;player.pause();player=null}if(canSpeak)speechSynthesis.cancel()}catch(e){}}
 function speak(t,voice,onend){
   stopAudio();let done=false;const rate=S.cfg.slow?.8:1;
   const tts=()=>{if(done)return;done=true;if(!canSpeak){if(onend)onend();return}
-    try{const u=new SpeechSynthesisUtterance(t.replace(/\(.*?\)|[\/~]/g," "));u.lang="ko-KR";if(KV)u.voice=KV;u.rate=.9*rate;if(onend){u.onend=onend;u.onerror=onend}speechSynthesis.speak(u)}catch(e){if(onend)onend()}};
+    try{const u=new SpeechSynthesisUtterance(anorm(t).replace(/\(.*?\)|[\/~]/g," "));u.lang="ko-KR";if(KV)u.voice=KV;u.rate=.9*rate;if(onend){u.onend=onend;u.onerror=onend}speechSynthesis.speak(u)}catch(e){if(onend)onend()}};
   if(!HAS_AUDIO){tts();return}
-  try{const a=new Audio(afile(voice||"hyunsu",t));a.playbackRate=rate;a.onended=()=>{if(onend)onend()};a.onerror=tts;player=a;const p=a.play();if(p&&p.catch)p.catch(tts)}catch(e){tts()}
+  try{const a=new Audio(afile(...akey(voice||"hyunsu",t)));a.playbackRate=rate;a.onended=()=>{if(onend)onend()};a.onerror=tts;player=a;const p=a.play();if(p&&p.catch)p.catch(tts)}catch(e){tts()}
 }
 // Ce qu'on fait entendre pour une carte : le mot s'il se prononce, sinon la phrase d'exemple.
 const sndMode=()=>S.cfg.snd||(S.cfg.auto===false?"off":"front");
@@ -673,7 +681,7 @@ function sayDev(t,role,onend){stopAudio();try{const sc=v=>(/premium/i.test(v.nam
   u.pitch=fit?(role==="injoon"?.9:1):(male?(role==="injoon"?.72:.82):1.12);if(onend){u.onend=onend;u.onerror=onend}speechSynthesis.speak(u)}catch(e){if(onend)onend()}}
 function sayStory(t,role,onend){if(storyDev())sayDev(t,role,onend);else speak(t,role,onend)}
 const kf=s=>{s=String(s||"");const i=s.indexOf(" ~ ");return i<0?[s,""]:[s.slice(0,i),s.slice(i+3)]};
-function sayCard(c){if(spoken(c.k))speak(c.k);else if(c.x)speak(c.x)}
+function sayCard(c){if(sp(c))speak(sp(c));else if(c.x)speak(c.x)}
 function themeCards(key){return key.startsWith("p:")?CARDS.filter(c=>c.p===key.slice(2)):CARDS.filter(c=>c.t&&c.t.includes(key))}
 function courseOf(id){return COURSES.find(c=>c.id===id)}
 function courseLabel(id){return id==="jour"?"Mots du jour":id==="moi"?"Mon journal":id}
@@ -815,7 +823,7 @@ function cardBody(c){
    ${c.x?`<div class="ex"><div class="ko">${esc(c.x)}</div>${c.y?`<span>${esc(c.y)}</span>`:""}${c.z?`<span>${esc(c.z)}</span>`:""}</div>`:""}
    ${c.n?`<div class="note">${esc(c.n)}</div>`:""}
    <div class="meta"><span class="lvl ${c.l}">${c.l}</span><button class="mini" data-course="${c.c}">${courseLabel(c.c)}${c.d?" · "+c.d.slice(5):""}</button>
-   ${canPlay?`${spoken(c.k)?`<button class="mini" data-say="${esc(c.k)}">단어 듣기 · Écouter le mot</button>`:""}${c.x?`<button class="mini" data-say="${esc(c.x)}">문장 듣기 · Écouter la phrase</button>`:""}`:""}
+   ${canPlay?`${sp(c)?`<button class="mini" data-say="${esc(sp(c))}">단어 듣기 · Écouter le mot</button>`:""}${c.x?`<button class="mini" data-say="${esc(c.x)}">문장 듣기 · Écouter la phrase</button>`:""}`:""}
    <button class="mini" data-node="m:${esc(c.k)}">뇌 · Liens</button><button class="mini" data-known="${esc(c.k)}">${known.has(c.k)?"Remettre à zéro":"Je connais déjà"}</button>${S.c[c.k]?`<span class="count">${S.c[c.k][1]===0?"en apprentissage":"prochaine révision dans "+fmtIvl(Math.max(1,S.c[c.k][0]-today()))}</span>`:""}</div></div>`;
 }
 function vDeck(s){
@@ -849,7 +857,7 @@ function vStudy(s){
   // Sens automatique : reconnaissance, puis production (traduction → coréen) et écoute seule quand la carte est acquise.
   // Rappel libre, cartes acquises (intervalle ≥ 3 j) : on fait tourner les formes de rappel pour que le mot soit utilisable,
   // pas seulement reconnu : coréen → sens, phrase à trou (le mot dans son contexte), écrire le mot en coréen (≥ 7 j), écoute seule.
-  const earOK=canPlay&&sndMode()!=="off"&&!!spoken(c.k),clz=clozeOf(c),wOK=canWrite(c);
+  const earOK=canPlay&&sndMode()!=="off"&&!!sp(c),clz=clozeOf(c),wOK=canWrite(c);
   let dir="";
   if(s.dir==="ko")dir="";else if(s.dir==="fr")dir=wOK?"write":"fr";else if(s.dir==="ear")dir=earOK?"ear":"";else if(s.dir==="ctx")dir=clz?"ctx":"";
   else if(s.calm&&wOK)dir=earOK?"dict":"write";
@@ -858,7 +866,7 @@ function vStudy(s){
   const qn=s.queue.filter(k=>!S.c[k]).length,ql=s.queue.filter(k=>S.c[k]&&S.c[k][1]===0).length,qr=s.queue.length-qn-ql;
   const head=`${backBtn()}<div class="study"><div class="meta"><span class="qc"><b style="color:var(--jjok)">${qn}</b> 새 카드 · <b style="color:var(--chija)">${ql}</b> 배우는 중 · <b style="color:var(--a1)">${qr}</b> 복습<br>nouvelles · en apprentissage · révisions</span><button class="mini" data-act="dir">${s.dir==="fr"?"번역 → 한국어 · Traduction → coréen":s.dir==="ko"?"한국어 → 번역 · Coréen → traduction":s.dir==="ear"?"듣기 → 뜻 · Écoute → sens":s.dir==="ctx"?"빈칸 · Phrase à trou":"방향 : 자동 · Sens : automatique"}</button><button class="mini${s.calm?" on":""}" data-act="calm" aria-pressed="${!!s.calm}">${s.calm?"✍️ 조용히 · Au calme : écouter et écrire":"✍️ 조용히 · Au calme"}</button>${canPlay?`<button class="mini snd ${sndMode()}" data-act="snd">${SND[sndMode()]}</button>`:""}${s.last?`<button class="mini" data-act="undo">되돌리기 · Annuler</button>`:""}</div>
   <div class="bar sess" style="--c:var(--a1)"><i style="width:${s.done+s.queue.length?Math.round(100*s.done/(s.done+s.queue.length)):0}%"></i></div>`;
-  const listen=(word,ex)=>canPlay?`<div class="actions center">${word&&spoken(c.k)?`<button class="mini" data-say="${esc(c.k)}">단어 듣기 · Écouter le mot</button>`:""}${ex&&c.x?`<button class="mini" data-say="${esc(c.x)}">문장 듣기 · Écouter la phrase</button>`:""}</div>`:"";
+  const listen=(word,ex)=>canPlay?`<div class="actions center">${word&&sp(c)?`<button class="mini" data-say="${esc(sp(c))}">단어 듣기 · Écouter le mot</button>`:""}${ex&&c.x?`<button class="mini" data-say="${esc(c.x)}">문장 듣기 · Écouter la phrase</button>`:""}</div>`:"";
   const backSide=()=>`<div class="ans">${esc(c.f||c.e)}${c.f&&c.e&&c.f!==c.e?`<small>${esc(c.e)}</small>`:""}</div>${c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${esc(c.z||c.y||"")}</div>`:""}${c.n?`<div class="hint">${esc(c.n)}</div>`:""}`;
   const stg=stage(c.k);
   // 1) Découverte : un mot jamais vu n'est pas un test. On montre tout, on écoute, on répète à voix haute.
@@ -893,11 +901,11 @@ function vStudy(s){
     const ear=dir==="dict";
     if(!s.tw||s.tw.k!==c.k){s.tw={k:c.k,ans:"",ok:null};s.rev=false;s.t0=Date.now()}
     const w=s.tw,done=w.ok!=null,alt=exAlts(c)[0];
-    $("#view").innerHTML=`${head}<div class="flash">${tagR}${ear?(done?`<div class="big small">${biH(c)}</div>`:`<button class="earbtn" data-say="${esc(spoken(c.k))}" aria-label="Réécouter">🔊</button><div class="actions center"><button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">천천히 · Lent</button></div>`):`<div class="big small">${biH(c)}</div>`}
+    $("#view").innerHTML=`${head}<div class="flash">${tagR}${ear?(done?`<div class="big small">${biH(c)}</div>`:`<button class="earbtn" data-say="${esc(sp(c))}" aria-label="Réécouter">🔊</button><div class="actions center"><button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">천천히 · Lent</button></div>`):`<div class="big small">${biH(c)}</div>`}
     ${done?`<div class="hint" style="font-weight:600;color:${w.ok?"var(--a1)":"var(--red)"}">${w.ok?"맞아요 · Juste":w.sim>=70?"거의 · Presque":"틀렸어요 · Faux"}</div>${w.ok?`<div class="big ko small">${esc(c.k)}</div>`:`<div class="dres" style="margin-top:6px"><small>정답 · La bonne réponse</small><p class="ko big2">${markText(alt,lcs(hang(alt),hang(w.ans)).ma)}</p><small>내 답 · Ta réponse</small><p class="ko">${w.ans.trim()?markText(w.ans,lcs(hang(alt),hang(w.ans)).mb):"—"}</p></div>`}${c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${esc(c.z||c.y||"")}</div>`:""}`:`<div class="hint">${ear?"듣고 쓰세요 · Écoute et écris le mot que tu entends":"한국어로 쓰세요 · Écris le mot en coréen"}</div>`}</div>
     <input id="twq" data-ko-ime class="ko dq" placeholder="한국어로 쓰세요" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(w.ans)}" ${done?"disabled":""}>${done?"":imeHelp()}
     ${done?listen(true,true)+gradesHTML(w.ok?3:1)+`<p class="count keys">${w.ok?"":"Faute de frappe ou autre forme correcte ? Choisis « J'avais juste ». "}Espace pour valider le choix en surbrillance.</p>`:`<div class="actions"><button class="btn big" data-act="twcheck">확인 · Vérifier</button><button class="btn ghost" data-act="twskip">모르겠어요 · Je ne sais pas</button></div><p class="count keys">Entrée pour vérifier.${ear?" Touche 🔊 pour réécouter autant de fois que tu veux.":""}${IME_DESK?"":" Il te faut le clavier coréen."}</p>`}</div>`;
-    if(ear&&!done&&s.spoken!==c.k+"|d"){s.spoken=c.k+"|d";speak(spoken(c.k))}
+    if(ear&&!done&&s.spoken!==c.k+"|d"){s.spoken=c.k+"|d";speak(sp(c))}
     if(!done){const i=$("#twq");setTimeout(()=>{try{i.focus()}catch(e){}},60);i.oninput=()=>{w.ans=i.value};i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();document.querySelector('[data-act="twcheck"]').click()}}}
     else if(canPlay&&sndMode()!=="off"&&s.spoken!==c.k+"|w"){s.spoken=c.k+"|w";sayCard(c)}
     return}
@@ -916,10 +924,10 @@ function vStudy(s){
   $("#view").innerHTML=`${head}
   <div class="flash" data-act="flip" role="button" tabindex="0"><span class="tag lvband ${c.l}">${!cs?"새 카드 · Nouvelle carte":cs[1]===0?"배우는 중 · En apprentissage":"복습 · Révision"} · ${courseLabel(c.c)} · ${c.l}</span>${dir==="ear"&&!s.rev?`<button class="earbtn" data-say="${esc(c.k)}" aria-label="Réécouter">🔊</button><div class="hint">듣고 뜻을 떠올려 보세요 · Écoute et retrouve le sens</div>`:`<div class="big${dir==="fr"||c.k.length>9?" small":""}${dir==="fr"?"":" ko"}">${dir==="ear"?esc(c.k):front}</div>`}
   ${s.rev?`${dir==="ear"?"":"<hr>"}${dir==="fr"?`<div class="big ko small">${esc(c.k)}</div>`:`<div class="ans">${esc(c.f||c.e)}${c.f?`<small>${esc(c.e)}</small>`:""}</div>`}${c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${esc(c.z||c.y||"")}</div>`:""}${c.n?`<div class="hint">${esc(c.n)}</div>`:""}`:`<div class="hint">Touche la carte pour voir la réponse</div>`}</div>
-  ${canPlay?`<div class="actions center">${spoken(c.k)&&(s.rev||dir!=="fr")?`<button class="mini" data-say="${esc(c.k)}">단어 듣기 · Écouter le mot</button>`:""}${s.rev&&c.x?`<button class="mini" data-say="${esc(c.x)}">문장 듣기 · Écouter la phrase</button>`:""}</div>`:""}
+  ${canPlay?`<div class="actions center">${sp(c)&&(s.rev||dir!=="fr")?`<button class="mini" data-say="${esc(sp(c))}">단어 듣기 · Écouter le mot</button>`:""}${s.rev&&c.x?`<button class="mini" data-say="${esc(c.x)}">문장 듣기 · Écouter la phrase</button>`:""}</div>`:""}
   ${s.rev?`<div class="grades two"><button class="grade g1" data-grade="1"><small>revient dans cette série</small><span class="ko">몰랐어요</span>Je ne savais pas</button><button class="grade g3" data-grade="3"><small>revient dans ${fmtIvl(nextIvl(cs,3))}</small><span class="ko">알았어요</span>Je savais</button></div>`:`<button class="btn big" data-act="flip">답 보기 · Voir la réponse</button>`}
   <p class="count keys">${s.rev?"Glisse la carte à droite si tu savais, à gauche sinon. Au clavier : → ou Espace, ←, Z pour annuler, R pour réécouter.":"Au clavier : Espace pour voir la réponse."}</p></div>`;
-  if(canPlay&&sndMode()!=="off"){const key=c.k+"|"+s.queue.length+"|"+(s.rev?1:0);if(s.spoken!==key){s.spoken=key;const m=sndMode();if(dir==="ear"&&!s.rev)speak(spoken(c.k));else if(m==="front"&&!s.rev&&dir!=="fr")sayCard(c);if(s.rev&&(m==="back"||dir==="fr"))sayCard(c)}}
+  if(canPlay&&sndMode()!=="off"){const key=c.k+"|"+s.queue.length+"|"+(s.rev?1:0);if(s.spoken!==key){s.spoken=key;const m=sndMode();if(dir==="ear"&&!s.rev)speak(sp(c));else if(m==="front"&&!s.rev&&dir!=="fr")sayCard(c);if(s.rev&&(m==="back"||dir==="fr"))sayCard(c)}}
 }
 
 /* ---------- quiz ---------- */

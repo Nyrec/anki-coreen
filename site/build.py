@@ -207,8 +207,14 @@ def fnv(text,seed):
     return '%08x'%h
 def afile(voice,text): k=voice+'|'+text; return fnv(k,2166136261)+fnv(k,84696351)+'.mp3'
 def spoken(t):
-    c=re.sub(r'\s*[/↔]\s*',', ',re.sub(r'\(.*?\)','',t)).strip()
-    return c if re.match(r'^[가-힣 ,?.!~]+$',c) else ''
+    # même règle que spoken() dans template.html
+    c=re.sub(r'\s+\([^()]*\)\s*$','',str(t)); c=re.sub(r'[()]','',c); c=re.sub(r'\s*~\s*$','',c)
+    c=re.sub(r'\s*[/↔~]\s*',', ',c); c=re.sub(r'\s+',' ',c).strip()
+    return c if re.search(r'[가-힣]',c) and re.match(r'^[가-힣 ,?.!]+$',c) else ''
+def akey(voice,text):
+    # même règle que akey() dans template.html : textes courts enregistrés en forçant le coréen (voix « @ko »)
+    n=spoken(text) or str(text); syl=len(re.findall(r'[가-힣]',n))
+    return (voice+'@ko' if 0<syl<=6 else voice), n
 def parse_pods(path):
     out=[];cur=None
     for raw in open(path,encoding='utf-8'):
@@ -221,15 +227,15 @@ def parse_pods(path):
 PODS=parse_pods(os.path.join(HERE,'podcasts.txt'))
 old_short=json.loads(open(os.path.join(HERE,'short_stories.json'),encoding='utf-8').read())
 todo=[];seen_a=set()
-def want(voice,key,say):
-    f=afile(voice,key)
-    if f not in seen_a: seen_a.add(f); todo.append([voice,say,f])
+def want(voice,key,say=None):
+    v,n=akey(voice,key); f=afile(v,n)
+    if f not in seen_a: seen_a.add(f); todo.append([v,n,f])
 for pd in PODS:
     f=afile(pd['v'],'pod:'+pd['id']); seen_a.add(f); todo.append([pd['v'],' '.join(l[0] for l in pd['lines']),f])
 for st in SERIES:
     for spk,ko,fr,en in st['lines']: want(SPK.get(spk,'hyunsu'),ko,ko)
     for ko,fr,*_ in st['voc']:
-        if spoken(ko): want('hyunsu',ko,spoken(ko))
+        if spoken(ko): want('hyunsu',ko)
     for q in st['q']:
         for x in q:
             ko=x.split(' ~ ')[0].strip()
@@ -238,7 +244,7 @@ for st in old_short:
     for ko,fr,en in st['lines']: want('hyunsu',ko,ko)
 ci={c['id']:i for i,c in enumerate(cl)}
 for c in sorted(cards,key=lambda c:-ci[c['c']]):
-    if spoken(c['k']): want('hyunsu',c['k'],spoken(c['k']))
+    if c.get('p')!='gram' and spoken(c['k']): want('hyunsu',c['k'])
     if c.get('x'): want('hyunsu',c['x'],c['x'])
 if args.todo: json.dump(todo,open(args.todo,'w',encoding='utf-8'),ensure_ascii=False)
 have=[]
