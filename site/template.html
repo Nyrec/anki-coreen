@@ -552,7 +552,7 @@ function answer(k,g,ms){
   const key=dstr(t),L=S.log[key]||(S.log[key]=[0,0,0,0]);L[0]++;if(g===1)L[1]++;L[2]+=Math.min(ms||0,60000);if(wasNew)L[3]++;
   save();return d===0;
 }
-const JOUR_MAX=2;
+const JOUR_MAX=1;
 // Mode rattrapage : quand plus de 40 révisions attendent (après un jour sauté…), les nouvelles cartes sont en pause
 // jusqu'à ce que le retard redescende. On peut toujours en demander à la main (« Apprendre 10 nouvelles cartes de plus »).
 const CATCHUP=40;

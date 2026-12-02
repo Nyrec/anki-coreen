@@ -33,14 +33,14 @@ function vJournal(s){
   S.jr=S.jr||{};const ids=Object.keys(S.jr).filter(k=>!S.jr[k].del).sort((a,b)=>S.jr[b].d<S.jr[a].d?-1:1);
   if(s.open==null)s.open=ids[0]||null;const my=CARDS.filter(c=>c.c==="moi").length;
   const row=(id,r,i)=>`<div class="jrow" data-j="${id}" data-r="${i}">
-    <label>내 문장 · Ma phrase</label><textarea class="ko" rows="2" data-f="m" placeholder="요즘 리옹은 날씨가 안 좋아요.">${esc(r.m||"")}</textarea>
-    <label>수정 · Correction de Hyesoo</label><textarea class="ko" rows="2" data-f="c" placeholder="La version corrigée, après le cours">${esc(r.c||"")}</textarea>
+    <label>내 문장 · Ma phrase</label><textarea class="ko" rows="2" data-f="m" data-ko-ime placeholder="요즘 리옹은 날씨가 안 좋아요.">${esc(r.m||"")}</textarea>
+    <label>수정 · Correction de Hyesoo</label><textarea class="ko" rows="2" data-f="c" data-ko-ime placeholder="La version corrigée, après le cours">${esc(r.c||"")}</textarea>
     <input data-f="f" value="${esc(r.f||"")}" placeholder="Sens en français (facultatif)">
     <div class="meta"><button class="mini${r.k?" done":""}" data-act="jcard">${r.k?"✓ 카드 · Carte créée":"카드 만들기 · Faire une carte"}</button>${canPlay&&(r.c||r.m)?`<button class="mini" data-say="${esc(r.c||r.m)}">▶ 듣기</button>`:""}<button class="mini" data-act="jdelr">지우기 · Effacer</button></div></div>`;
   $("#view").innerHTML=`${backBtn()}<h1>일기 · Journal de cours<small>Avant le cours, écris 3 phrases avec les mots récents. Après, colle la correction de Hyesoo et fais-en une carte : elle rejoint tes révisions.</small></h1>
   <div class="actions"><button class="btn" data-act="jnew">오늘 쓰기 · Écrire aujourd'hui</button>${my?`<button class="btn ghost" data-course="moi">내 카드 · Réviser mes ${my} cartes</button>`:""}</div>
   ${ids.length?ids.map(id=>{const e=S.jr[id],op=s.open===id;return `<section class="jentry${op?" open":""}"><button class="jhead" data-jopen="${id}"><b>${new Date(e.d+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</b><span>${e.s.filter(r=>r.m||r.c).length} phrase${e.s.length>1?"s":""} · ${e.s.filter(r=>r.k).length} carte${e.s.filter(r=>r.k).length>1?"s":""}</span></button>
-    ${op?`<div class="jbody">${e.s.map((r,i)=>row(id,r,i)).join("")}<button class="btn ghost" data-act="jadd" data-j="${id}">+ 문장 · Ajouter une phrase</button></div>`:""}</section>`}).join(""):`<p class="count">Pas encore d'entrée. Commence par « Écrire aujourd'hui ».</p>`}`;
+    ${op?`<div class="jbody">${imeHelp()}${e.s.map((r,i)=>row(id,r,i)).join("")}<button class="btn ghost" data-act="jadd" data-j="${id}">+ 문장 · Ajouter une phrase</button></div>`:""}</section>`}).join(""):`<p class="count">Pas encore d'entrée. Commence par « Écrire aujourd'hui ».</p>`}`;
 }
 let jT=0;
 document.addEventListener("input",e=>{const f=e.target.closest&&e.target.closest(".jrow [data-f]");if(!f)return;const r=f.closest(".jrow"),en=jEntry(r.dataset.j);if(!en)return;
@@ -299,7 +299,11 @@ document.addEventListener("keydown",e=>{const s=cur();if(s.v!=="exam"||!s.qs||e.
    Sur un ordinateur sans clavier coréen installé, les cases de réponse transforment la frappe en hangeul,
    selon la POSITION des touches (disposition coréenne standard « 두벌식 ») : sur un AZERTY, la touche A donne ㅂ.
    Si un clavier coréen du système est déjà actif, on ne touche à rien. Sur téléphone et tablette : clavier du système. */
-const IME_DESK=(()=>{try{return matchMedia("(hover:hover) and (pointer:fine)").matches}catch(e){return false}})();
+// Ordinateur repéré par la souris… ou, si le navigateur ne le dit pas (PC tactile, Brave, iPad avec clavier),
+// dès la première vraie touche de clavier physique tapée dans une case coréenne (retenu sur cet appareil).
+let IME_DESK=(()=>{try{return matchMedia("(hover:hover) and (pointer:fine)").matches||localStorage.getItem("hgn-kbd")==="1"}catch(e){return false}})();
+function imeRerender(el){const all=[...document.querySelectorAll("[data-ko-ime]")],i=all.indexOf(el),val=el?el.value:null,s=cur();s.keepScroll=true;render();s.keepScroll=false;
+  const n=document.querySelectorAll("[data-ko-ime]")[i<0?0:i];if(n&&val!=null&&!n.disabled){n.value=val;n._seq=[...val];n.dispatchEvent(new Event("input",{bubbles:true}));n.focus();try{n.setSelectionRange(val.length,val.length)}catch(e){}}}
 const imeOn=()=>IME_DESK&&S.cfg.ime!==false;
 const IMEK={KeyQ:"ㅂ",KeyW:"ㅈ",KeyE:"ㄷ",KeyR:"ㄱ",KeyT:"ㅅ",KeyY:"ㅛ",KeyU:"ㅕ",KeyI:"ㅑ",KeyO:"ㅐ",KeyP:"ㅔ",KeyA:"ㅁ",KeyS:"ㄴ",KeyD:"ㅇ",KeyF:"ㄹ",KeyG:"ㅎ",KeyH:"ㅗ",KeyJ:"ㅓ",KeyK:"ㅏ",KeyL:"ㅣ",KeyZ:"ㅋ",KeyX:"ㅌ",KeyC:"ㅊ",KeyV:"ㅍ",KeyB:"ㅠ",KeyN:"ㅜ",KeyM:"ㅡ"};
 const IMES={KeyQ:"ㅃ",KeyW:"ㅉ",KeyE:"ㄸ",KeyR:"ㄲ",KeyT:"ㅆ",KeyO:"ㅒ",KeyP:"ㅖ"};
@@ -324,7 +328,9 @@ function hCompose(seq){let out="",c="",v="",f=[];
   flush();return out}
 function imeSet(el,seq){el._seq=seq;el._ime=true;el.value=hCompose(seq);try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}el.dispatchEvent(new Event("input",{bubbles:true}));el._ime=false}
 document.addEventListener("keydown",e=>{const el=e.target;
-  if(!el||!el.matches||!el.matches("[data-ko-ime]")||!imeOn()||el.disabled)return;
+  if(!el||!el.matches||!el.matches("[data-ko-ime]")||el.disabled)return;
+  if(!IME_DESK&&/^Key[A-Z]$/.test(e.code)&&e.key.length===1&&!e.isComposing&&!e.ctrlKey&&!e.metaKey){IME_DESK=true;try{localStorage.setItem("hgn-kbd","1")}catch(x){}setTimeout(()=>imeRerender(el),0)}
+  if(!imeOn())return;
   if(e.isComposing||e.key==="Process"||e.ctrlKey||e.metaKey||e.altKey)return; // clavier coréen du système actif, ou raccourci
   if(el.selectionStart!==el.value.length||el.selectionEnd!==el.value.length)return; // curseur au milieu : on laisse faire
   if(!el._seq)el._seq=[...el.value];
@@ -342,4 +348,4 @@ function imeHelp(){if(!IME_DESK)return "";const on=imeOn(),show=on&&S.cfg.kbd!==
   ${show?`<div class="kbd">${rows.map((r,i)=>`<div class="kr" style="margin-left:${i*14}px">${r.map((k,n)=>{const cd=codes[i][n];return `<span class="kk"><b class="ko">${IMEK[cd]}</b>${IMES[cd]?`<i class="ko">${IMES[cd]}</i>`:""}<em>${k}</em></span>`}).join("")}</div>`).join("")}<p class="count">Touches de ton clavier AZERTY → lettres coréennes. Maj donne les lettres doublées (ㅃ ㅉ ㄸ ㄲ ㅆ ㅒ ㅖ). Les syllabes s'assemblent toutes seules.</p></div>`:""}`}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-act="ime-tog"],[data-act="kbd-tog"]');if(!b)return;e.stopPropagation();
   if(b.dataset.act==="ime-tog")S.cfg.ime=!imeOn();else S.cfg.kbd=S.cfg.kbd===false;save();
-  const inp=document.querySelector("[data-ko-ime]"),val=inp?inp.value:null,s=cur();s.keepScroll=true;render();s.keepScroll=false;const n=document.querySelector("[data-ko-ime]");if(n&&val!=null&&!n.disabled){n.value=val;n._seq=[...val];n.focus()}},true);
+  imeRerender(document.activeElement&&document.activeElement.matches&&document.activeElement.matches("[data-ko-ime]")?document.activeElement:document.querySelector("[data-ko-ime]"))},true);
