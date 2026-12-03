@@ -1,0 +1,5 @@
+#separator:tab
+#html:true
+#deck:Coréen::Du jour
+#tags column:5
+젖다	to get wet, to be soaked<br><i>être mouillé, se mouiller</i>	우산이 없어서 옷이 다 젖었어요.<br>I didn't have an umbrella, so my clothes got all wet.<br><i>Je n'avais pas de parapluie, alors mes vêtements sont trempés.</i>	[jeotda] Intransitive: the thing that gets wet takes 이/가 (옷이 젖다). Common phrases: 비에 젖다 (get wet in the rain), 흠뻑 젖다 (get soaked). The transitive 'to wet something' is 적시다.	quotidien::2026-12-03 동사 niveau::B1
