@@ -861,7 +861,8 @@ function vStudy(s){
   let dir="";
   if(s.dir==="ko")dir="";else if(s.dir==="fr")dir=wOK?"write":"fr";else if(s.dir==="ear")dir=earOK?"ear":"";else if(s.dir==="ctx")dir=clz?"ctx":"";
   else if(s.calm&&wOK)dir=earOK?"dict":"write";
-  else if(cs&&cs[1]>=3){const modes=[""];if(clz)modes.push("ctx");if(cs[1]>=7)modes.push(wOK?"write":c.p!=="gram"?"fr":"");if(earOK)modes.push("ear");dir=modes[cs[3]%modes.length]}
+  else if(cs&&cs[1]>=3){const modes=[""];if(clz&&cs[1]>=21)modes.push("ctx"); // phrase à trou seulement pour un mot maîtrisé (intervalle ≥ 21 j)
+  if(cs[1]>=7)modes.push(wOK?"write":c.p!=="gram"?"fr":"");if(earOK)modes.push("ear");dir=modes[cs[3]%modes.length]}
   const front=dir==="fr"?biH(c):dir==="ear"||dir==="ctx"?"":esc(c.k);
   const qn=s.queue.filter(k=>!S.c[k]).length,ql=s.queue.filter(k=>S.c[k]&&S.c[k][1]===0).length,qr=s.queue.length-qn-ql;
   const head=`${backBtn()}<div class="study"><div class="meta"><span class="qc"><b style="color:var(--jjok)">${qn}</b> 새 카드 · <b style="color:var(--chija)">${ql}</b> 배우는 중 · <b style="color:var(--a1)">${qr}</b> 복습<br>nouvelles · en apprentissage · révisions</span><button class="mini" data-act="dir">${s.dir==="fr"?"번역 → 한국어 · Traduction → coréen":s.dir==="ko"?"한국어 → 번역 · Coréen → traduction":s.dir==="ear"?"듣기 → 뜻 · Écoute → sens":s.dir==="ctx"?"빈칸 · Phrase à trou":"방향 : 자동 · Sens : automatique"}</button><button class="mini${s.calm?" on":""}" data-act="calm" aria-pressed="${!!s.calm}">${s.calm?"✍️ 조용히 · Au calme : écouter et écrire":"✍️ 조용히 · Au calme"}</button>${canPlay?`<button class="mini snd ${sndMode()}" data-act="snd">${SND[sndMode()]}</button>`:""}${s.last?`<button class="mini" data-act="undo">되돌리기 · Annuler</button>`:""}</div>
