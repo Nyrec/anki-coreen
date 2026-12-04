@@ -1,0 +1,5 @@
+#separator:tab
+#html:true
+#deck:Coréen::Du jour
+#tags column:5
+글쎄요	Well… / Hmm, I'm not sure / Let me think<br><i>Bof… / Hmm, je ne sais pas trop / Eh bien…</i>	이번 주말에 시간 있어요? — 글쎄요, 아직 잘 모르겠어요.<br>Are you free this weekend? — Well, I'm not really sure yet.<br><i>Tu as du temps ce week-end ? — Hmm, je ne sais pas encore trop.</i>	[geulsseyo] Polite form of 글쎄. Used to hesitate, soften a 'no' or show doubt instead of answering directly; often followed by 잘 모르겠어요 or a reason with -는데요. Very common in everyday conversation.	quotidien::2026-12-04 표현 niveau::A2
