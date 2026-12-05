@@ -1,0 +1,5 @@
+#separator:tab
+#html:true
+#deck:Coréen::Du jour
+#tags column:5
+연말	end of the year, year-end<br><i>fin d'année</i>	연말에는 모임이 많아서 좀 바빠요.<br>At the end of the year there are lots of get-togethers, so I'm a bit busy.<br><i>En fin d'année, il y a beaucoup de soirées, alors je suis un peu occupé.</i>	[yeonmal] Hanja 年末 (year + end). Opposite: 연초 (start of the year). Common: 연말 모임/파티, 연말연시 (the holiday season), 연말 정산 (year-end tax settlement at work).	quotidien::2026-12-05 명사 niveau::B1
