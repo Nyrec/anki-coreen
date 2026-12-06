@@ -1,0 +1,5 @@
+#separator:tab
+#html:true
+#deck:Coréen::Du jour
+#tags column:5
+포근하다	mild (weather), cozy, soft and warm<br><i>doux (temps), douillet, chaleureux</i>	12월인데 오늘은 날씨가 꽤 포근하네요.<br>It's December, but the weather is quite mild today.<br><i>On est en décembre, mais aujourd'hui il fait plutôt doux.</i>	[pogeunhada] Typical for unusually mild winter days (포근한 겨울 날씨) and for soft, cozy things or atmospheres (포근한 이불 = a cozy duvet). Nuance vs 따뜻하다: gentle, comforting warmth. Adverb: 포근하게 / 포근히.	quotidien::2026-12-06 형용사 niveau::B1
