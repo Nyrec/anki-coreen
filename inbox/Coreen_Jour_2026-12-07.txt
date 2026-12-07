@@ -1,0 +1,5 @@
+#separator:tab
+#html:true
+#deck:Coréen::Du jour
+#tags column:5
+대략	approximately, roughly, about<br><i>environ, à peu près, approximativement</i>	회의는 대략 한 시간 정도 걸릴 거예요.<br>The meeting will take roughly an hour.<br><i>La réunion devrait durer environ une heure.</i>	[daeryak] Hanja 大略. Used before numbers and estimates, often with 정도 or 쯤 after the amount. Neutral and common at work; 약 is more formal/written, while 대충 means 'roughly' in the sense of 'sloppily'. Also a noun: 대략적인 계획 = a rough plan.	quotidien::2026-12-07 부사 niveau::B1
