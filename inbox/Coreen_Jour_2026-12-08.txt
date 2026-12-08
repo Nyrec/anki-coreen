@@ -1,0 +1,5 @@
+#separator:tab
+#html:true
+#deck:Coréen::Du jour
+#tags column:5
+치우다	to tidy up, to clear away<br><i>ranger, débarrasser, enlever (pour faire place nette)</i>	손님 오기 전에 거실 좀 치워 주세요.<br>Please tidy up the living room before the guests come.<br><i>Range un peu le salon avant que les invités arrivent, s'il te plaît.</i>	[chiuda] Takes the place or the thing as object: 방을 치우다 (tidy a room), 상을 치우다 (clear the table). Stem ends in 우 → 치워요 / 치웠어요. Compare 정리하다 (to organise neatly) — 치우다 is more about removing clutter.	quotidien::2026-12-08 동사 niveau::A2
