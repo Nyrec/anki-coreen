@@ -1029,7 +1029,7 @@ function vStudy(s){
     return}
   // 2) QCM à 4 choix : reconnaître avant de devoir retrouver de mémoire.
   if(stg<2){
-    if(!s.mq||s.mq.k!==c.k){const opts=mcqOpts(c,s.cards);s.mq=opts?{k:c.k,opts,pick:null,fr:s.dir==="fr"}:{k:c.k,none:1};s.t0=Date.now()}
+    if(!s.mq||s.mq.k!==c.k){const opts=mcqOpts(c,s.cards);s.mq=opts?{k:c.k,opts,pick:null,fr:s.dir==="fr"||(!s.dir&&stg===1&&c.p!=="gram")}:{k:c.k,none:1};s.t0=Date.now()}
     const q=s.mq;
     if(!q.none){const picked=q.pick!=null,good=picked&&q.opts[q.pick].k===c.k;
       $("#view").innerHTML=`${head}<div class="flash" style="min-height:170px"><span class="tag lvband ${c.l}">퀴즈 · QCM ${stg+1} / 2 · ${courseLabel(c.c)} · ${c.l}</span><div class="big${q.fr?"":" ko"}${q.fr||c.k.length>9?" small":""}">${q.fr?biH(c):esc(c.k)}</div>
