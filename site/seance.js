@@ -130,7 +130,11 @@ const SFX={
 function sfx(n){if(!sfxOn()||!SFX[n])return;try{SFX[n]()}catch(e){}}
 function chime(big){sfx(big?"fanfare":"step")}
 // Petit « tic » sur les boutons (pas sur les réponses, qui ont leur propre son).
-document.addEventListener("pointerdown",e=>{const b=e.target.closest("button,a.btn,.cover,.tile,.rowbtn");if(!b||b.disabled)return;
+// iPhone / iPad : Safari n'autorise le son qu'au relâchement du doigt (touchend, click) : on « débloque » l'audio à ce moment-là.
+function unlockAudio(){const a=ac();if(!a||a._ok)return;try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0);if(a.state==="running")a._ok=1}catch(e){}}
+["touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
+try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){} // se mélange à ta musique, respecte le mode silencieux
+document.addEventListener("click",e=>{const b=e.target.closest("button,a.btn,.cover,.tile,.rowbtn");if(!b||b.disabled)return;
   if(b.closest("[data-grade],[data-mq],[data-act=kk],[data-act=sfx],.kkachi"))return;sfx("tap")},true);
 
 /* ---- 말하기 · Parler ----
