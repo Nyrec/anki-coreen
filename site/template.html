@@ -639,6 +639,27 @@ header.top .skchip{position:static}header.top h1{padding-right:0}
  .kw-tw{animation:twinkle 1.6s ease-in-out infinite}
 }
 .hero2 .kkachi svg,.room .stage .kkachi svg{filter:drop-shadow(0 0 2.5px rgba(255,255,255,.65))}
+
+/* ---- 모의 TOPIK ---- */
+.tkbest{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.tkbadge{flex:none;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;align-content:center;background:var(--jjok-soft);font:800 28px var(--ko);color:var(--muted)}
+.tkbadge.on{background:radial-gradient(circle at 35% 30%,#ffe9a8,#f2b33d 55%,#c48a00);color:#5a3b00;box-shadow:0 0 0 4px color-mix(in srgb,#f2b33d 30%,transparent)}.tkbadge span{font-size:13px;margin-top:-4px}
+.tkmodes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.tkmode{display:flex;flex-direction:column;gap:3px;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:14px;font:inherit;cursor:pointer}
+.tkmode b{font:700 18px var(--ko)}.tkmode span{font-size:13.5px}.tkmode small{font-size:12px;color:var(--muted)}.tkmode.main{border-color:var(--jjok);background:color-mix(in srgb,var(--jjok) 8%,var(--card))}
+.tkrws{display:grid;gap:6px}.tkrw{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}.tkrw b{font:700 16px var(--ko);width:36px}.tkrw span{flex:1;font-size:13px;color:var(--muted)}.tkrw.ok{border-color:#e0b93f;background:color-mix(in srgb,#f6c84c 12%,var(--card))}
+.tkrun .tktop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:600}
+.tkq{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.tkqn{font-size:16px;margin:0 0 10px}.tktext{background:var(--jjok-soft);border-radius:12px;padding:12px 14px;font-size:18px;line-height:1.7;margin-bottom:12px}.tktext u{text-decoration-thickness:2px;text-underline-offset:4px}
+.tklisten{display:flex;align-items:center;gap:12px;margin:6px 0 14px}.tklisten .earbtn{width:64px;height:64px;font-size:28px}.tklisten .earbtn.off{opacity:.4}
+.tkopts{display:grid;gap:8px}.tkopts .opt{display:flex;gap:10px;align-items:center;text-align:left}.tkopts .opt.pick{border-color:var(--jjok);background:color-mix(in srgb,var(--jjok) 12%,var(--card));box-shadow:0 0 0 2px var(--jjok)}
+.tkn{font-size:18px;color:var(--muted)}
+.tkscore{font:800 54px/1 var(--ko);color:var(--jjok);margin:6px 0}.tkscore span{font-size:18px;color:var(--muted);margin-left:4px}
+.tklv{display:grid;gap:6px}.tklv div{display:flex;align-items:center;gap:10px}.tklv b{width:36px;font-family:var(--ko)}.tklv .pb{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.tklv .pb i{display:block;height:100%;background:var(--red)}.tklv .ok .pb i{background:var(--a1)}
+.tkrev{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}.tkrev .bad{color:var(--red)}.tkrev .good{color:var(--a1);font-weight:600}
+@media (max-width:560px){.tkmodes{grid-template-columns:1fr}}
+.bg-palace{background:linear-gradient(180deg,#0b1a3d,#13285a 60%,#1c2f63)}.bg-palace .moon{position:absolute;right:14%;top:10%;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fffbe6,#f6e3a1);box-shadow:0 0 30px 8px rgba(255,240,190,.45)}
+.bg-palace .palace{position:absolute;left:0;right:0;bottom:0;width:100%;height:34%}
 </style>
 </head>
 <body>
@@ -824,7 +845,7 @@ function mergeS(a,b){
   const o=Object.assign({},a,{c:{},log:{},read:{},heard:{}});
   for(const k of new Set([...Object.keys(a.c||{}),...Object.keys(b.c||{})])){const x=(a.c||{})[k],y=(b.c||{})[k];o.c[k]=!x?y:!y?x:(y[3]>x[3]||(y[3]===x[3]&&y[0]>x[0])?y:x)}
   for(const d of new Set([...Object.keys(a.log||{}),...Object.keys(b.log||{})])){const x=(a.log||{})[d]||[0,0,0,0],y=(b.log||{})[d]||[0,0,0,0];o.log[d]=[0,1,2,3,4,5,6,7,8,9].map(i=>Math.max(x[i]||0,y[i]||0))}
-  Object.assign(o.read,b.read||{},a.read||{});for(const f of ["notes","jr","my"]){o[f]={};for(const k of new Set([...Object.keys(a[f]||{}),...Object.keys(b[f]||{})])){const x=(a[f]||{})[k],y=(b[f]||{})[k];o[f][k]=!x?y:!y?x:((y.u||0)>(x.u||0)?y:x)}}o.dict=a.dict&&b.dict?(a.dict.n>=b.dict.n?a.dict:b.dict):(a.dict||b.dict);Object.assign(o.heard,b.heard||{},a.heard||{});o.exam=(a.exam||[]).length>=(b.exam||[]).length?a.exam:b.exam;o.rl=(a.rl||[]).length>=(b.rl||[]).length?a.rl:b.rl;o.mig=a.mig||b.mig;if(a.shop||b.shop)o.shop=typeof mergeShop==="function"?mergeShop(a.shop,b.shop):(a.shop||b.shop);return o;
+  Object.assign(o.read,b.read||{},a.read||{});for(const f of ["notes","jr","my"]){o[f]={};for(const k of new Set([...Object.keys(a[f]||{}),...Object.keys(b[f]||{})])){const x=(a[f]||{})[k],y=(b[f]||{})[k];o[f][k]=!x?y:!y?x:((y.u||0)>(x.u||0)?y:x)}}o.dict=a.dict&&b.dict?(a.dict.n>=b.dict.n?a.dict:b.dict):(a.dict||b.dict);Object.assign(o.heard,b.heard||{},a.heard||{});o.exam=(a.exam||[]).length>=(b.exam||[]).length?a.exam:b.exam;o.rl=(a.rl||[]).length>=(b.rl||[]).length?a.rl:b.rl;o.mig=a.mig||b.mig;if(a.topik||b.topik)o.topik=typeof mergeTopik==="function"?mergeTopik(a.topik,b.topik):(a.topik||b.topik);if(a.shop||b.shop)o.shop=typeof mergeShop==="function"?mergeShop(a.shop,b.shop):(a.shop||b.shop);return o;
 }
 // Synchronisation quasi instantanée : envoi 3 s après un changement, vérification toutes les 8 s. La lecture ajoute ?t= pour passer outre le cache de l API GitHub (sinon jusqu à 1 min de retard).
 // La vérification utilise l'ETag : une réponse « rien de neuf » (304) ne compte pas dans le quota GitHub.
@@ -923,7 +944,7 @@ function render(){
   const s=cur();const root=["accueil","themes","cours","pratique","histoires","ecoute","cerveau"].includes(s.v)?s.v:stack[0].v;
   document.querySelectorAll("#tabs button").forEach(b=>b.dataset.tab===root?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   closeSheet();
-  ({accueil:vHome,themes:vThemes,cours:vCours,fiches:vFiches,histoires:vStories,ecoute:vPods,pod:vPod,cerveau:vCerveau,node:vNode,pratique:vPratique,journal:vJournal,dictee:vDictee,irreg:vIrreg,hanja:vHanja,deck:vDeck,fiche:vFiche,story:vStory,study:vStudy,quiz:vQuiz,exam:vExam,speak:vSpeak,step:vStep,finale:vFinale,room:vRoom})[s.v](s);
+  ({accueil:vHome,themes:vThemes,cours:vCours,fiches:vFiches,histoires:vStories,ecoute:vPods,pod:vPod,cerveau:vCerveau,node:vNode,pratique:vPratique,journal:vJournal,dictee:vDictee,irreg:vIrreg,hanja:vHanja,deck:vDeck,fiche:vFiche,story:vStory,study:vStudy,quiz:vQuiz,exam:vExam,speak:vSpeak,step:vStep,finale:vFinale,room:vRoom,topik:vTopik})[s.v](s);
   if(!s.keepScroll)$("#main").scrollTop=s.scroll||0;
   if(typeof seanceAfter==="function")seanceAfter(s);
 }
@@ -1385,6 +1406,7 @@ document.addEventListener("touchend",e=>{if(tsx==null)return;const dx=e.changedT
 /*SFXDATA*/
 /*SEANCE*/
 /*BOUTIQUE*/
+/*TOPIK*/
 /*BRAIN*/
 const start=(location.hash||"").slice(1);
 tab(["accueil","themes","cours","fiches","histoires","ecoute"].includes(start)?start:"accueil");

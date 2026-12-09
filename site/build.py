@@ -246,6 +246,8 @@ ci={c['id']:i for i,c in enumerate(cl)}
 for c in sorted(cards,key=lambda c:-ci[c['c']]):
     if c.get('p')!='gram' and spoken(c['k']): want('injoon',c['k'])
     if c.get('x'): want('injoon',c['x'],c['x'])
+for _q in json.load(open(os.path.join(HERE,'topik.json'),encoding='utf-8')):
+    for _w,_t in _q.get('lines',[]): want('sunhi' if _w=='여' else 'injoon',_t,_t)
 if args.todo: json.dump(todo,open(args.todo,'w',encoding='utf-8'),ensure_ascii=False)
 have=[]
 if args.audio_dir and os.path.isdir(args.audio_dir): have=sorted(f for f in os.listdir(args.audio_dir) if f.endswith('.mp3'))
@@ -258,6 +260,9 @@ GRAPH=G.build(cards,cl,G.parse_themes(t),G.parse_fiches(_cjs),SERIES+old_short,P
 print('réseau : %d nœuds, %d liens'%(len(GRAPH['k']),len(GRAPH['e'])//2))
 t=t.replace('/*PRATIQUE*/',open(os.path.join(HERE,'pratique.js'),encoding='utf-8').read().replace('</','<\\/'))
 t=t.replace('/*SFXDATA*/',open(os.path.join(HERE,'sfx_data.js'),encoding='utf-8').read())
+TOPIK=json.load(open(os.path.join(HERE,'topik.json'),encoding='utf-8'))
+_tk=open(os.path.join(HERE,'topik.js'),encoding='utf-8').read().replace('/*TOPIKDATA*/',json.dumps(TOPIK,ensure_ascii=False,separators=(',',':')))
+t=t.replace('/*TOPIK*/',_tk.replace('</','<\\/'))
 t=t.replace('/*BOUTIQUE*/',open(os.path.join(HERE,'boutique.js'),encoding='utf-8').read().replace('</','<\\/'))
 t=t.replace('/*SEANCE*/',open(os.path.join(HERE,'seance.js'),encoding='utf-8').read().replace('</','<\\/'))
 t=t.replace('/*BRAIN*/',open(os.path.join(HERE,'brain.js'),encoding='utf-8').read().replace('</','<\\/'))

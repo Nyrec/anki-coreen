@@ -76,6 +76,13 @@ const SHOP=[
  ["bg-lanterns","bg","연등","Lanternes de lotus",800,{sk:7},1],
  ["bg-fireworks","bg","불꽃놀이","Feu d'artifice",1000,{sk:14},1],
  ["bg-aurora","bg","오로라","Aurore boréale",1200,{sk:30},1],
+ ["hapgyeok","head","합격 머리띠","Bandeau « 합격 » (reçu !)",100,{topik:1},1],
+ ["pencil","hand","연필","Crayon de l'examen",120,{topik:2},1],
+ ["gwajam","body","과잠","Blouson d'université coréenne",450,{topik:3},1],
+ ["brush","hand","붓","Pinceau de calligraphie",300,{topik:4},1],
+ ["geumgwan","head","금관","Couronne d'or de Silla",900,{topik:5},1],
+ ["yongpo","body","용포","Robe royale",1200,{topik:6},1],
+ ["bg-palace","bg","경복궁","Gyeongbokgung au clair de lune",1500,{topik:6},1],
  ["freeze","item","얼음","Joker de série",150,null],
  ["double","item","두 배","Journée double : tous les 엽전 du jour × 2",250,null,1],
  ["mystery","item","행운 상자","Boîte surprise : un objet au hasard",300,null,1]];
@@ -134,15 +141,23 @@ const ART={
  "a-notes":`${[[12,34,"♪",0],[104,22,"♫",.7],[18,82,"♩",1.4],[106,74,"♪",2.1]].map(([x,y,c,d])=>`<text x="${x}" y="${y}" class="kw-fl" style="animation-delay:${d}s" font-size="14" fill="#7e57c2">${c}</text>`).join("")}`,
  "a-hangul":`${[[10,32,"가",0],[100,18,"한",.6],[14,80,"ㅎ",1.2],[104,72,"글",1.8],[52,4,"ㄱ",2.4]].map(([x,y,c,d])=>`<text x="${x}" y="${y}" class="kw-fl" style="animation-delay:${d}s" font-size="13" font-weight="700" fill="#2c4f9e">${c}</text>`).join("")}`,
  "a-stars":`${[[14,28,0],[102,16,.5],[24,74,1],[110,66,1.5],[58,2,2]].map(([x,y,d])=>`<text x="${x}" y="${y}" class="kw-tw" style="animation-delay:${d}s" font-size="12" fill="#f2b33d">✦</text>`).join("")}`,
+ hapgyeok:`<path d="M50 31 Q72 19 94 31 L94 39 Q72 27 50 39Z" fill="#fff" stroke="#d8d8d8" stroke-width=".8"/><text x="72" y="34.5" font-size="7.5" text-anchor="middle" fill="#d23a55" font-weight="800">합격</text><path d="M51 36 l-8 7 M51 36 l-9 1" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`,
+ pencil:`<g transform="rotate(-32 30 80)"><rect x="26" y="58" width="7" height="34" fill="#f6c84c" stroke="#c99318" stroke-width=".6"/><polygon points="26,92 33,92 29.5,101" fill="#f1d3a1"/><polygon points="28.2,98 30.8,98 29.5,101" fill="#333"/><rect x="26" y="53" width="7" height="6" rx="1" fill="#ff8fa3"/></g>`,
+ gwajam:`<path d="M37 60 Q60 49 88 57 Q95 72 90 90 Q70 100 48 94 Q35 80 37 60Z" fill="#1f2f5a"/><path d="M37 60 Q36 76 41 90" stroke="#f4efe6" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M72 57 V96" stroke="#f4efe6" stroke-width="1.6" stroke-dasharray="2 3"/><text x="61" y="82" font-size="14" font-weight="800" fill="#f4efe6" text-anchor="middle" font-family="Georgia,serif">K</text><path d="M60 55 Q72 62 86 57" stroke="#d23a55" stroke-width="2.4" fill="none"/>`,
+ brush:`<g transform="rotate(-28 30 80)"><rect x="27" y="52" width="5.5" height="36" rx="2.5" fill="#7a4a24"/><rect x="26.5" y="84" width="6.5" height="4" fill="#c99318"/><path d="M26.5 88 h6.5 l1.2 6 q-4.4 9 -8.9 0z" fill="#1b1b1b"/></g>`,
+ geumgwan:`<rect x="52" y="22" width="40" height="7" rx="1" fill="#f6c84c" stroke="#c99318" stroke-width="1"/>${[58,72,86].map(x=>`<path d="M${x} 22 V5 M${x} 16 h-4 v-4 M${x} 11 h4 v-4" stroke="#f6c84c" stroke-width="2.6" fill="none" stroke-linejoin="round"/>`).join("")}${[56,64,72,80,88].map((x,i)=>`<circle cx="${x}" cy="${31+i%2*2}" r="1.8" fill="${i%2?"#3f9b5a":"#f6c84c"}"/>`).join("")}<path d="M54 29 q-2 10 1 16 M90 29 q2 10 -1 16" stroke="#f6c84c" stroke-width="1.4" fill="none"/>`,
+ yongpo:`<path d="M35 60 Q60 48 89 56 Q97 72 92 92 Q70 102 47 96 Q33 80 35 60Z" fill="#b3122f"/><path d="M60 55 L72 78 L86 58" stroke="#f6c84c" stroke-width="2.4" fill="none"/><circle cx="68" cy="82" r="9.5" fill="#f6c84c" stroke="#c99318"/><path d="M62 82 q3 -7 7 -3 q3 3 6 -2 M63 86 q5 2 10 -2" stroke="#b3122f" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M38 86 Q62 96 90 86" stroke="#f6c84c" stroke-width="3" fill="none"/>`,
  mic:`<rect x="96.5" y="58" width="6" height="18" rx="2.5" fill="#2b2f3a"/><circle cx="99.5" cy="55" r="6.5" fill="#9aa3b2"/><path d="M95 53 h9 M95 56 h9" stroke="#6d7585" stroke-width="1"/>`};
 function kkWearNow(){return (S.shop&&S.shop.wear)||{}}
 function kkW(W,slot){const id=W&&W[slot];return id&&ART[id]?`<g class="kw kw-${id}">${ART[id]}</g>`:""}
 
 /* ---- décors animés de la carte d'accueil ---- */
-function heroBg(){const id=(kkWearNow().bg||"").replace("bg-","");if(!id)return "";let h="";const n=id==="stars"?26:18;
+function heroBg(){const id=(kkWearNow().bg||"").replace("bg-","");if(!id)return "";let h="";const n=id==="stars"||id==="palace"?26:18;
   for(let i=0;i<n;i++){const r=(k)=>((Math.sin((i+1)*k)*10000)%1+1)%1;
     h+=`<i style="left:${(r(12.9898)*100).toFixed(1)}%;top:${id==="stars"||id==="fireflies"?(r(78.233)*92).toFixed(1)+"%":"-6%"};--d:${(6+r(4.1)*7).toFixed(2)}s;--l:${(-r(9.7)*12).toFixed(2)}s;--z:${(.6+r(3.3)*.9).toFixed(2)}"></i>`}
-  return `<div class="bgfx bg-${id}" aria-hidden="true">${h}</div>`}
+  // Gyeongbokgung : silhouette du palais et pleine lune sous les étoiles
+  const pal=id==="palace"?`<span class="moon"></span><svg class="palace" viewBox="0 0 400 90" preserveAspectRatio="xMidYMax slice"><path d="M0 90 V70 H40 V62 H360 V70 H400 V90Z" fill="#0b1630"/><path d="M90 62 V44 H310 V62Z" fill="#0d1b3a"/><path d="M60 46 Q200 18 340 46 Q300 40 200 36 Q100 40 60 46Z" fill="#0b1630"/><path d="M120 30 Q200 4 280 30 Q250 26 200 22 Q150 26 120 30Z" fill="#0b1630"/><path d="M140 30 V44 H260 V30Z" fill="#0d1b3a"/>${[110,150,190,230,270].map(x=>`<rect x="${x}" y="48" width="16" height="14" fill="#f2b33d" opacity=".35"/>`).join("")}</svg>`:"";
+  return `<div class="bgfx bg-${id==="palace"?"stars bg-palace":id}" aria-hidden="true">${h}${pal}</div>`}
 
 /* ---- quêtes du jour (3, tirées selon la date) ---- */
 const QPOOL=[
@@ -183,7 +198,7 @@ const ACH=[
 const achDone=a=>a.cur()>=a.goal;
 
 /* ---- gains ---- */
-const EARN=[["Bonne réponse",1],["Phrase dite à voix haute",2],["Étape de la séance finie",5],["Séance complète",15],["Histoire lue ou émission écoutée",5],["Quête du jour","10 à 25"],["Succès débloqué",25],["Palier de série (3, 7, 14, 30… jours)","× 3 le nombre de jours"]];
+const EARN=[["Niveau TOPIK atteint au test (1급 → 6급)","100 à 500"],["Bonne réponse",1],["Phrase dite à voix haute",2],["Étape de la séance finie",5],["Séance complète",15],["Histoire lue ou émission écoutée",5],["Quête du jour","10 à 25"],["Succès débloqué",25],["Palier de série (3, 7, 14, 30… jours)","× 3 le nombre de jours"]];
 function earned(){let n=0;const g=preset();
   const dbl=(S.shop&&S.shop.dbl)||{};
   for(const d in S.log){const L=S.log[d];let m=Math.max(0,(L[0]||0)-(L[1]||0))+2*(L[7]||0);
@@ -191,7 +206,7 @@ function earned(){let n=0;const g=preset();
     for(const q of questsFor(d))if(qVal(q,d)>=q.goal)m+=q.r;
     n+=dbl[d]?2*m:m}
   n+=5*(Object.keys(S.read||{}).length+Object.keys(S.heard||{}).length);
-  n+=25*ACH.filter(achDone).length;const b=bestStreak();n+=MILES.filter(m=>b>=m).reduce((x,m)=>x+3*m,0);return n}
+  n+=25*ACH.filter(achDone).length;n+=TK_COINS[typeof tkBest==="function"?tkBest():0]||0;const b=bestStreak();n+=MILES.filter(m=>b>=m).reduce((x,m)=>x+3*m,0);return n}
 function spent(){const o=shop();return Object.keys(o.own).reduce((x,id)=>x+(ITEM[id]?(o.boxed&&o.boxed[id]?0:ITEM[id][4]):0),0)+o.fzb*ITEM.freeze[4]+Object.keys(o.dbl).length*ITEM.double[4]+(o.box||0)*ITEM.mystery[4]}
 const balance=()=>Math.max(0,earned()-spent());
 function level(){const xp=earned(),lv=Math.floor(Math.sqrt(xp/50))+1,a=50*(lv-1)**2,b=50*lv**2;return {lv,xp,p:(xp-a)/(b-a),next:b-xp}}
@@ -207,6 +222,7 @@ function applyFreeze(){const o=shop();let left=fzLeft();if(left<=0)return;const 
 const boxPool=()=>{const o=shop();return SHOP.filter(x=>x[1]!=="item"&&!o.own[x[0]]&&!lockOf(x)&&x[4]<=900)};
 /* ---- condition d'achat ---- */
 function lockOf(it){const c=it[5];if(!c)return null;
+  if(c.topik&&tkBest()<c.topik)return `🔒 TOPIK ${c.topik}급 au test de niveau (toi : ${tkBest()?tkBest()+"급":"pas encore testé"})`;
   if(c.sk&&bestStreak()<c.sk)return `🔒 série de ${c.sk} jours (record : ${bestStreak()})`;
   if(c.ach){const a=ACH.find(x=>x.id===c.ach);if(a&&!achDone(a))return `🔒 succès « ${a.fr} » (${Math.min(a.cur(),a.goal)} / ${a.goal})`}
   return null}

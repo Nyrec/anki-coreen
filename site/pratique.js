@@ -16,6 +16,7 @@ function vPratique(){
   const jr=Object.values(S.jr||{}).filter(e=>!e.del).length,my=CARDS.filter(c=>c.c==="moi").length;
   const EH=S.exam||[],eavg=EH.length?Math.round(10*EH.slice(-5).reduce((x,y)=>x+y.n/y.of,0)/Math.min(5,EH.length)*10)/10:null;
   const tiles=[
+   ["topik","모의 TOPIK","Test de niveau",`Des questions façon TOPIK (écoute et lecture) du 1급 au 6급 : découvre ton niveau et débloque des objets pour 까치.`,tkBest()?`Ton niveau : ${tkBest()}급`:"12 ou 30 questions","var(--chija)"],
    ["speak","말하기","Parler","Dis à voix haute des phrases de tes cartes et de tes histoires, enregistre-toi, compare avec le modèle.",`${SP_N} phrases · ≈ 2 min`,"var(--red)"],
    ["exam","모의고사","Test blanc","10 cartes déjà apprises : écrire le mot, retrouver le sens, reconnaître à l'oreille. Les erreurs reviennent en révision.",EH.length?`Dernier : ${EH[EH.length-1].n}/${EH[EH.length-1].of} · moyenne ${String(eavg).replace(".",",")}/10`:"10 questions · ≈ 3 min","var(--a1)"],
    ["journal","일기","Journal de cours","Écris tes phrases avant le cours, reporte les corrections : elles deviennent des cartes.",jr?`${jr} jour${jr>1?"s":""} · ${my} carte${my>1?"s":""}`:"À commencer","var(--red)"],
