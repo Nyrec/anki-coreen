@@ -2,8 +2,8 @@
    Les 엽전 (pièces anciennes) gagnés sont recalculés à partir du journal S.log, des lectures et des succès :
    rien à synchroniser en plus, et impossible d'en perdre en changeant d'appareil. Les achats sont dans S.shop. */
 const COIN="🪙";
-function shop(){S.shop=S.shop||{};const o=S.shop;o.own=o.own||{};o.wear=o.wear||{};o.fz=o.fz||{};o.fzb=o.fzb||0;o.dbl=o.dbl||{};o.boxed=o.boxed||{};o.box=o.box||0;o.deco=o.deco||{};o.rr=o.rr||{};return o}
-function mergeShop(a,b){a=a||{};b=b||{};const o={own:Object.assign({},b.own||{},a.own||{}),fz:Object.assign({},b.fz||{},a.fz||{}),fzb:Math.max(a.fzb||0,b.fzb||0),dbl:Object.assign({},b.dbl||{},a.dbl||{}),boxed:Object.assign({},b.boxed||{},a.boxed||{}),box:Math.max(a.box||0,b.box||0),rr:Object.assign({},b.rr||{},a.rr||{})};for(const k in (b.rr||{}))o.rr[k]=Math.max(o.rr[k]||0,b.rr[k]);
+function shop(){S.shop=S.shop||{};const o=S.shop;o.own=o.own||{};o.wear=o.wear||{};o.fz=o.fz||{};o.fzb=o.fzb||0;o.dbl=o.dbl||{};o.boxed=o.boxed||{};o.box=o.box||0;o.deco=o.deco||{};o.rr=o.rr||{};o.paid=o.paid||{};o.gift=o.gift||{};return o}
+function mergeShop(a,b){a=a||{};b=b||{};const o={own:Object.assign({},b.own||{},a.own||{}),fz:Object.assign({},b.fz||{},a.fz||{}),fzb:Math.max(a.fzb||0,b.fzb||0),dbl:Object.assign({},b.dbl||{},a.dbl||{}),boxed:Object.assign({},b.boxed||{},a.boxed||{}),box:Math.max(a.box||0,b.box||0),rr:Object.assign({},b.rr||{},a.rr||{}),paid:Object.assign({},b.paid||{},a.paid||{}),gift:Object.assign({},b.gift||{},a.gift||{})};for(const k in (b.rr||{}))o.rr[k]=Math.max(o.rr[k]||0,b.rr[k]);
   const A=(a.wu||0)>=(b.wu||0)?a:b;o.wear=Object.assign({},A.wear||{});o.deco=Object.assign({},A.deco||{});o.wu=A.wu||0;return o}
 
 /* ---- catalogue : [id, emplacement, coréen, français, prix, condition] ---- */
@@ -128,6 +128,17 @@ const SHOP=[
  ["dc-flip","dance","공중제비","Salto arrière",350,{ach:"combo10"},1],
  ["dc-wiggle","dance","씰룩씰룩","Tortillement",150,null,1],
  ["dc-moon","dance","문워크","Moonwalk",400,{sk:7},1],
+ ["antlers","head","루돌프 뿔","Bois de renne",200,{season:"xmas"},1],
+ ["gift","hand","선물 상자","Paquet cadeau",150,{season:"xmas"},1],
+ ["sled","seat","썰매","Traîneau",800,{season:"xmas"},1],
+ ["d-tree","deco","크리스마스 트리","Sapin de Noël",350,{season:"xmas"},1],
+ ["bg-xmas","bg","크리스마스 밤","Nuit de Noël",600,{season:"xmas"},1],
+ ["bokjumeoni","hand","복주머니","Bourse porte-bonheur",150,{season:"seollal"},1],
+ ["tteokguk","hand","떡국","Soupe de nouvel an",120,{season:"seollal"},1],
+ ["saekdong","body","색동 한복","Hanbok aux manches arc-en-ciel",500,{season:"seollal"},1],
+ ["cherrybranch","hand","벚꽃 가지","Branche de cerisier",180,{season:"spring"},1],
+ ["songpyeon","hand","송편","Songpyeon de Chuseok",130,{season:"chuseok"},1],
+ ["d-fullmoon","deco","보름달","Pleine lune de Chuseok",400,{season:"chuseok"},1],
  ["reroll","item","주사위","Relancer les quêtes du jour (3 fois par jour au plus)",75,null,1],
  ["freeze","item","얼음","Joker de série",150,null],
  ["double","item","두 배","Journée double : tous les 엽전 du jour × 2",250,null,1],
@@ -209,12 +220,21 @@ const ART={
  duckboat:`<path d="M24 104 h66 q2 10 -10 14 h-48 q-12 -4 -8 -14z" fill="#ffd23f" stroke="#e0a800" stroke-width="1.2"/><circle cx="94" cy="96" r="8" fill="#ffd23f" stroke="#e0a800" stroke-width="1.2"/><path d="M100 96 l8 2 -8 2z" fill="#f29b38"/><circle cx="96" cy="94" r="1.3" fill="#222"/><path d="M18 118 q8 -4 16 0 t16 0 t16 0 t16 0 t16 0" stroke="#7fb8ff" stroke-width="2" fill="none" class="kw-float"/>`,
  "a-snow":`${[[12,30,0],[104,18,.7],[18,80,1.4],[108,72,2.1],[56,4,2.8]].map(([x,y,d])=>`<text x="${x}" y="${y}" class="kw-fl" style="animation-delay:${d}s" font-size="12" fill="#cfe6ff">❄</text>`).join("")}`,
  "a-butterfly":`${[[14,34,0,"#ff8fb1"],[104,22,1,"#7fd1ff"],[22,82,2,"#f6c84c"]].map(([x,y,d,c])=>`<g class="kw-bf" style="animation-delay:${d}s"><path d="M${x} ${y} q-6 -7 -8 0 q2 6 8 0 q6 -7 8 0 q-2 6 -8 0" fill="${c}"/></g>`).join("")}`,
+ antlers:`<path d="M60 22 q-4 -10 -10 -14 M56 14 l-6 -2 M64 22 q2 -12 -2 -18" stroke="#8a5a2b" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M84 22 q4 -10 10 -14 M88 14 l6 -2 M80 22 q-2 -12 2 -18" stroke="#8a5a2b" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="104" cy="45" r="4.5" fill="#e0242f"/>`,
+ gift:`<rect x="16" y="74" width="26" height="22" rx="2" fill="#d23a55"/><rect x="27" y="74" width="4" height="22" fill="#f6c84c"/><rect x="16" y="82" width="26" height="4" fill="#f6c84c"/><path d="M29 74 q-9 -9 -12 -2 q3 4 12 2 q9 -9 12 -2 q-3 4 -12 2" fill="#f6c84c"/>`,
+ sled:`<path d="M22 106 h70 q8 0 8 -8" stroke="#c99318" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="26" y="96" width="62" height="10" rx="3" fill="#d23a55"/><path d="M34 106 v6 M80 106 v6" stroke="#c99318" stroke-width="2.5"/><path d="M18 114 h80 q10 0 12 -8" stroke="#c99318" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+ bokjumeoni:`<path d="M20 78 q-4 18 10 20 q14 -2 10 -20 z" fill="#d23a55"/><path d="M20 78 q10 -6 20 0" stroke="#f6c84c" stroke-width="3" fill="none"/><path d="M30 72 v6" stroke="#f6c84c" stroke-width="2"/><text x="30" y="92" font-size="9" text-anchor="middle" fill="#f6c84c" font-weight="800">福</text>`,
+ tteokguk:`<path d="M14 80 h32 q-2 16 -16 16 q-14 0 -16 -16z" fill="#f4efe6" stroke="#ccc"/><ellipse cx="30" cy="80" rx="16" ry="4" fill="#fffdf6"/><ellipse cx="25" cy="80" rx="4" ry="2" fill="#fff" stroke="#ddd"/><ellipse cx="34" cy="79.5" rx="4" ry="2" fill="#fff" stroke="#ddd"/><path d="M29 78 l3 -1" stroke="#3f9b5a" stroke-width="1.5"/><path d="M26 72 q2 -4 0 -7 M33 72 q2 -4 0 -7" stroke="#ccc" stroke-width="1.2" fill="none" class="kw-steam"/>`,
+ saekdong:`<path d="M37 60 Q60 49 88 57 Q95 72 90 90 Q70 100 48 94 Q35 80 37 60Z" fill="#fff4f6"/>${["#e0242f","#f2a33a","#f6d84c","#3f9b5a","#2c62b0","#7e57c2"].map((c,i)=>`<path d="M${38+i*0} ${64+i*5} q4 2 8 0" stroke="${c}" stroke-width="5" fill="none"/>`).join("")}<path d="M60 55 L73 80 L87 58" stroke="#d23a55" stroke-width="4" fill="none"/><path d="M73 80 q-6 10 -2 18" stroke="#d23a55" stroke-width="3" fill="none"/>`,
+ cherrybranch:`<path d="M40 88 Q28 70 14 56" stroke="#6b4226" stroke-width="2.5" fill="none" stroke-linecap="round"/>${[[16,56],[22,62],[28,70],[18,66],[30,62]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="#ffb3cb"/><circle cx="${x}" cy="${y}" r="1.2" fill="#e55a86"/>`).join("")}`,
+ songpyeon:`${[[24,86,"#fff"],[33,84,"#a8d58a"],[29,92,"#ffb3cb"]].map(([x,y,c])=>`<path d="M${x-6} ${y} q6 -9 12 0 q-6 4 -12 0z" fill="${c}" stroke="#ddd" stroke-width=".8"/>`).join("")}`,
  mic:`<rect x="96.5" y="58" width="6" height="18" rx="2.5" fill="#2b2f3a"/><circle cx="99.5" cy="55" r="6.5" fill="#9aa3b2"/><path d="M95 53 h9 M95 56 h9" stroke="#6d7585" stroke-width="1"/>`};
 function kkWearNow(){return (S.shop&&S.shop.wear)||{}}
 function titleHTML(){const id=kkWearNow().title;return id&&ITEM[id]?` <span class="ktitle">🏷 ${ITEM[id][2]} · ${ITEM[id][3]}</span>`:""}
 function applyTheme(){const b=document.body;if(!b)return;const th=kkWearNow().theme||"";[...b.classList].filter(c=>c.startsWith("th-")).forEach(c=>{if(c!==th)b.classList.remove(c)});if(th&&!b.classList.contains(th))b.classList.add(th)}
-const DECO_POS={"d-plant":"left:5%;bottom:4%","d-books":"left:4%;top:12%","d-lamp":"right:6%;bottom:6%","d-poster":"left:28%;top:8%","d-window":"right:6%;top:8%","d-lantern":"right:30%;top:0","d-screen":"left:50%;bottom:14%;transform:translateX(-50%);z-index:0","d-rug":"left:50%;bottom:2%;transform:translateX(-50%);z-index:0"};
-const DECO_ART={"d-plant":`<svg viewBox="0 0 40 50" width="46"><path d="M20 30 q-14 -6 -12 -22 q10 6 12 20 q2 -18 14 -24 q2 16 -12 26" fill="#3f9b5a"/><path d="M10 30 h20 l-3 18 h-14z" fill="#c9783a"/></svg>`,
+const DECO_POS={"d-plant":"left:5%;bottom:4%","d-books":"left:4%;top:12%","d-lamp":"right:6%;bottom:6%","d-poster":"left:28%;top:8%","d-window":"right:6%;top:8%","d-lantern":"right:30%;top:0","d-screen":"left:50%;bottom:14%;transform:translateX(-50%);z-index:0","d-rug":"left:50%;bottom:2%;transform:translateX(-50%);z-index:0","d-tree":"left:20%;bottom:6%","d-fullmoon":"right:22%;top:6%"};
+const DECO_ART={"d-tree":`<svg viewBox="0 0 60 80" width="58"><path d="M30 4 L52 40 H40 L56 62 H4 L20 40 H8Z" fill="#2e7d4a"/><rect x="26" y="62" width="8" height="12" fill="#7a4a24"/><text x="30" y="12" font-size="12" text-anchor="middle" fill="#f6c84c">★</text>${[[22,34,"#e0242f"],[38,30,"#7fd1ff"],[30,48,"#f6c84c"],[16,56,"#ff8fb1"],[44,54,"#e0242f"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${c}" class="kw-tw"/>`).join("")}</svg>`,
+ "d-fullmoon":`<svg viewBox="0 0 60 60" width="56"><circle cx="30" cy="30" r="24" fill="#fff1b8"/><circle cx="30" cy="30" r="28" fill="rgba(255,240,180,.25)"/><circle cx="22" cy="24" r="3" fill="#f2df9a"/><circle cx="36" cy="36" r="4" fill="#f2df9a"/></svg>`,"d-plant":`<svg viewBox="0 0 40 50" width="46"><path d="M20 30 q-14 -6 -12 -22 q10 6 12 20 q2 -18 14 -24 q2 16 -12 26" fill="#3f9b5a"/><path d="M10 30 h20 l-3 18 h-14z" fill="#c9783a"/></svg>`,
  "d-books":`<svg viewBox="0 0 60 60" width="60"><rect x="2" y="2" width="56" height="56" rx="3" fill="#7a4a24"/><rect x="6" y="6" width="48" height="22" fill="#5a3418"/><rect x="6" y="32" width="48" height="22" fill="#5a3418"/>${[[8,"#d23a55"],[14,"#2c4f9e"],[20,"#f6c84c"],[26,"#3f9b5a"],[34,"#7e57c2"],[40,"#ff8fb1"]].map(([x,c],i)=>`<rect x="${x}" y="${i<4?8:34}" width="5" height="18" fill="${c}"/>`).join("")}${[[8,"#3f9b5a"],[14,"#d23a55"],[20,"#2c4f9e"]].map(([x,c])=>`<rect x="${x}" y="34" width="5" height="18" fill="${c}"/>`).join("")}</svg>`,
  "d-lamp":`<svg viewBox="0 0 40 60" width="40"><path d="M8 20 L32 20 L26 4 L14 4Z" fill="#f6c84c"/><ellipse cx="20" cy="22" rx="16" ry="10" fill="rgba(255,226,122,.35)"/><rect x="18.5" y="20" width="3" height="32" fill="#555"/><rect x="10" y="52" width="20" height="5" rx="2" fill="#555"/></svg>`,
  "d-poster":`<svg viewBox="0 0 64 46" width="70"><rect x="2" y="2" width="60" height="42" rx="2" fill="#fff8ec" stroke="#c99318" stroke-width="2"/><text x="32" y="22" font-size="11" text-anchor="middle" fill="#d23a55" font-weight="800">화이팅!</text><text x="32" y="36" font-size="7" text-anchor="middle" fill="#2c4f9e">한국어 공부</text></svg>`,
@@ -233,7 +253,8 @@ function heroBg(){const id=(kkWearNow().bg||"").replace("bg-","");if(!id)return 
   const svgs={hangang:`<span class="moon" style="right:8%;top:24%;width:32px;height:32px"></span><svg class="palace" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice"><path d="M0 120 V84 h18 v-20 h14 v12 h12 v-30 h16 v40 h10 v-16 h14 v-34 h12 v34 h8 v-24 h20 v48 h10 v-20 h12 v-40 h18 v60 h10 v-14 h14 v-30 h10 v30 h18 v-50 h16 v50 h12 v-24 h14 v44 h16 v-18 h20 v-26 h12 v52 h14 V120Z" fill="#0b1630"/><path d="M297 28 h6 v40 h-6z M296 12 h8 l-2 -8 h-4z" fill="#0b1630"/><path d="M300 28 v-16" stroke="#0b1630" stroke-width="3"/>${Array.from({length:40},(_,i)=>`<rect x="${(i*37)%390+5}" y="${70+(i*13)%40}" width="3" height="4" fill="#ffd36b" opacity="${.4+(i%3)*.2}"/>`).join("")}<rect x="0" y="108" width="400" height="12" fill="#13285a"/><path d="M0 112 h400" stroke="#ffd36b" stroke-width="1" stroke-dasharray="3 9" opacity=".5"/></svg>`,
    sea:`<svg class="palace sea" viewBox="0 0 400 80" preserveAspectRatio="none"><path class="wave w1" d="M0 30 q25 -12 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V80 H0Z" fill="rgba(127,209,255,.45)"/><path class="wave w2" d="M0 44 q25 -10 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V80 H0Z" fill="rgba(63,127,216,.7)"/></svg><span class="moon" style="right:12%;top:12%;background:radial-gradient(circle,#fff6c9,#f6c84c);width:40px;height:40px"></span>`,
    canola:`<svg class="palace" viewBox="0 0 400 90" preserveAspectRatio="xMidYMax slice"><path d="M0 40 Q80 20 160 36 T320 30 T400 34 V90 H0Z" fill="#3f9b5a"/><path d="M0 56 Q100 40 200 54 T400 50 V90 H0Z" fill="#f6d84c"/>${Array.from({length:30},(_,i)=>`<circle cx="${(i*29)%400}" cy="${60+(i*7)%28}" r="${2+(i%3)}" fill="#ffe86b"/>`).join("")}</svg>`};
-  if(svgs[id])return `<div class="bgfx bg-${id}" aria-hidden="true">${id==="hangang"?h:""}${svgs[id]}</div>`;
+  svgs.xmas=`<svg class="garland" viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 6 Q50 30 100 8 T200 8 T300 8 T400 6" stroke="#2e7d4a" stroke-width="3" fill="none"/>${Array.from({length:16},(_,i)=>{const x=12+i*25,y=8+Math.abs(Math.sin((x/100)*Math.PI))*14;return `<circle cx="${x}" cy="${y.toFixed(1)}" r="4" fill="${["#e0242f","#f6c84c","#7fd1ff","#3fd29a"][i%4]}" class="kw-tw" style="animation-delay:${(i%4)*.4}s"/>`}).join("")}</svg>`;
+  if(svgs[id])return `<div class="bgfx bg-${id}${id==="xmas"?" bg-snow":""}" aria-hidden="true">${id==="hangang"||id==="xmas"?h:""}${svgs[id]}</div>`;
   const pal=id==="palace"?`<span class="moon"></span><svg class="palace" viewBox="0 0 400 90" preserveAspectRatio="xMidYMax slice"><path d="M0 90 V70 H40 V62 H360 V70 H400 V90Z" fill="#0b1630"/><path d="M90 62 V44 H310 V62Z" fill="#0d1b3a"/><path d="M60 46 Q200 18 340 46 Q300 40 200 36 Q100 40 60 46Z" fill="#0b1630"/><path d="M120 30 Q200 4 280 30 Q250 26 200 22 Q150 26 120 30Z" fill="#0b1630"/><path d="M140 30 V44 H260 V30Z" fill="#0d1b3a"/>${[110,150,190,230,270].map(x=>`<rect x="${x}" y="48" width="16" height="14" fill="#f2b33d" opacity=".35"/>`).join("")}</svg>`:"";
   return `<div class="bgfx bg-${id==="palace"?"stars bg-palace":id}" aria-hidden="true">${h}${pal}</div>`}
 
@@ -286,8 +307,9 @@ function earned(){let n=0;const g=preset();
     m+=Object.values(gotQ).reduce((x,r)=>x+r,0);
     n+=dbl[d]?2*m:m}
   n+=5*(Object.keys(S.read||{}).length+Object.keys(S.heard||{}).length);
+  const so=shop();n+=Object.keys(so.gift).reduce((x,d)=>x+giftAmt(d),0);n+=SETS.filter(setDone).reduce((x,st)=>x+st[4],0);
   n+=25*ACH.filter(achDone).length;n+=TK_COINS[typeof tkBest==="function"?tkBest():0]||0;const b=bestStreak();n+=MILES.filter(m=>b>=m).reduce((x,m)=>x+3*m,0);return n}
-function spent(){const o=shop();return Object.keys(o.own).reduce((x,id)=>x+(ITEM[id]?(o.boxed&&o.boxed[id]?0:ITEM[id][4]):0),0)+o.fzb*ITEM.freeze[4]+Object.keys(o.dbl).length*ITEM.double[4]+(o.box||0)*ITEM.mystery[4]+Object.values(o.rr).reduce((x,n)=>x+n,0)*ITEM.reroll[4]}
+function spent(){const o=shop();return Object.keys(o.own).reduce((x,id)=>x+(ITEM[id]?(o.boxed&&o.boxed[id]?0:(o.paid[id]!=null?o.paid[id]:ITEM[id][4])):0),0)+o.fzb*ITEM.freeze[4]+Object.keys(o.dbl).length*ITEM.double[4]+(o.box||0)*ITEM.mystery[4]+Object.values(o.rr).reduce((x,n)=>x+n,0)*ITEM.reroll[4]}
 const balance=()=>Math.max(0,earned()-spent());
 function level(){const xp=earned(),lv=Math.floor(Math.sqrt(xp/50))+1,a=50*(lv-1)**2,b=50*lv**2;return {lv,xp,p:(xp-a)/(b-a),next:b-xp}}
 
@@ -298,10 +320,33 @@ function applyFreeze(){const o=shop();let left=fzLeft();if(left<=0)return;const 
   if(!gap.length||gap.length>left)return;if(!activeDay(S.log[dstr(d)])&&!o.fz[dstr(d)])return; // rien à sauver avant le trou
   gap.forEach(x=>o.fz[x]=1);save();setTimeout(()=>{syToast(`🧊 Joker utilisé : ta série est sauvée (${gap.length} jour${gap.length>1?"s":""})`);sfx("streak")},800)}
 
+/* ---- saisons coréennes : objets en vente seulement pendant la fête (ceux achetés restent à toi) ---- */
+const SEASONS={xmas:["크리스마스","Noël","12-01","01-06"],seollal:["설날","Nouvel an lunaire","01-20","02-25"],spring:["벚꽃 축제","Fête des cerisiers","03-25","04-30"],chuseok:["추석","Chuseok","09-01","10-15"]};
+function inSeason(k){const s=SEASONS[k];if(!s)return true;const md=dstr(today()).slice(5);return s[2]<=s[3]?(md>=s[2]&&md<=s[3]):(md>=s[2]||md<=s[3])}
+const fmtMD=md=>md.slice(3)+"/"+md.slice(0,2);
+/* ---- promo du jour : un objet à −40 %, le même sur tous tes appareils ---- */
+const hashS=s=>{let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h};
+function dealFor(d){const pool=SHOP.filter(x=>!["item"].includes(x[1])&&x[4]>=150&&!(x[5]&&x[5].season&&!inSeason(x[5].season)));return pool[hashS("deal"+d)%pool.length][0]}
+function priceOf(it){return dealFor(dstr(today()))===it[0]?Math.round(it[4]*.6/10)*10:it[4]}
+/* ---- cadeau quotidien de 까치 : 10 à 30 엽전 à ouvrir une fois par jour ---- */
+const giftAmt=d=>10+hashS("gift"+d)%21;
+/* ---- ensembles : tout posséder rapporte un bonus ---- */
+const SETS=[
+ ["seonbi","선비 세트","Le lettré",["gat","hanbok","brush","book"],150],
+ ["winter","겨울 세트","L'hiver",["beanie","scarf","puffer","a-snow"],100],
+ ["exam","시험 세트","Jour d'examen",["hapgyeok","pencil","gwajam"],120],
+ ["food","한식 세트","Street food",["tteok","kimbap","hotteok","bungeo","bananamilk"],120],
+ ["royal","왕실 세트","La cour royale",["geumgwan","yongpo","bg-palace","th-royal"],300],
+ ["zoo","동물 친구 세트","Tous les compagnons",["chick","turtle","squirrel","rabbit","cat","penguin","jindo","panda","tiger"],300],
+ ["xmas","크리스마스 세트","Noël",["santa","antlers","gift","sled","d-tree","bg-xmas"],200],
+ ["room","방 꾸미기 세트","Chambre complète",["d-plant","d-books","d-lamp","d-poster","d-window","d-lantern","d-screen","d-rug"],200],
+ ["seoul","서울 세트","Séoul",["bg-hangang","duckboat","coffee","phone"],150]];
+const setDone=st=>st[3].every(id=>shop().own[id]);
 // Boîte surprise : un objet pas encore à toi, débloqué, hors objets utiles, d'une valeur jusqu'à 900.
 const boxPool=()=>{const o=shop();return SHOP.filter(x=>x[1]!=="item"&&!o.own[x[0]]&&!lockOf(x)&&x[4]<=900)};
 /* ---- condition d'achat ---- */
 function lockOf(it){const c=it[5];if(!c)return null;
+  if(c.season&&!inSeason(c.season)){const s=SEASONS[c.season];return `⏳ ${s[0]} · en vente du ${fmtMD(s[2])} au ${fmtMD(s[3])}`}
   if(c.topik&&tkBest()<c.topik)return `🔒 TOPIK ${c.topik}급 au test de niveau (toi : ${tkBest()?tkBest()+"급":"pas encore testé"})`;
   if(c.sk&&bestStreak()<c.sk)return `🔒 série de ${c.sk} jours (record : ${bestStreak()})`;
   if(c.ach){const a=ACH.find(x=>x.id===c.ach);if(a&&!achDone(a))return `🔒 succès « ${a.fr} » (${Math.min(a.cur(),a.goal)} / ${a.goal})`}
@@ -310,7 +355,7 @@ function lockOf(it){const c=it[5];if(!c)return null;
 /* ---- accueil : pastilles pièces + niveau, quêtes ---- */
 function coinChip(){const L=level();return `<button class="coinchip" data-act="room" id="coinchip"><span class="cn">${COIN}</span><b>${balance()}</b><small>Nv ${L.lv}</small></button>`}
 function questsHTML(){const d=dstr(today()),qs=questsFor(d);
-  return `<section class="quests"><h2><span class="ko">오늘의 퀘스트</span> · Quêtes du jour <button class="mini" data-act="room" data-tabr="shop">🛍️ 상점 · Boutique</button></h2>
+  return `<section class="quests">${shop().gift[d]?"":`<button class="giftbtn" data-act="gift"><span class="gbox">🎁</span><span><b class="ko">까치의 선물</b><small>Le cadeau du jour de 까치 : touche pour l'ouvrir</small></span></button>`}<h2><span class="ko">오늘의 퀘스트</span> · Quêtes du jour <button class="mini" data-act="room" data-tabr="shop">🛍️ 상점 · Boutique</button></h2>
   ${qs.map(q=>{const v=Math.min(qVal(q,d),q.goal),ok=v>=q.goal;return `<div class="qrow${ok?" ok":""}"><span class="qi">${ok?"✓":q.ic}</span><span class="qt">${q.txt}<span class="pb"><i style="width:${100*v/q.goal}%"></i></span></span><span class="qr">${ok?"":v+"/"+q.goal+" · "}+${q.r} ${COIN}</span></div>`}).join("")}</section>`}
 
 /* ---- 까치의 방 ---- */
@@ -319,16 +364,25 @@ function vRoom(s){s.tabr=s.tabr||"shop";const o=shop(),L=level(),bal=balance(),W
   let body="";
   if(s.tabr==="shop"){
     const sls=Object.keys(SLOTS);
-    body=`<div class="chips slotf">${["all",...sls].map(k=>`<button class="chip" aria-pressed="${(s.slot||"all")===k}" data-slotf="${k}">${k==="all"?"전체 · Tout":SLOTS[k][0]+" · "+SLOTS[k][1]}</button>`).join("")}</div>`+sls.filter(sl=>!s.slot||s.slot==="all"||s.slot===sl).map(sl=>{const its=SHOP.filter(x=>x[1]===sl);return `<section><h2><span class="ko">${SLOTS[sl][0]}</span> · ${SLOTS[sl][1]}</h2><div class="shopg">${its.map(it=>{
-      const [id,,ko,fr,price,,isNew]=it,own=!!o.own[id],lk=lockOf(it),fz=id==="freeze",fzl=fzLeft(),dblT=id==="double"&&!!o.dbl[dstr(today())],box=id==="mystery",boxEmpty=box&&!boxPool().length,rrT=id==="reroll"&&((o.rr[dstr(today())]||0)>=3),full=(fz&&fzl>=FZ_MAX)||dblT||boxEmpty||rrT,afford=bal>=price,conf=s.confirm===id;
+    const dl=ITEM[dealFor(dstr(today()))],dOwn=o.own[dl[0]],left=Math.max(0,Math.ceil(((today()+1)*DAY+new Date().getTimezoneOffset()*6e4-Date.now())/36e5));
+    const sOn=Object.keys(SEASONS).filter(inSeason);
+    body=`<section class="dealbox"><div class="dealpv">${pvOf(dl,84)}</div><div><span class="ko">🔥 오늘의 특가 · Promo du jour</span><b>${dl[2]} · ${dl[3]}</b><p>${dOwn?"✓ déjà à toi":`<s>${dl[4]} ${COIN}</s> <b class="dp">${priceOf(dl)} ${COIN}</b>`} · encore ${left} h</p>${dOwn||lockOf(dl)?(lockOf(dl)&&!dOwn?`<span class="lock">${lockOf(dl)}</span>`:""):`<button class="btn" data-buy="${dl[0]}">${s.confirm===dl[0]?`Confirmer ? ${priceOf(dl)} ${COIN}`:"Profiter de la promo"}</button>`}</div></section>
+    ${sOn.length?`<p class="seasonbar">${sOn.map(k=>`🎄 ${SEASONS[k][0]} · ${SEASONS[k][1]} : objets en vente jusqu'au ${fmtMD(SEASONS[k][3])}`).join(" · ").replace("🎄 설날","🧧 설날").replace("🎄 벚꽃","🌸 벚꽃").replace("🎄 추석","🌕 추석")}</p>`:""}
+    <div class="chips slotf">${["all",...sls].map(k=>`<button class="chip" aria-pressed="${(s.slot||"all")===k}" data-slotf="${k}">${k==="all"?"전체 · Tout":SLOTS[k][0]+" · "+SLOTS[k][1]}</button>`).join("")}</div>`+sls.filter(sl=>!s.slot||s.slot==="all"||s.slot===sl).map(sl=>{const its=SHOP.filter(x=>x[1]===sl);return `<section><h2><span class="ko">${SLOTS[sl][0]}</span> · ${SLOTS[sl][1]}</h2><div class="shopg">${its.map(it=>{
+      const [id,,ko,fr,price,,isNew]=it,own=!!o.own[id],lk=lockOf(it),fz=id==="freeze",fzl=fzLeft(),dblT=id==="double"&&!!o.dbl[dstr(today())],box=id==="mystery",boxEmpty=box&&!boxPool().length,rrT=id==="reroll"&&((o.rr[dstr(today())]||0)>=3),full=(fz&&fzl>=FZ_MAX)||dblT||boxEmpty||rrT,pr=priceOf(it),deal=pr<price,afford=bal>=pr,conf=s.confirm===id;
       const pv=pvOf(it,76),on=sl==="deco"?!!o.deco[id]:W[sl]===id;
-      const btn=sl==="item"?(full?`<span class="tagok">${fz?`${fzl} / ${FZ_MAX} en réserve`:dblT?"× 2 actif aujourd'hui !":rrT?"3 relances déjà utilisées aujourd'hui":"tu as déjà tout ce que la boîte contient"}</span>`:`<button class="btn${afford?"":" ghost"}" data-buy="${id}" ${afford?"":"disabled"}>${conf?`Confirmer ? ${price} ${COIN}`:`${price} ${COIN}`}</button>`)
+      const btn=sl==="item"?(full?`<span class="tagok">${fz?`${fzl} / ${FZ_MAX} en réserve`:dblT?"× 2 actif aujourd'hui !":rrT?"3 relances déjà utilisées aujourd'hui":"tu as déjà tout ce que la boîte contient"}</span>`:`<button class="btn${afford?"":" ghost"}" data-buy="${id}" ${afford?"":"disabled"}>${conf?`Confirmer ? ${pr} ${COIN}`:`${deal?`<s>${price}</s> `:""}${pr} ${COIN}`}</button>`)
         :own?`<button class="btn ghost" data-wear="${id}">${on?"✓ "+USE[sl][1]:USE[sl][0]}</button>`
-        :lk?`<span class="lock">${lk}</span>`:`<button class="btn${afford?"":" ghost"}" data-buy="${id}" ${afford?"":"disabled"}>${conf?`Confirmer ? ${price} ${COIN}`:`${price} ${COIN}`}</button>${afford?"":`<small class="miss">il manque ${price-bal} ${COIN}</small>`}`;
-      return `<div class="sitem${own?" own":""}${lk&&!own?" locked":""}${conf?" conf":""}">${isNew&&!own?`<span class="newtag">새 · Nouveau</span>`:""}<button class="pvw" data-try="${["item","bg","title","theme"].includes(sl)?"":id}" aria-label="Essayer">${pv}</button><b class="ko">${ko}</b><span class="fr">${fr}${fz?` · sauve ta série si tu oublies un jour (${fzl} en réserve)`:""}</span>${btn}</div>`}).join("")}</div></section>`}).join("");
+        :lk?`<span class="lock">${lk}</span>`:`<button class="btn${afford?"":" ghost"}" data-buy="${id}" ${afford?"":"disabled"}>${conf?`Confirmer ? ${pr} ${COIN}`:`${deal?`<s>${price}</s> `:""}${pr} ${COIN}`}</button>${afford?"":`<small class="miss">il manque ${pr-bal} ${COIN}</small>`}`;
+      return `<div class="sitem${own?" own":""}${lk&&!own?" locked":""}${conf?" conf":""}${deal&&!own?" deal":""}">${deal&&!own?`<span class="newtag dealtag">−40 %</span>`:isNew&&!own?`<span class="newtag">새 · Nouveau</span>`:""}<button class="pvw" data-try="${["item","bg","title","theme"].includes(sl)?"":id}" aria-label="Essayer">${pv}</button><b class="ko">${ko}</b><span class="fr">${fr}${fz?` · sauve ta série si tu oublies un jour (${fzl} en réserve)`:""}</span>${btn}</div>`}).join("")}</div></section>`}).join("");
   }else if(s.tabr==="wear"){
     const mine=SHOP.filter(x=>o.own[x[0]]&&x[1]!=="item");
     body=mine.length?Object.keys(SLOTS).filter(sl=>mine.some(x=>x[1]===sl)).map(sl=>`<section><h2><span class="ko">${SLOTS[sl][0]}</span> · ${SLOTS[sl][1]}</h2><div class="wearg">${mine.filter(x=>x[1]===sl).map(it=>`<button class="witem${(sl==="deco"?o.deco[it[0]]:W[sl]===it[0])?" on":""}" data-wear="${it[0]}">${pvOf(it,64)}<span class="ko">${it[2]}</span></button>`).join("")}</div></section>`).join(""):`<p class="intro">Ta garde-robe est vide. Gagne des ${COIN} 엽전 en révisant, puis passe à la boutique.</p>`;
+  }else if(s.tabr==="col"){
+    const cos=SHOP.filter(x=>x[1]!=="item"),ownN=cos.filter(x=>o.own[x[0]]).length;
+    body=`<section><h2><span class="ko">도감</span> · Collection ${ownN} / ${cos.length}</h2><div class="panel"><span class="pb big"><i style="width:${100*ownN/cos.length}%"></i></span>
+    ${Object.keys(SLOTS).filter(k=>k!=="item").map(sl=>{const its=cos.filter(x=>x[1]===sl),n=its.filter(x=>o.own[x[0]]).length;return `<div class="colrow"><span>${SLOTS[sl][0]} · ${SLOTS[sl][1]}</span><span class="pb"><i style="width:${100*n/its.length}%"></i></span><b>${n}/${its.length}</b></div>`}).join("")}</div></section>
+    <section><h2><span class="ko">세트</span> · Ensembles (bonus quand tout est à toi)</h2><div class="setg">${SETS.map(st=>{const ok=setDone(st),n=st[3].filter(id=>o.own[id]).length;return `<div class="setc${ok?" ok":""}"><div class="seth"><b class="ko">${st[1]}</b><span>${st[2]}</span><em>${ok?"✓ ":""}+${st[4]} ${COIN}</em></div><div class="seti">${st[3].map(id=>`<span class="${o.own[id]?"got":""}" title="${ITEM[id]?ITEM[id][3]:id}">${ITEM[id]?pvOf(ITEM[id],46):""}</span>`).join("")}</div><span class="pb"><i style="width:${100*n/st[3].length}%"></i></span></div>`}).join("")}</div></section>`;
   }else if(s.tabr==="quests"){
     const d=dstr(today()),tm=dstr(today()+1);
     body=`<section><h2><span class="ko">오늘</span> · Aujourd'hui</h2>${questsFor(d).map(q=>{const v=Math.min(qVal(q,d),q.goal),ok=v>=q.goal;return `<div class="qrow${ok?" ok":""}"><span class="qi">${ok?"✓":q.ic}</span><span class="qt">${q.txt}<span class="pb"><i style="width:${100*v/q.goal}%"></i></span></span><span class="qr">${v}/${q.goal} · +${q.r} ${COIN}</span></div>`}).join("")}</section>
@@ -341,7 +395,7 @@ function vRoom(s){s.tabr=s.tabr||"shop";const o=shop(),L=level(),bal=balance(),W
    <div class="stage">${heroBgFor(prev.bg)}${decoHTML(s.try&&ITEM[s.try][1]==="deco"?s.try:null)}${kkachi(s.cheer?"cheer":"idle",170,prev)}${s.try?`<p class="trying">Essai : ${ITEM[s.try][2]} · <button class="mini" data-try="">Enlever</button></p>`:""}</div>
    <h1 style="word-break:keep-all">까치의 방<small>La chambre de 까치 · Tes ${COIN} 엽전 (pièces anciennes) s'achètent en révisant. Touche un objet pour l'essayer.</small></h1>
    <div class="roomstats"><div><b>${COIN} ${bal}</b><span>엽전 · pièces</span></div><div><b>Nv ${L.lv}</b><span class="pb"><i style="width:${Math.round(L.p*100)}%"></i></span><small>encore ${L.next} ${COIN} gagnés pour le niveau ${L.lv+1}</small></div><div><b>🔥 ${streak()}</b><span>série · record ${bestStreak()}${fzLeft()>0?` · 🧊 ${fzLeft()}`:""}</span></div></div>
-   <div class="chips rtabs">${tab("shop","상점","Boutique")}${tab("wear","옷장","Garde-robe")}${tab("quests","퀘스트","Quêtes")}${tab("ach","업적","Succès")}</div>
+   <div class="chips rtabs">${tab("shop","상점","Boutique")}${tab("wear","옷장","Garde-robe")}${tab("col","도감","Collection")}${tab("quests","퀘스트","Quêtes")}${tab("ach","업적","Succès")}</div>
    ${body}</div>`;
   s.cheer=0}
 const USE={title:["Afficher","Affiché"],theme:["Appliquer","Appliqué"],deco:["Placer","Placé"],dance:["Choisir","Choisie"],bg:["Mettre","En place"]};
@@ -359,6 +413,8 @@ function heroBgMini(id){return heroBgFor(id)}
 
 /* ---- clics ---- */
 document.addEventListener("click",e=>{const t=e.target,s=cur();
+  const gf=t.closest('[data-act="gift"]');if(gf){e.stopPropagation();const d=dstr(today()),o=shop();if(o.gift[d])return;gf.classList.add("opening");sfx("chirp");
+    setTimeout(()=>{o.gift[d]=1;save();confetti(80);syToast(`🎁 까치의 선물 : +${giftAmt(d)} ${COIN} ! Reviens demain pour un autre cadeau.`);s.keepScroll=true;render();s.keepScroll=false},700);return}
   const rm=t.closest('[data-act="room"]');if(rm){e.stopPropagation();go({v:"room",tabr:rm.dataset.tabr||"shop"});return}
   if(s.v!=="room")return;
   const sf=t.closest("[data-slotf]");if(sf){e.stopPropagation();s.slot=sf.dataset.slotf;s.keepScroll=true;render();s.keepScroll=false;return}
@@ -366,13 +422,13 @@ document.addEventListener("click",e=>{const t=e.target,s=cur();
   const tr=t.closest("[data-try]");if(tr){e.stopPropagation();s.try=tr.dataset.try||null;s.keepScroll=true;render();s.keepScroll=false;$("#main").scrollTo({top:0,behavior:"smooth"});return}
   const by=t.closest("[data-buy]");if(by){e.stopPropagation();const id=by.dataset.buy,it=ITEM[id],o=shop();
     if(s.confirm!==id){s.confirm=id;s.keepScroll=true;render();s.keepScroll=false;return}
-    if(balance()<it[4]||lockOf(it))return;
+    const pr=priceOf(it);if(balance()<pr||lockOf(it))return;
     let msg=`${it[2]} · ${it[3]} : à toi !`;
     if(id==="freeze"){if(fzLeft()>=FZ_MAX)return;o.fzb++;msg="🧊 Joker en réserve : il sauvera ta série si tu oublies un jour"}
     else if(id==="double"){const d=dstr(today());if(o.dbl[d])return;o.dbl[d]=1;msg="✨ Journée double : tous tes 엽전 d'aujourd'hui comptent deux fois !"}
     else if(id==="mystery"){const pool=boxPool();if(!pool.length)return;const w=pool[Math.floor(Math.random()*pool.length)];o.box++;o.own[w[0]]=Date.now();o.boxed[w[0]]=1;o.wear[w[1]]=w[0];o.wu=Date.now();msg=`🎁 Boîte surprise : ${w[2]} · ${w[3]} (valeur ${w[4]} ${COIN}) !`;s.slot="all"}
     else if(id==="reroll"){const d=dstr(today());if((o.rr[d]||0)>=3)return;o.rr[d]=(o.rr[d]||0)+1;msg="🎲 Nouvelles quêtes du jour : va voir l'onglet 퀘스트 !";s.tabr="quests"}
-    else{o.own[id]=Date.now();if(it[1]==="deco")o.deco[id]=1;else o.wear[it[1]]=id;o.wu=Date.now();applyTheme()}
+    else{o.own[id]=Date.now();if(pr!==it[4])o.paid[id]=pr;if(it[1]==="deco")o.deco[id]=1;else o.wear[it[1]]=id;o.wu=Date.now();applyTheme()}
     save();s.confirm=null;s.try=null;s.cheer=1;sfx("buy");confetti(id==="mystery"?140:70);LASTB=balance();s.keepScroll=true;render();s.keepScroll=false;
     syToast(msg);$("#main").scrollTo({top:0,behavior:"smooth"});return}
   const wr=t.closest("[data-wear]");if(wr){e.stopPropagation();const id=wr.dataset.wear,sl=ITEM[id][1],o=shop();if(sl==="deco"){if(o.deco[id])delete o.deco[id];else o.deco[id]=1}else if(o.wear[sl]===id)delete o.wear[sl];else o.wear[sl]=id;o.wu=Date.now();applyTheme();save();sfx("next");s.cheer=1;s.keepScroll=true;render();s.keepScroll=false;return}

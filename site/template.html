@@ -692,6 +692,29 @@ body.th-royal{--jjok:#5b2a86;--jjok-soft:#efe5f7;--chija:#d4a72c;--a1:#b3122f}
  .kw-bf{animation:bf 3s ease-in-out infinite}@keyframes bf{0%,100%{transform:translate(0,0)}25%{transform:translate(4px,-6px) scaleX(.6)}50%{transform:translate(8px,-2px)}75%{transform:translate(3px,-8px) scaleX(.6)}}
  .bg-sea .wave{animation:wv 6s linear infinite}.bg-sea .w2{animation-duration:4s;animation-direction:reverse}@keyframes wv{to{transform:translateX(-100px)}}
 }
+
+/* ---- promo du jour, saisons, collection, ensembles, cadeau ---- */
+.dealbox{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,color-mix(in srgb,#ff7a3d 16%,var(--card)),var(--card));border:2px solid #ff7a3d;border-radius:18px;padding:12px;margin-bottom:10px}
+.dealbox .dealpv{flex:none;width:96px;display:grid;place-items:center;background:var(--jjok-soft);border-radius:14px;min-height:90px;overflow:hidden}
+.dealbox span.ko{display:block;font-size:13px;color:#c84a2a;font-weight:700}.dealbox b{display:block;font-size:16px}.dealbox p{margin:4px 0 8px;font-size:13px}.dealbox .dp{display:inline;font-size:18px;color:#c84a2a}
+.dealbox .bgprev{height:84px}
+.newtag.dealtag{background:#ff7a3d}.sitem.deal{border-color:#ff7a3d}.sitem s,.dealbox s{color:var(--muted);font-weight:400}
+.seasonbar{background:color-mix(in srgb,#3f9b5a 12%,var(--card));border:1px solid #3f9b5a;border-radius:12px;padding:8px 12px;font-size:13.5px;margin:0 0 10px}
+.colrow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13.5px}.colrow span:first-child{width:46%}.colrow .pb,.pb.big{flex:1;display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.colrow .pb i,.pb.big i{display:block;height:100%;background:var(--chija)}.pb.big{height:12px;margin-bottom:6px}
+.setg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.setc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}.setc.ok{border-color:#e0b93f;background:color-mix(in srgb,#f6c84c 12%,var(--card))}
+.seth{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.seth b{font-size:16px}.seth span{font-size:12.5px;color:var(--muted)}.seth em{margin-left:auto;font-style:normal;font-weight:700;color:#c48a00;font-size:13px}
+.seti{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.seti span{width:50px;height:50px;border-radius:10px;background:var(--jjok-soft);display:grid;place-items:center;overflow:hidden;filter:grayscale(1);opacity:.45}.seti span.got{filter:none;opacity:1}
+.seti .bgprev{height:50px}.seti .tprev{padding:0;font-size:9px}.seti .thprev{padding:0;gap:2px}.seti .thprev i{width:10px;height:10px}.seti .dprev{height:50px}.seti .dprev svg{max-height:44px}.seti .bigemo{font-size:24px;line-height:50px}
+.setc .pb{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.setc .pb i{display:block;height:100%;background:#e0b93f}
+.giftbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px dashed #e0b93f;background:color-mix(in srgb,#f6c84c 14%,var(--card));color:var(--ink);border-radius:16px;padding:10px 14px;font:inherit;cursor:pointer;margin-bottom:12px}
+.giftbtn .gbox{font-size:34px}.giftbtn b{display:block;font-size:17px}.giftbtn small{color:var(--muted);font-size:12.5px}
+.bgfx .garland{position:absolute;left:0;right:0;top:0;width:100%;height:46px}
+@media (prefers-reduced-motion:no-preference){
+ .giftbtn .gbox{animation:gshake 2.4s ease-in-out infinite;display:inline-block}@keyframes gshake{0%,80%,100%{transform:none}84%{transform:rotate(-14deg)}88%{transform:rotate(12deg)}92%{transform:rotate(-8deg)}96%{transform:rotate(6deg)}}
+ .giftbtn.opening .gbox{animation:gopen .7s ease-in forwards}@keyframes gopen{40%{transform:scale(1.4) rotate(-10deg)}100%{transform:scale(0) rotate(30deg);opacity:0}}
+ .dealbox{animation:dealglow 2.6s ease-in-out infinite}@keyframes dealglow{50%{box-shadow:0 0 0 5px color-mix(in srgb,#ff7a3d 25%,transparent)}}
+}
 </style>
 </head>
 <body>
