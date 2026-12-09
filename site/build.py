@@ -258,6 +258,7 @@ GRAPH=G.build(cards,cl,G.parse_themes(t),G.parse_fiches(_cjs),SERIES+old_short,P
 print('réseau : %d nœuds, %d liens'%(len(GRAPH['k']),len(GRAPH['e'])//2))
 t=t.replace('/*PRATIQUE*/',open(os.path.join(HERE,'pratique.js'),encoding='utf-8').read().replace('</','<\\/'))
 t=t.replace('/*SFXDATA*/',open(os.path.join(HERE,'sfx_data.js'),encoding='utf-8').read())
+t=t.replace('/*BOUTIQUE*/',open(os.path.join(HERE,'boutique.js'),encoding='utf-8').read().replace('</','<\\/'))
 t=t.replace('/*SEANCE*/',open(os.path.join(HERE,'seance.js'),encoding='utf-8').read().replace('</','<\\/'))
 t=t.replace('/*BRAIN*/',open(os.path.join(HERE,'brain.js'),encoding='utf-8').read().replace('</','<\\/'))
 t=t.replace('/*GRAPH*/',json.dumps(GRAPH,ensure_ascii=False,separators=(',',':')).replace('</','<\\/'))

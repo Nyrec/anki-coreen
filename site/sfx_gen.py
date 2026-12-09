@@ -112,6 +112,8 @@ fan += [(.8, bell(hz(n), 2.2, .5)) for n in ['C5','E5','G5','C6']]
 fan += [(.8, pluck(hz('C3'), 2.0, .9, .3, bend=True))]
 S['fanfare'] = (song(fan, 3.2), .8, .25)
 S['streak'] = (song([(0, whoosh(.5, .5)), (.42, bell(hz('E6'), 1.4, .8)), (.42, marimba(hz('E6'), .5, .5))], 1.9), .62, .2)
+S['coin'] = (song([(0, bell(hz('E6'), .7, .7)), (.07, bell(hz('B6'), .9, .9)), (.07, marimba(hz('B6'), .3, .3))], 1.1), .5, .14)
+S['buy'] = (song([(i * .06, marimba(hz(n), .45, .8)) for i, n in enumerate(['G5','C6','E6'])] + [(.2, bell(hz('E6'), 1.0, .7)), (.27, bell(hz('B6'), 1.2, .8)), (.2, pluck(hz('C4'), 1.2, .7, .4, bend=False))], 1.7), .66, .2)
 ch = [(0, chirp_note(2600, 3900, .075)), (.1, chirp_note(2900, 4300, .07)), (.21, chirp_note(4200, 2700, .12, .9)), (.38, chirp_note(3000, 3600, .06, .6))]
 S['chirp'] = (song(ch, .55), .42, .06)
 

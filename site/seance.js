@@ -26,8 +26,9 @@ const dayDone=()=>!!logToday()[8]||[0,1,2].every(blkDone);
 const firstUndone=()=>[0,1,2].find(b=>!blkDone(b));
 // Une journée compte pour la série dès qu'on a vraiment travaillé (cartes, lecture/écoute d'au moins 1 min, ou parler).
 const activeDay=L=>!!L&&((L[0]||0)>0||(L[5]||0)>=60000||(L[6]||0)>=30000);
-function streak(){let n=0,d=today();if(!activeDay(S.log[dstr(d)]))d--;while(activeDay(S.log[dstr(d)])){n++;d--}return n}
-function bestStreak(){const ds=Object.keys(S.log).filter(k=>activeDay(S.log[k])).map(k=>Math.round(Date.parse(k)/DAY)).sort((a,b)=>a-b);let b=0,r=0,p=null;for(const d of ds){r=p!=null&&d===p+1?r+1:1;b=Math.max(b,r);p=d}return b}
+const dayOn=k=>activeDay(S.log[k])||!!(S.shop&&S.shop.fz&&S.shop.fz[k]); // jour travaillé, ou sauvé par un joker 🧊
+function streak(){let n=0,d=today();if(!dayOn(dstr(d)))d--;while(dayOn(dstr(d))){n++;d--}return n}
+function bestStreak(){const ds=[...new Set(Object.keys(S.log).concat(Object.keys((S.shop&&S.shop.fz)||{})))].filter(dayOn).map(k=>Math.round(Date.parse(k)/DAY)).sort((a,b)=>a-b);let b=0,r=0,p=null;for(const d of ds){r=p!=null&&d===p+1?r+1:1;b=Math.max(b,r);p=d}return b}
 const MILES=[3,7,14,30,50,100,150,200,365,500,1000];
 
 /* ---- suivi du temps passé (histoire, émission, parler) : seulement quand la page est visible ---- */
@@ -91,7 +92,7 @@ function vFinale(s){
   ${mile?`<div class="badge pop">🏅 ${mile}일 · Palier des ${mile} jours !</div>`:""}
   <div class="week big">${wk}</div>
   <p class="count">Record : ${best} jour${best>1?"s":""} d'affilée. ${sk>=best&&sk>1?"Tu es en train de le battre !":best>sk?`Encore ${best-sk+1} jour${best-sk+1>1?"s":""} pour le battre.`:""}</p>
-  <div class="actions"><button class="btn big" data-act="back">홈으로 · Accueil</button><button class="btn ghost" data-act="cards-more">카드 더 · Encore des cartes</button></div></div>`;
+  <div class="actions"><button class="btn big" data-act="back">홈으로 · Accueil</button><button class="btn ghost" data-act="room">🛍️ 상점 · Boutique de 까치</button><button class="btn ghost" data-act="cards-more">카드 더 · Encore des cartes</button></div></div>`;
   if(first||s.again){confetti(mile?160:110);chime(1);if(first&&sk>1)setTimeout(()=>{const e=$("#skn");if(e){e.textContent=sk;e.classList.add("bump");sfx("streak")}},900)}
   s.again=0;markCel(7)}
 
@@ -213,7 +214,7 @@ document.addEventListener("click",e=>{const g=e.target.closest("[data-blkgo]");i
 
 /* ---------- 까치 · la pie, mascotte du site ----------
    En Corée, la pie (까치) annonce une bonne nouvelle. Elle accueille, encourage, fête les étapes et s'endort si on l'oublie. */
-function kkachi(state,size){const sz=size||96,sleep=state==="sleep";
+function kkachi(state,size,wear){const sz=size||96,sleep=state==="sleep",W=wear||(typeof kkWearNow==="function"?kkWearNow():{}),KW=s=>typeof kkW==="function"?kkW(W,s):"";
   return `<span class="kkachi kk-${state||"idle"}" style="--s:${sz}px" data-act="kk" role="img" aria-label="까치, la pie">
   <svg viewBox="0 0 120 120" width="${sz}" height="${sz}" aria-hidden="true">
    <ellipse cx="60" cy="112" rx="30" ry="4" class="kk-sh"/>
@@ -221,13 +222,17 @@ function kkachi(state,size){const sz=size||96,sleep=state==="sleep";
     <path class="kk-tail" d="M36 78 C20 86 8 96 2 112 C14 106 26 100 40 90 Z"/>
     <ellipse cx="60" cy="74" rx="31" ry="28" class="kk-dark"/>
     <ellipse cx="68" cy="82" rx="19" ry="17" fill="#fff"/>
+    ${KW("body")}
     <path class="kk-wing" d="M40 62 C52 54 66 60 66 74 C60 88 46 92 36 84 C32 76 34 68 40 62 Z"/>
+    ${KW("neck")}
     <circle cx="72" cy="40" r="21" class="kk-dark"/>
     ${sleep?`<path d="M72 38 q6 5 12 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
      :`<g class="kk-eye"><circle cx="79" cy="37" r="6.5" fill="#fff"/><circle cx="80.5" cy="37.5" r="3.6" fill="#141a26"/><circle cx="82" cy="35.8" r="1.3" fill="#fff"/></g>`}
     <circle cx="84" cy="48" r="3.6" fill="#ff8fa3" opacity=".7"/>
     <path d="M90 41 L103 45 L90 49 Z" fill="#2b2f3a"/>
+    ${sleep?"":KW("eyes")}${KW("head")}
     <path d="M54 100 v8 M66 100 v8 M51 108 h7 M63 108 h7" stroke="#e9a20f" stroke-width="3" stroke-linecap="round"/>
+    ${KW("hand")}
    </g>
    ${sleep?`<text x="96" y="22" class="kk-z">z</text><text x="106" y="10" class="kk-z kk-z2">z</text>`:""}
    ${state==="cheer"?`<text x="12" y="26" class="kk-spark">✦</text><text x="100" y="70" class="kk-spark kk-s2">✦</text>`:""}
@@ -246,7 +251,7 @@ document.addEventListener("click",e=>{const k=e.target.closest('[data-act="kk"]'
 function kkHello(){const [st,ko,fr]=kkMood();return `<div class="kkrow">${kkachi(st,92)}<div class="kkbub bubin"><b class="ko">${ko}</b><span>${fr}</span></div></div>`}
 
 /* ---- réaction à chaque réponse en révision : +1 qui s'envole, ou « on la reverra » ---- */
-function fx(ok){const c0=cur().combo||0;sfx(ok?(c0>=5&&(c0%5===0)?"combo":"ok"):"no");if(calm())return;const x=document.createElement("div");x.className="fx "+(ok?"fx-ok":"fx-no");
+function fx(ok){const c0=cur().combo||0;if(ok&&c0>0){const k=dstr(today()),L=S.log[k]||(S.log[k]=[0,0,0,0]);if(c0>(L[9]||0)){L[9]=c0;save()}}sfx(ok?(c0>=5&&(c0%5===0)?"combo":"ok"):"no");if(calm())return;const x=document.createElement("div");x.className="fx "+(ok?"fx-ok":"fx-no");
   const s=cur(),c=s.combo||0;x.innerHTML=ok?`<b>✓</b> 맞아요${c>=3?` · 🔥${c}`:""}`:`↺ 다시 볼게요 · on la reverra`;document.body.appendChild(x);setTimeout(()=>x.remove(),1100);
   const f=document.querySelector(".study .flash");if(f){f.classList.remove("hit-ok","hit-no");void f.offsetWidth;f.classList.add(ok?"hit-ok":"hit-no")}}
 
@@ -266,8 +271,8 @@ function seanceHero(st){
      <span class="pnl ${P[b][0]>50?"l":"r"}"><b class="ko">${BLK[b].ko}</b><small>${ok?"fait":Math.floor(blkMs(b)/6e4)+" / "+preset()[b]+" min"}</small><em>${sub(b)}</em></span></button>`};
   const sk=streak(),[mood,ko,fr]=kkMood(),kp=P[Math.min(cur0,3)],kx=kp[0]+9;
   const t=today(),dow=(new Date(t*DAY).getUTCDay()+6)%7;
-  const wk="월화수목금토일".split("").map((d,i)=>{const n=t-dow+i,l=S.log[dstr(n)];return `<span class="wf${activeDay(l)?" on":""}${l&&l[8]?" gold":""}${i===dow?" now":""}${n>t?" fut":""}"><i>${l&&l[8]?"⭐":activeDay(l)?"🔥":""}</i>${d}</span>`}).join("");
-  return `<section class="hero hero2">
+  const wk="월화수목금토일".split("").map((d,i)=>{const n=t-dow+i,l=S.log[dstr(n)];const fzd=!activeDay(l)&&dayOn(dstr(n));return `<span class="wf${activeDay(l)||fzd?" on":""}${l&&l[8]?" gold":""}${i===dow?" now":""}${n>t?" fut":""}"><i>${l&&l[8]?"⭐":activeDay(l)?"🔥":fzd?"🧊":""}</i>${d}</span>`}).join("");
+  return `<section class="hero hero2">${typeof heroBg==="function"?heroBg():""}
    <div class="h2head"><div><span class="ko">${done?"오늘 목표 달성":"오늘의 세션"}</span><b>${done?"Séance faite ✓":`Ta séance · ${S.cfg.dur} min`}</b></div><div class="wks">${wk}</div></div>
    <div class="kkb bubin"><b class="ko">${ko}</b><span>${fr}</span></div>
    <div class="trail2">

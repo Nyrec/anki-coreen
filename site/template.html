@@ -553,6 +553,62 @@ header.top h1{word-break:keep-all}
  .kkpos .kkachi{animation:kkin .7s cubic-bezier(.2,1.6,.4,1) .6s both}@keyframes kkin{from{opacity:0;transform:translateY(-30px) scale(.6)}}
  .flash.flipin{animation:flipin .38s cubic-bezier(.2,.8,.3,1)}@keyframes flipin{0%{transform:perspective(900px) rotateY(80deg);opacity:.4}100%{transform:none;opacity:1}}
 }
+
+/* ---- 까치의 방 : pièces, boutique, quêtes, succès ---- */
+header.top .hchips{display:flex;justify-content:flex-end;gap:6px;margin:0 0 4px}
+header.top .skchip{position:static}header.top h1{padding-right:0}
+.coinchip{display:flex;align-items:center;gap:4px;border:1px solid #e0b93f;background:color-mix(in srgb,#f6c84c 18%,var(--card));color:var(--ink);border-radius:99px;padding:5px 11px;font:inherit;cursor:pointer}
+.coinchip b{font-size:17px;font-variant-numeric:tabular-nums}.coinchip small{font-size:11px;color:var(--muted);margin-left:2px;padding-left:6px;border-left:1px solid var(--line)}.coinchip .cn{font-size:17px}
+.coinfly{position:fixed;right:18px;top:calc(56px + env(safe-area-inset-top));z-index:61;font-weight:800;font-size:18px;color:#c48a00;text-shadow:0 1px 0 #fff;pointer-events:none}
+.quests{margin-top:16px}.quests h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.quests h2 .mini{margin-left:auto}
+.qrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.qrow .qi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--jjok-soft);font-size:17px;flex:none}
+.qrow .qt{flex:1;font-size:14.5px;line-height:1.3}.qrow .pb{display:block;height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.qrow .pb i{display:block;height:100%;background:var(--chija);border-radius:3px;transition:width .6s}
+.qrow .qr{font-size:12.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.qrow.ok{border-color:var(--a1);background:color-mix(in srgb,var(--a1) 9%,var(--card))}.qrow.ok .qi{background:var(--a1);color:#fff;font-weight:800}.qrow.ok .pb i{background:var(--a1)}
+.qrow.later{opacity:.7}
+.room .stage{position:relative;overflow:hidden;display:grid;place-items:center;min-height:220px;border-radius:24px;background:radial-gradient(circle at 50% 80%,color-mix(in srgb,var(--chija) 25%,transparent),transparent 60%),linear-gradient(160deg,var(--jjok),color-mix(in srgb,var(--jjok) 55%,#0b2533));margin-bottom:12px}
+.room .stage .kkachi{position:relative;z-index:1}.room .stage .kk-sh{fill:rgba(0,0,0,.25)}
+.trying{position:absolute;bottom:6px;left:0;right:0;text-align:center;color:#fff;font-size:13px;z-index:2;margin:0}
+.roomstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}.roomstats>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.roomstats b{display:block;font-size:18px}.roomstats span,.roomstats small{display:block;font-size:12px;color:var(--muted)}.roomstats .pb{height:6px;border-radius:3px;background:var(--line);margin:6px 0 4px;overflow:hidden}.roomstats .pb i{display:block;height:100%;background:var(--chija)}
+.rtabs{position:sticky;top:0;z-index:5;background:var(--paper);padding:6px 0}
+.shopg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sitem{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 10px 12px}
+.sitem .pvw{border:0;background:var(--jjok-soft);border-radius:14px;width:100%;display:grid;place-items:center;padding:4px 0;cursor:pointer}
+.sitem b{font-size:17px}.sitem .fr{font-size:12.5px;color:var(--muted);min-height:2.6em}.sitem .btn{width:100%;padding:9px 6px;font-size:14px}
+.sitem .lock{font-size:12px;color:var(--muted);background:var(--jjok-soft);border-radius:10px;padding:6px 8px}.sitem .miss{font-size:11.5px;color:var(--muted)}
+.sitem.locked .pvw{filter:grayscale(1);opacity:.55}.sitem.own{border-color:var(--a1)}.sitem.conf{border-color:var(--chija);box-shadow:0 0 0 3px color-mix(in srgb,var(--chija) 35%,transparent)}
+.tagok{font-size:12.5px;color:var(--a1)}.bigemo{font-size:52px;line-height:84px}
+.bgprev{position:relative;display:block;width:100%;height:84px;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,var(--jjok),#0b2533)}
+.wearg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.witem{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:6px;font:inherit;color:var(--ink);cursor:pointer}.witem.on{border-color:var(--a1);background:color-mix(in srgb,var(--a1) 10%,var(--card))}
+.witem .bgprev{height:64px}
+.achg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ach{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 10px}
+.ach .ai{font-size:34px;filter:grayscale(1);opacity:.5}.ach.ok .ai{filter:none;opacity:1}.ach span{font-size:12.5px;color:var(--muted)}.ach small{font-size:12px;color:var(--muted)}
+.ach .pb{display:block;width:100%;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}.ach .pb i{display:block;height:100%;background:var(--chija)}
+.ach.ok{border-color:#e0b93f;background:color-mix(in srgb,#f6c84c 12%,var(--card))}.ach.ok .pb i{background:#e0b93f}
+.bgfx{position:absolute;inset:0;pointer-events:none;z-index:0!important;overflow:hidden}
+.bgfx i{position:absolute;display:block}
+.bg-snow i{width:calc(6px*var(--z));height:calc(6px*var(--z));border-radius:50%;background:#fff;opacity:.85}
+.bg-sakura i{width:calc(11px*var(--z));height:calc(8px*var(--z));border-radius:0 100% 0 100%;background:linear-gradient(135deg,#ffd1dc,#ff8fab)}
+.bg-fireflies i{width:6px;height:6px;border-radius:50%;background:#ffe27a;box-shadow:0 0 10px 3px rgba(255,226,122,.7)}
+.bg-stars i{width:calc(3px*var(--z));height:calc(3px*var(--z));border-radius:50%;background:#fff;box-shadow:0 0 6px #fff}
+@media (prefers-reduced-motion:no-preference){
+ .bg-snow i{animation:fallsw var(--d) linear var(--l) infinite}
+ .bg-sakura i{animation:fallsk calc(var(--d)*1.2) linear var(--l) infinite}
+ @keyframes fallsw{0%{transform:translate(0,-10px)}50%{transform:translate(14px,260px)}100%{transform:translate(-6px,620px)}}
+ @keyframes fallsk{0%{transform:translate(0,-10px) rotate(0)}50%{transform:translate(30px,280px) rotate(200deg)}100%{transform:translate(-10px,640px) rotate(420deg)}}
+ .bg-fireflies i{animation:fly var(--d) ease-in-out var(--l) infinite alternate,glow 2.2s ease-in-out var(--l) infinite}
+ @keyframes fly{to{transform:translate(40px,-50px)}}@keyframes glow{50%{opacity:.15}}
+ .bg-stars i{animation:twinkle calc(var(--d)*.4) ease-in-out var(--l) infinite}
+ .coinfly{animation:coinup 1.3s cubic-bezier(.2,.9,.3,1) forwards}@keyframes coinup{0%{opacity:0;transform:translateY(10px) scale(.6)}20%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:translateY(-36px)}}
+ .coinchip.bumpit{animation:bump .7s cubic-bezier(.2,1.8,.4,1)}
+ .kw-flag .kw-wave{animation:wave 1.6s ease-in-out infinite;transform-origin:30px 46px}@keyframes wave{50%{transform:skewY(-5deg) scaleX(.94)}}
+ .kw-coffee .kw-steam{animation:steam 2s ease-in-out infinite}@keyframes steam{50%{opacity:.2;transform:translateY(-3px)}}
+ .sitem.conf .btn{animation:bump .5s}
+}
 </style>
 </head>
 <body>
@@ -737,8 +793,8 @@ let syncMsg="";
 function mergeS(a,b){
   const o=Object.assign({},a,{c:{},log:{},read:{},heard:{}});
   for(const k of new Set([...Object.keys(a.c||{}),...Object.keys(b.c||{})])){const x=(a.c||{})[k],y=(b.c||{})[k];o.c[k]=!x?y:!y?x:(y[3]>x[3]||(y[3]===x[3]&&y[0]>x[0])?y:x)}
-  for(const d of new Set([...Object.keys(a.log||{}),...Object.keys(b.log||{})])){const x=(a.log||{})[d]||[0,0,0,0],y=(b.log||{})[d]||[0,0,0,0];o.log[d]=[0,1,2,3,4,5,6,7,8].map(i=>Math.max(x[i]||0,y[i]||0))}
-  Object.assign(o.read,b.read||{},a.read||{});for(const f of ["notes","jr","my"]){o[f]={};for(const k of new Set([...Object.keys(a[f]||{}),...Object.keys(b[f]||{})])){const x=(a[f]||{})[k],y=(b[f]||{})[k];o[f][k]=!x?y:!y?x:((y.u||0)>(x.u||0)?y:x)}}o.dict=a.dict&&b.dict?(a.dict.n>=b.dict.n?a.dict:b.dict):(a.dict||b.dict);Object.assign(o.heard,b.heard||{},a.heard||{});o.exam=(a.exam||[]).length>=(b.exam||[]).length?a.exam:b.exam;o.rl=(a.rl||[]).length>=(b.rl||[]).length?a.rl:b.rl;o.mig=a.mig||b.mig;return o;
+  for(const d of new Set([...Object.keys(a.log||{}),...Object.keys(b.log||{})])){const x=(a.log||{})[d]||[0,0,0,0],y=(b.log||{})[d]||[0,0,0,0];o.log[d]=[0,1,2,3,4,5,6,7,8,9].map(i=>Math.max(x[i]||0,y[i]||0))}
+  Object.assign(o.read,b.read||{},a.read||{});for(const f of ["notes","jr","my"]){o[f]={};for(const k of new Set([...Object.keys(a[f]||{}),...Object.keys(b[f]||{})])){const x=(a[f]||{})[k],y=(b[f]||{})[k];o[f][k]=!x?y:!y?x:((y.u||0)>(x.u||0)?y:x)}}o.dict=a.dict&&b.dict?(a.dict.n>=b.dict.n?a.dict:b.dict):(a.dict||b.dict);Object.assign(o.heard,b.heard||{},a.heard||{});o.exam=(a.exam||[]).length>=(b.exam||[]).length?a.exam:b.exam;o.rl=(a.rl||[]).length>=(b.rl||[]).length?a.rl:b.rl;o.mig=a.mig||b.mig;if(a.shop||b.shop)o.shop=typeof mergeShop==="function"?mergeShop(a.shop,b.shop):(a.shop||b.shop);return o;
 }
 // Synchronisation quasi instantanée : envoi 3 s après un changement, vérification toutes les 8 s. La lecture ajoute ?t= pour passer outre le cache de l API GitHub (sinon jusqu à 1 min de retard).
 // La vérification utilise l'ETag : une réponse « rien de neuf » (304) ne compte pas dans le quota GitHub.
@@ -837,7 +893,7 @@ function render(){
   const s=cur();const root=["accueil","themes","cours","pratique","histoires","ecoute","cerveau"].includes(s.v)?s.v:stack[0].v;
   document.querySelectorAll("#tabs button").forEach(b=>b.dataset.tab===root?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   closeSheet();
-  ({accueil:vHome,themes:vThemes,cours:vCours,fiches:vFiches,histoires:vStories,ecoute:vPods,pod:vPod,cerveau:vCerveau,node:vNode,pratique:vPratique,journal:vJournal,dictee:vDictee,irreg:vIrreg,hanja:vHanja,deck:vDeck,fiche:vFiche,story:vStory,study:vStudy,quiz:vQuiz,exam:vExam,speak:vSpeak,step:vStep,finale:vFinale})[s.v](s);
+  ({accueil:vHome,themes:vThemes,cours:vCours,fiches:vFiches,histoires:vStories,ecoute:vPods,pod:vPod,cerveau:vCerveau,node:vNode,pratique:vPratique,journal:vJournal,dictee:vDictee,irreg:vIrreg,hanja:vHanja,deck:vDeck,fiche:vFiche,story:vStory,study:vStudy,quiz:vQuiz,exam:vExam,speak:vSpeak,step:vStep,finale:vFinale,room:vRoom})[s.v](s);
   if(!s.keepScroll)$("#main").scrollTop=s.scroll||0;
   if(typeof seanceAfter==="function")seanceAfter(s);
 }
@@ -878,8 +934,9 @@ function vHome(){capJourHome();
   const seg=(n,c)=>n?`<i style="flex:${n};background:${c}"></i>`:"";
   const lastC=COURSES.filter(c=>c.id[0]==="C").slice(-1)[0],lastJ=COURSES.filter(c=>c.id[0]==="J").slice(-1)[0];
   $("#view").innerHTML=`
-  <header class="top"><button class="skchip${activeDay(L)?" lit":""}" data-act="finale-show" title="Série de jours"><span class="fl">🔥</span><b>${sk}</b><small>${sk>1?"jours":"jour"}</small></button><h1>안녕하세요, 막상스 씨!<small>Bonjour, Maxence !</small></h1></header>
+  <header class="top"><div class="hchips"><button class="skchip${activeDay(L)?" lit":""}" data-act="finale-show" title="Série de jours"><span class="fl">🔥</span><b>${sk}</b><small>${sk>1?"jours":"jour"}</small></button>${coinChip()}</div><h1>안녕하세요, 막상스 씨!<small>Bonjour, Maxence !</small></h1></header>
   ${seanceHero(st)}
+  ${questsHTML()}
   ${st.due+st.newToday&&!dayDone()?`<button class="btn ghost calmbtn calm2" data-act="calm-study">✍️ 조용히 복습 · Réviser au calme<small>tu écoutes chaque mot et tu l'écris (hors séance)</small></button>`:""}
   ${OFFLINE?tokWarn():""}
   ${OFFLINE?`<section class="syncrow"><button class="btn ghost" data-act="sync">동기화 · Synchroniser</button>${SY?`<button class="mini" data-act="sync-cfg">코드 바꾸기 · Changer le code</button>`:""}<span class="count" id="syncst">${syncLabel()}</span>
@@ -1297,6 +1354,7 @@ document.addEventListener("touchend",e=>{if(tsx==null)return;const dx=e.changedT
 /*PRATIQUE*/
 /*SFXDATA*/
 /*SEANCE*/
+/*BOUTIQUE*/
 /*BRAIN*/
 const start=(location.hash||"").slice(1);
 tab(["accueil","themes","cours","fiches","histoires","ecoute"].includes(start)?start:"accueil");
