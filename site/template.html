@@ -227,7 +227,7 @@ textarea.code{width:100%;min-height:70px;font:12px ui-monospace,monospace;border
 .kk b{font-size:18px;font-weight:600}.kk i{position:absolute;top:2px;right:4px;font-size:10px;font-style:normal;color:var(--muted)}.kk em{position:absolute;bottom:2px;left:4px;font-size:10px;font-style:normal;color:var(--muted)}
 .kbd .count{text-align:center;max-width:460px}
 .tokwarn{border:1px solid var(--red);margin:12px 0}.tokwarn b{color:var(--red)}
-.flash .ans small{display:block;font-size:14px;color:var(--muted)}.flash .cz{font-size:22px;line-height:1.6;margin:12px 0 6px}.flash .cz .blank{color:var(--jjok);letter-spacing:-2px}.flash .cz mark{background:color-mix(in srgb,var(--chija) 35%,transparent);color:inherit;border-radius:4px;padding:0 2px}.grade.sugg{box-shadow:0 0 0 2px var(--a1);border-color:var(--a1)}.grade.g1.sugg{box-shadow:0 0 0 2px var(--red);border-color:var(--red)}.flash .exx{font-size:18px}
+.flash .ans small{display:block;font-size:14px;color:var(--muted)}.flash .cz{font-size:22px;line-height:1.6;margin:12px 0 6px}.flash .cz .blank{color:var(--jjok);letter-spacing:-2px}.flash .cz .blank.hinted{letter-spacing:0;border-bottom:2px dashed var(--jjok);padding:0 4px}.czhints{text-align:left;margin:8px auto 0;max-width:30em;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--chija) 18%,transparent);font-size:15px;display:grid;gap:4px}.czhints small{color:var(--muted)}.flash .cz mark{background:color-mix(in srgb,var(--chija) 35%,transparent);color:inherit;border-radius:4px;padding:0 2px}.grade.sugg{box-shadow:0 0 0 2px var(--a1);border-color:var(--a1)}.grade.g1.sugg{box-shadow:0 0 0 2px var(--red);border-color:var(--red)}.flash .exx{font-size:18px}
 .actions.center{justify-content:center}
 .grades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .grade{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 4px 12px;font-weight:600;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px;border-bottom-width:4px}
@@ -492,6 +492,11 @@ function clozeOf(c){if(!c.x||c.p==="gram")return null;const w=(sp(c)||"").split(
     if(L===1)while(i>0&&c.x[i-1]!==" ")i=c.x.indexOf(p,i+1); // un seul caractère : seulement en début de mot
     if(i>=0)return {pre:c.x.slice(0,i),mid:p,post:c.x.slice(i+L)}}
   return null}
+// Indices de la phrase à trou : 1 = sens du mot, 2 = premières consonnes (초성), 3 = première syllabe (si le mot en a plusieurs).
+const CHO="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+const czCho=w=>[...w].map(ch=>{const n=ch.charCodeAt(0)-0xAC00;return n>=0&&n<11172?CHO[Math.floor(n/588)]:ch}).join("");
+const czHintMax=clz=>[...clz.mid].length>1?3:2;
+function czBlank(mid,h){const a=[...mid];if(h<2)return "＿".repeat(Math.max(2,a.length));const ch=[...czCho(mid)];return a.map((x,i)=>h>=3&&i===0?x:ch[i]).join(" ")}
 const canWrite=c=>c.p!=="gram"&&!!sp(c)&&!!(c.f||c.e);
 // Quatre choix : la bonne réponse et trois pièges plausibles. On préfère les mots qu'on confond vraiment :
 // même thème, même cours, même nature (nom, verbe…), syllabes en commun, longueur proche. On écarte les quasi-synonymes.
@@ -832,6 +837,7 @@ function vDeck(s){
   const fiche=s.kind==="theme"?FICHES.find(f=>f.themes.includes(s.key)):null;
   const chip=(lab,on,attr)=>`<button class="chip" aria-pressed="${on}" ${attr}>${lab}</button>`;
   $("#view").innerHTML=`${backBtn()}<h1>${esc(ko)}<small>${esc(fr)}</small></h1>
+  ${s.kind==="search"?`<form class="search" id="sf"><input id="q" type="search" value="${esc(s.q)}" placeholder="다른 단어 찾기 · Chercher un autre mot" autocomplete="off" enterkeyhint="search"><button class="btn" type="submit">검색 · Chercher</button></form>`:""}
   ${all.length?`<div class="actions"><button class="btn" data-act="study">복습 · Réviser</button><button class="btn ghost" data-act="quiz">퀴즈 · Quiz</button>${fiche?`<button class="btn warn" data-fiche="${fiche.id}">Fiche : ${fiche.t}</button>`:""}${s.kind==="course"||s.kind==="theme"?`<button class="btn ghost" data-node="${s.kind==="course"?"c:"+esc(s.id):"t:"+esc(s.key)}">뇌 · Réseau</button>`:""}</div>`:""}
   ${lv.size>1?`<div class="chips">${chip("전체 · Tout",!s.fl,'data-fl=""')}${LV.filter(l=>lv.has(l[0])).map(l=>chip(l[2],s.fl===l[0],`data-fl="${l[0]}"`)).join("")}</div>`:""}
   ${ps.size>1?`<div class="chips">${chip("전체 · Tout",!s.fp,'data-fp=""')}${Object.keys(POSN).filter(p=>ps.has(p)).map(p=>chip(POSN[p],s.fp===p,`data-fp="${p}"`)).join("")}</div>`:""}
@@ -839,6 +845,9 @@ function vDeck(s){
   <p class="count">${cs.length} carte${cs.length>1?"s":""} : ${dst.due} à revoir, ${dst.nw} nouvelles, ${dst.mature} matures. Touche un mot pour voir l'exemple et la note.</p>
   <div class="rows">${cs.length?cs.slice(0,s.limit).map(c=>`<details class="w${known.has(c.k)?" known":""}" data-k="${esc(c.k)}"><summary><span class="k">${esc(c.k)}</span><span class="e">${biH(c)}</span></summary></details>`).join(""):'<div class="empty">Aucune carte ne correspond à ces filtres.</div>'}</div>
   ${cs.length>s.limit?`<button class="btn ghost" data-act="more">Afficher la suite (${cs.length-s.limit} restantes)</button>`:""}`;
+  if(s.kind==="search"){const i=$("#q");i.onfocus=()=>{try{i.select()}catch(e){}};
+    // Nouvelle recherche depuis les résultats : on remplace la page (Retour ramène toujours là d'où l'on venait).
+    $("#sf").addEventListener("submit",e=>{e.preventDefault();const q=i.value.trim();if(!q||q===s.q)return;i.blur();stack[stack.length-1]={v:"deck",kind:"search",q};render();window.scrollTo(0,0)})}
 }
 document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("details.w")&&d.open&&!d.querySelector(".body")){const c=CARDS.find(x=>x.k===d.dataset.k);if(c)d.insertAdjacentHTML("beforeend",cardBody(c))}},true);
 
@@ -913,14 +922,15 @@ function vStudy(s){
   // 3b) Phrase à trou : retrouver le mot dans une vraie phrase, avec sa construction.
   // On écrit le mot manquant (clavier coréen), puis correction : la forme du trou, ou la forme du dictionnaire, sont acceptées.
   if(dir==="ctx"){
-    if(!s.cz||s.cz.k!==c.k){s.cz={k:c.k,ans:"",ok:null};s.rev=false;s.t0=Date.now()}
-    const z=s.cz,done=z.ok!=null;
+    if(!s.cz||s.cz.k!==c.k){s.cz={k:c.k,ans:"",ok:null,h:0};s.rev=false;s.t0=Date.now()}
+    const z=s.cz,done=z.ok!=null,hm=czHintMax(clz),h=z.h||0;
     $("#view").innerHTML=`${head}<div class="flash">${tagR}
-    <div class="ko cz">${esc(clz.pre)}${done?`<mark>${esc(clz.mid)}</mark>`:`<span class="blank">${"＿".repeat(Math.max(2,clz.mid.length))}</span>`}${esc(clz.post)}</div>
+    <div class="ko cz">${esc(clz.pre)}${done?`<mark>${esc(clz.mid)}</mark>`:`<span class="blank${h>=2?" hinted":""}">${czBlank(clz.mid,h)}</span>`}${esc(clz.post)}</div>
     <div class="hint">${esc(c.z||c.y||"")}</div>
+    ${!done&&h>=1?`<div class="czhints"><div><b>💡 뜻</b> · Sens du mot : ${esc(c.f||c.e)}${c.f&&c.e?` <small>(${esc(c.e)})</small>`:""}</div>${h>=2?`<div><b>💡 초성</b> · Premières consonnes : <span class="ko">${esc(czCho(clz.mid))}</span></div>`:""}${h>=3?`<div><b>💡 첫 글자</b> · Première syllabe : <span class="ko">${esc([...clz.mid][0])}</span></div>`:""}</div>`:""}
     ${done?`<div class="hint" style="font-weight:600;color:${z.ok?"var(--a1)":"var(--red)"}">${z.ok?"맞아요 · Juste":"틀렸어요 · Faux"}</div>${z.ok?"":`<div class="dres" style="margin-top:6px"><small>정답 · La bonne réponse</small><p class="ko big2">${markText(clz.mid,lcs(hang(clz.mid),hang(z.ans)).ma)}</p><small>내 답 · Ta réponse</small><p class="ko">${z.ans.trim()?markText(z.ans,lcs(hang(clz.mid),hang(z.ans)).mb):"—"}</p></div>`}<hr><div class="big ko small">${esc(c.k)}</div><div class="ans">${biH(c)}</div>${c.n?`<div class="hint">${esc(c.n)}</div>`:""}`:`<div class="hint">빈칸에 들어갈 말을 쓰세요 · Écris le mot qui manque</div>`}</div>
     <input id="czq" data-ko-ime class="ko dq" placeholder="빈칸에 쓰세요" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(z.ans)}" ${done?"disabled":""}>${done?"":imeHelp()}
-    ${done?listen(true,true)+gradesHTML(z.ok?3:1)+`<p class="count keys">${z.ok?"":"Autre forme correcte ? Choisis « Je savais ». "}Espace pour valider le choix en surbrillance. Redis la phrase entière à voix haute.</p>`:`<div class="actions"><button class="btn big" data-act="czcheck">확인 · Vérifier</button><button class="btn ghost" data-act="czskip">모르겠어요 · Je ne sais pas</button></div><p class="count keys">Entrée pour vérifier.${IME_DESK?"":" Il te faut le clavier coréen."}</p>`}</div>`;
+    ${done?listen(true,true)+gradesHTML(z.ok?3:1)+`<p class="count keys">${z.ok?"":"Autre forme correcte ? Choisis « Je savais ». "}${z.ok&&h?`Trouvé avec ${h} indice${h>1?"s":""} : si c'était surtout grâce aux indices, choisis plutôt « Je ne savais pas ». `:""}Espace pour valider le choix en surbrillance. Redis la phrase entière à voix haute.</p>`:`<div class="actions"><button class="btn big" data-act="czcheck">확인 · Vérifier</button>${h<hm?`<button class="btn warn" data-act="czhint">💡 힌트 · Indice ${h+1}/${hm}</button>`:""}<button class="btn ghost" data-act="czskip">모르겠어요 · Je ne sais pas</button></div><p class="count keys">Entrée pour vérifier. Bloqué ? Prends un indice : le sens du mot, puis ses consonnes, puis sa première syllabe.${IME_DESK?"":" Il te faut le clavier coréen."}</p>`}</div>`;
     if(!done){const i=$("#czq");setTimeout(()=>{try{i.focus()}catch(e){}},60);i.oninput=()=>{z.ans=i.value};i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();document.querySelector('[data-act="czcheck"]').click()}}}
     if(s.rev&&canPlay&&sndMode()!=="off"&&s.spoken!==c.k+"|cz"){s.spoken=c.k+"|cz";speak(c.x)}
     return}
@@ -1065,6 +1075,7 @@ document.addEventListener("click",e=>{
     if(act==="all-quiz"){go({v:"quiz",cards:CARDS});return}
     if(act==="review"){go({v:"deck",kind:"review"});return}
     if(act==="flip"){s.rev=true;s.keepScroll=true;render();s.keepScroll=false;return}
+    if(act==="czhint"&&s.v==="study"&&s.cz&&s.cz.ok==null){const i=$("#czq");if(i)s.cz.ans=i.value;s.cz.h=Math.min((s.cz.h||0)+1,czHintMax(clozeOf(CARDIDX[s.cz.k])));s.keepScroll=true;render();s.keepScroll=false;return}
     if((act==="czcheck"||act==="czskip")&&s.v==="study"&&s.cz){const c=CARDIDX[s.cz.k],clz=clozeOf(c),i=$("#czq");s.cz.ans=act==="czskip"?"":(i?i.value:s.cz.ans);
       const A=hang(s.cz.ans).join(""),mid=hang(clz.mid).join(""),full=hang(clz.mid+clz.post).join(""),dict=hang((sp(c)||"").split(", ")[0]).join("");
       s.cz.ok=!!A&&(A===mid||A===dict||(A.startsWith(mid)&&full.startsWith(A)));s.rev=true;s.keepScroll=true;render();s.keepScroll=false;return}
