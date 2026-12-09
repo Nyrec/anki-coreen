@@ -186,7 +186,7 @@ document.addEventListener("click",e=>{const t=e.target,s=cur();
   const it=t.closest("[data-ity]");if(it){e.stopPropagation();s.ty=it.dataset.ity;s.qs=null;s.table=false;render();return}
   const rc=t.closest("[data-rec]");if(rc&&s.v==="story"){e.stopPropagation();recToggle(+rc.dataset.rec,rc);return}
   const mi=t.closest("[data-mine]");if(mi&&s.v==="story"){e.stopPropagation();const u=RECS[s.id+":"+mi.dataset.mine];if(u)playMine(u);return}
-  const cp=t.closest("[data-cmp]");if(cp&&s.v==="story"){e.stopPropagation();const i=+cp.dataset.cmp,u=RECS[s.id+":"+i],l=lineOf(STORIES.find(x=>x.id===s.id).lines[i]);sayStory(l[1],SPK[l[0]]||"hyunsu",()=>setTimeout(()=>playMine(u),300));return}
+  const cp=t.closest("[data-cmp]");if(cp&&s.v==="story"){e.stopPropagation();const i=+cp.dataset.cmp,u=RECS[s.id+":"+i],l=lineOf(STORIES.find(x=>x.id===s.id).lines[i]);sayStory(l[1],SPK[l[0]]||"injoon",()=>setTimeout(()=>playMine(u),300));return}
   const ac=t.closest("[data-act]");if(!ac)return;const a=ac.dataset.act;
   const mine=["jnew","jadd","jcard","jdelr","dstart","dplay","dcheck","dnext","dagain","icheck","inext","iagain","itable","journal-today"];if(!mine.includes(a))return;e.stopPropagation();
   if(a==="journal-today"||a==="jnew"){S.jr=S.jr||{};const id=jToday();if(!S.jr[id]||S.jr[id].del)S.jr[id]={d:id,s:[{},{},{}],u:Date.now()};save();if(a==="journal-today")go({v:"journal",open:id});else{s.open=id;render()}return}

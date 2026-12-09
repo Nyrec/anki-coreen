@@ -2,7 +2,7 @@
 #   = id | niveau | durée | voix | titre fr | titre ko
 #   - coréen | français
 
-= pod-pyeonuijeom | A2 | court | hyunsu | Les supérettes coréennes | 한국의 편의점
+= pod-pyeonuijeom | A2 | court | injoon | Les supérettes coréennes | 한국의 편의점
 - 안녕하세요, 여러분. 오늘은 한국의 편의점에 대해서 이야기해 볼게요. | Bonjour à tous. Aujourd'hui, je vais vous parler des supérettes coréennes.
 - 한국에는 편의점이 정말 많아요. | En Corée, il y a vraiment beaucoup de supérettes.
 - 집 앞에도 있고, 회사 옆에도 있고, 지하철역 안에도 있어요. | Il y en a devant chez soi, à côté du bureau et même dans les stations de métro.
@@ -31,7 +31,7 @@
 - 여러분 나라는 어때요? 빨리빨리예요, 천천히예요? | Et dans votre pays ? C'est plutôt « vite, vite » ou « doucement » ?
 - 한국어로 한번 대답해 보세요. | Essayez de répondre en coréen.
 
-= pod-nai | A2 | court | hyunsu | Pourquoi demande-t-on l'âge ? | 나이를 왜 물어봐요?
+= pod-nai | A2 | court | injoon | Pourquoi demande-t-on l'âge ? | 나이를 왜 물어봐요?
 - 안녕하세요. 오늘은 재미있는 질문을 하나 가져왔어요. | Bonjour. Aujourd'hui, j'apporte une question amusante.
 - 한국 사람들은 처음 만났을 때 왜 나이를 물어볼까요? | Pourquoi les Coréens demandent-ils l'âge quand ils rencontrent quelqu'un pour la première fois ?
 - 다른 나라에서는 실례가 될 수도 있지요. | Dans d'autres pays, cela peut être impoli.
@@ -59,7 +59,7 @@
 - 여러분은 눈치가 빠른 편이에요? | Et vous, avez-vous plutôt le nunchi rapide ?
 - 다음 시간에 또 재미있는 단어로 만나요. | On se retrouve la prochaine fois avec un autre mot intéressant.
 
-= pod-gongbu | B1 | moyen | hyunsu | Étudier le coréen : essayez comme ça | 한국어 공부, 이렇게 해 보세요
+= pod-gongbu | B1 | moyen | injoon | Étudier le coréen : essayez comme ça | 한국어 공부, 이렇게 해 보세요
 - 안녕하세요, 여러분. 오늘은 한국어를 공부하는 방법에 대해서 이야기하려고 해요. | Bonjour à tous. Aujourd'hui, je voudrais parler des façons d'étudier le coréen.
 - 많은 분들이 "단어를 외워도 자꾸 잊어버려요"라고 말해요. | Beaucoup de gens disent : « J'ai beau apprendre des mots, je les oublie sans cesse. »
 - 사실 잊어버리는 건 아주 자연스러운 일이에요. | En réalité, oublier est tout à fait naturel.
@@ -115,7 +115,7 @@
 - 서울에서의 하루, 어땠어요? | Alors, cette journée à Séoul, c'était comment ?
 - 언젠가 여러분도 꼭 직접 가 보세요. 그럼 안녕히 계세요. | Un jour, allez-y vraiment vous aussi. Au revoir.
 
-= pod-sagyejeol | A2 | cinq | hyunsu | Les quatre saisons en Corée | 한국의 사계절
+= pod-sagyejeol | A2 | cinq | injoon | Les quatre saisons en Corée | 한국의 사계절
 - 안녕하세요, 여러분. 오늘은 조금 길게 이야기해 볼게요. 주제는 한국의 사계절이에요. | Bonjour à tous. Aujourd'hui, je vais parler un peu plus longtemps. Le sujet : les quatre saisons en Corée.
 - 한국에는 봄, 여름, 가을, 겨울이 있고 계절마다 날씨가 아주 달라요. | En Corée, il y a le printemps, l'été, l'automne et l'hiver, et le temps change beaucoup d'une saison à l'autre.
 - 그래서 한국 사람들의 생활도 계절에 따라 많이 달라져요. | La vie des Coréens change donc beaucoup selon la saison.

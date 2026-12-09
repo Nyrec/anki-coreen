@@ -200,7 +200,7 @@ def parse_stories(path):
         elif tag=='q': assert len(rest)==4,l; cur['q'].append(rest)
     return out
 SERIES=parse_stories(os.path.join(HERE,'stories.txt'))
-SPK={'루카':'hyunsu','지수':'sunhi','아주머니':'sunhi','팀장':'sunhi','민호':'injoon','준영':'injoon','N':'hyunsu'}
+SPK={'루카':'injoon','지수':'sunhi','아주머니':'sunhi','팀장':'sunhi','민호':'injoon2','준영':'injoon2','N':'injoon'}
 def fnv(text,seed):
     h=seed
     for b in text.encode('utf-8'): h=((h^b)*16777619)&0xffffffff
@@ -233,19 +233,19 @@ def want(voice,key,say=None):
 for pd in PODS:
     f=afile(pd['v'],'pod:'+pd['id']); seen_a.add(f); todo.append([pd['v'],' '.join(l[0] for l in pd['lines']),f])
 for st in SERIES:
-    for spk,ko,fr,en in st['lines']: want(SPK.get(spk,'hyunsu'),ko,ko)
+    for spk,ko,fr,en in st['lines']: want(SPK.get(spk,'injoon'),ko,ko)
     for ko,fr,*_ in st['voc']:
-        if spoken(ko): want('hyunsu',ko)
+        if spoken(ko): want('injoon',ko)
     for q in st['q']:
         for x in q:
             ko=x.split(' ~ ')[0].strip()
-            if spoken(ko): want('hyunsu',ko,ko)
+            if spoken(ko): want('injoon',ko,ko)
 for st in old_short:
-    for ko,fr,en in st['lines']: want('hyunsu',ko,ko)
+    for ko,fr,en in st['lines']: want('injoon',ko,ko)
 ci={c['id']:i for i,c in enumerate(cl)}
 for c in sorted(cards,key=lambda c:-ci[c['c']]):
-    if c.get('p')!='gram' and spoken(c['k']): want('hyunsu',c['k'])
-    if c.get('x'): want('hyunsu',c['x'],c['x'])
+    if c.get('p')!='gram' and spoken(c['k']): want('injoon',c['k'])
+    if c.get('x'): want('injoon',c['x'],c['x'])
 if args.todo: json.dump(todo,open(args.todo,'w',encoding='utf-8'),ensure_ascii=False)
 have=[]
 if args.audio_dir and os.path.isdir(args.audio_dir): have=sorted(f for f in os.listdir(args.audio_dir) if f.endswith('.mp3'))

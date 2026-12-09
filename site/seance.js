@@ -5,6 +5,8 @@
 const PRESETS={10:[6,2,2,4],15:[9,4,2,5],20:[12,5,3,7]}; // minutes : cartes, histoire, parler ; nouvelles cartes par jour
 const preset=()=>PRESETS[S.cfg.dur]||PRESETS[15];
 if(!S.cfg.dur){S.cfg.dur=15;S.cfg.nw=PRESETS[15][3];save()}
+// 9 déc. : les voix de l'appareil (Brave sur Mac) étaient robotiques → histoires lues par défaut avec les fichiers InJoon / SunHi.
+if(!S.cfg.v9){delete S.cfg.sv;S.cfg.v9=1;save()}
 const BLK=[{ko:"카드",fr:"Cartes",ic:"🃏",i:2,col:"var(--chija)"},{ko:"읽기 · 듣기",fr:"Histoire ou écoute",ic:"📖",i:5,col:"var(--a1)"},{ko:"말하기",fr:"Parler",ic:"🗣️",i:6,col:"var(--red)"}];
 const SP_N=6; // phrases pour l'étape « parler »
 let TR=null,FLOW=null,BANNER=null;
@@ -152,7 +154,7 @@ function spPool(){const t=today(),recent=[];
   const cards=shuffle(recent.slice(0,25)).slice(0,4).map(([c])=>({ko:c.x,fr:c.z||c.y,kw:c.k,kwf:c.f||c.e,mode:"prod",card:c.k}));
   const readIds=Object.keys(S.read||{}).sort((a,b)=>S.read[b]-S.read[a]),st=STORIES.find(x=>x.id===readIds[0])||STORIES.find(x=>!isRead(x.id))||STORIES[0];
   const lines=st.lines.map(lineOf).filter(l=>l[0]!=="N"&&l[1].length>=6&&l[1].length<=40);
-  const story=shuffle(lines).slice(0,SP_N-cards.length).map(l=>({ko:l[1],fr:l[2]||l[3],mode:"rep",role:SPK[l[0]]||"hyunsu",src:st.ko}));
+  const story=shuffle(lines).slice(0,SP_N-cards.length).map(l=>({ko:l[1],fr:l[2]||l[3],mode:"rep",role:SPK[l[0]]||"injoon",src:st.ko}));
   return cards.concat(story)}
 function spSay(it,then){if(it.role)sayStory(it.ko,it.role,then);else speak(it.ko,null,then)}
 function vSpeak(s){s.id="sp";if(!s.items){s.items=spPool();s.i=0;s.show=false}

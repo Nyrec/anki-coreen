@@ -6,7 +6,10 @@ todo.json : liste [voix, texte à prononcer, nom de fichier], écrite par build.
 Les fichiers déjà présents dans --dir ne sont pas refaits.
 """
 import argparse, asyncio, json, os, sys
-VOICES = {"hyunsu": "ko-KR-HyunsuMultilingualNeural", "sunhi": "ko-KR-SunHiNeural", "injoon": "ko-KR-InJoonNeural"}
+VOICES = {"hyunsu": "ko-KR-HyunsuMultilingualNeural", "sunhi": "ko-KR-SunHiNeural", "injoon": "ko-KR-InJoonNeural", "injoon2": "ko-KR-InJoonNeural"}
+# 9 déc. 2026 : Maxence trouvait Hyunsu (voix multilingue) robotique → voix principale = InJoon, Coréen natif, prononciation de Séoul nette.
+# « injoon2 » : même voix un peu plus grave, pour distinguer les autres personnages masculins des histoires (민호, 준영).
+PITCH = {"injoon2": "-14Hz"}
 # « hyunsu@ko » : même voix, mais le document SSML annonce le coréen (edge-tts écrit xml:lang='en-US' en dur).
 # Sans ça, la voix multilingue lit parfois un mot court comme un mot étranger (accent, mauvaise syllabe).
 def _force_korean():
@@ -31,7 +34,7 @@ async def one(sem, voice, text, fn):
     async with sem:
         for attempt in range(4):
             try:
-                await edge_tts.Communicate(text, VOICES[voice]).save(tmp)
+                await edge_tts.Communicate(text, VOICES[voice], pitch=PITCH.get(voice, "+0Hz")).save(tmp)
                 if os.path.getsize(tmp) < 800: raise RuntimeError("fichier vide")
                 os.replace(tmp, path); ok += 1
                 if ok % 200 == 0: print(f"  {ok} faits", flush=True)

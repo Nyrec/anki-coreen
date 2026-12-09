@@ -190,7 +190,7 @@ nav.tabs button b{font-size:15px!important;padding:2px 7px!important;white-space
 @media (min-width:620px){.kpis{grid-template-columns:repeat(3,1fr)!important}}
 .line.now{background:var(--jjok-soft)}
 .line .spk{font-size:12px;font-weight:600;letter-spacing:.04em}.line .spk:empty{display:none}
-.spk.v-hyunsu{color:var(--jjok)}.spk.v-sunhi{color:var(--b1)}.spk.v-injoon{color:var(--a1)}
+.spk.v-hyunsu{color:var(--jjok)}.spk.v-sunhi{color:var(--b1)}.spk.v-injoon{color:var(--jjok)}.spk.v-injoon2{color:var(--a1)}
 .line .s.hidden{filter:blur(7px);user-select:none;pointer-events:none}
 
 .hero{background:var(--jjok);color:var(--paper);border-radius:18px;padding:20px 18px;gap:16px}
@@ -283,7 +283,7 @@ details.w summary .k{transition:color .12s}details.w[open] summary .k{color:var(
 .gti{font:inherit;font-size:inherit;font-weight:inherit;color:inherit;background:transparent;border:0;border-bottom:1px dashed var(--line);width:100%;padding:2px 0;outline:none}
 .w.open .body{padding-top:4px}
 /* histoires : bulles, lecteur, questions */
-.v-hyunsu{--vc:var(--jjok)}.v-sunhi{--vc:var(--b1)}.v-injoon{--vc:var(--a1)}
+.v-hyunsu{--vc:var(--jjok)}.v-sunhi{--vc:var(--b1)}.v-injoon{--vc:var(--jjok)}.v-injoon2{--vc:var(--a1)}
 .sthead{position:relative}.sthead .eyebrow{display:block;font-family:var(--body);font-size:12px;font-weight:600;letter-spacing:.05em;color:var(--muted);margin-bottom:4px}
 .sthead>.ko{display:block;font-size:30px}
 .cast{display:flex;gap:0;margin-top:10px}.cast .av{margin-right:-6px;border:2px solid var(--card)}
@@ -764,7 +764,7 @@ function speak(t,voice,onend){
   const tts=()=>{if(done)return;done=true;if(!canSpeak){if(onend)onend();return}
     try{const u=new SpeechSynthesisUtterance(anorm(t).replace(/\(.*?\)|[\/~]/g," "));u.lang="ko-KR";if(KV)u.voice=KV;u.rate=.9*rate;if(onend){u.onend=onend;u.onerror=onend}speechSynthesis.speak(u)}catch(e){if(onend)onend()}};
   if(!HAS_AUDIO){tts();return}
-  try{const a=new Audio(afile(...akey(voice||"hyunsu",t)));a.playbackRate=rate;a.onended=()=>{if(onend)onend()};a.onerror=tts;player=a;const p=a.play();if(p&&p.catch)p.catch(tts)}catch(e){tts()}
+  try{const a=new Audio(afile(...akey(voice||"injoon",t)));a.playbackRate=rate;a.onended=()=>{if(onend)onend()};a.onerror=tts;player=a;const p=a.play();if(p&&p.catch)p.catch(tts)}catch(e){tts()}
 }
 // Ce qu'on fait entendre pour une carte : le mot s'il se prononce, sinon la phrase d'exemple.
 const sndMode=()=>S.cfg.snd||(S.cfg.auto===false?"off":"front");
@@ -772,11 +772,11 @@ const SND={front:"소리 : 카드가 나올 때 · Son : quand la carte apparaî
 function koVoices(){try{return speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang))}catch(e){return []}}
 const MALEV=/minsu|jian|injoon|hyunsu|jinho|male|남/i;
 const goodDev=()=>koVoices().some(v=>/premium|enhanced|améliorée|yuna|sora|minsu|jian|suhyun|siri/i.test(v.name));
-const storyDev=()=>canSpeak&&koVoices().length>0&&(S.cfg.sv?S.cfg.sv==="dev":(!HAS_AUDIO||goodDev()));
+const storyDev=()=>canSpeak&&koVoices().length>0&&(S.cfg.sv?S.cfg.sv==="dev":!HAS_AUDIO);
 function sayDev(t,role,onend){stopAudio();try{const sc=v=>(/premium/i.test(v.name)?4:/enhanced|améliorée|siri|natural|neural/i.test(v.name)?3:/google/i.test(v.name)?2:1);
   const vs=koVoices().sort((a,b)=>sc(b)-sc(a)),male=role!=="sunhi",v=vs.find(x=>MALEV.test(x.name)===male)||vs[0],fit=v&&MALEV.test(v.name)===male;
   const u=new SpeechSynthesisUtterance(t.replace(/\(.*?\)|[\/~]/g," "));u.lang="ko-KR";if(v)u.voice=v;u.rate=(S.cfg.slow?.78:.97);
-  u.pitch=fit?(role==="injoon"?.9:1):(male?(role==="injoon"?.72:.82):1.12);if(onend){u.onend=onend;u.onerror=onend}speechSynthesis.speak(u)}catch(e){if(onend)onend()}}
+  u.pitch=fit?(role==="injoon2"?.9:1):(male?(role==="injoon2"?.72:.82):1.12);if(onend){u.onend=onend;u.onerror=onend}speechSynthesis.speak(u)}catch(e){if(onend)onend()}}
 function sayStory(t,role,onend){if(storyDev())sayDev(t,role,onend);else speak(t,role,onend)}
 const kf=s=>{s=String(s||"");const i=s.indexOf(" ~ ");return i<0?[s,""]:[s.slice(0,i),s.slice(i+3)]};
 function sayCard(c){if(sp(c))speak(sp(c));else if(c.x)speak(c.x)}
@@ -1071,7 +1071,7 @@ function vFiche(s){
 }
 
 /* ---------- histoires ---------- */
-const SPK={"루카":"hyunsu","지수":"sunhi","아주머니":"sunhi","팀장":"sunhi","민호":"injoon","준영":"injoon","N":"hyunsu"};
+const SPK={"루카":"injoon","지수":"sunhi","아주머니":"sunhi","팀장":"sunhi","민호":"injoon2","준영":"injoon2","N":"injoon"};
 const lineOf=l=>l.length===3?["N",l[0],l[1],l[2]]:l;
 const isRead=id=>!!(S.read&&S.read[id]);
 function vStories(){
@@ -1086,7 +1086,7 @@ function playStory(st,i){
   if(i>=st.lines.length){stopStory();const b=$("[data-act=playall]");if(b)b.textContent="▶ 전체 듣기 · Tout écouter";return}
   playing.i=i;document.querySelectorAll(".line").forEach((x,j)=>x.classList.toggle("now",j===i));
   const el=document.querySelectorAll(".line")[i];if(el&&el.scrollIntoView)el.scrollIntoView({block:"center",behavior:"smooth"});
-  const l=lineOf(st.lines[i]);sayStory(l[1],SPK[l[0]]||"hyunsu",()=>setTimeout(()=>playStory(st,i+1),380));
+  const l=lineOf(st.lines[i]);sayStory(l[1],SPK[l[0]]||"injoon",()=>setTimeout(()=>playStory(st,i+1),380));
 }
 function vStory(s){
   const st=STORIES.find(x=>x.id===s.id);s.open=s.open||{};s.ans=s.ans||{};
@@ -1094,9 +1094,9 @@ function vStory(s){
   const idx=STORIES.indexOf(st),next=STORIES[idx+1]&&STORIES[idx+1].serie===st.serie&&st.serie?STORIES[idx+1]:null;
   const cast=[...new Set(st.lines.map(r=>lineOf(r)[0]).filter(x=>x!=="N"))];
   $("#view").innerHTML=`${backBtn()}<h1 class="sthead lv-${st.l}"><span class="eyebrow">${st.serie?esc(st.serieKo||"")+" · "+esc(st.serie)+" · "+st.ep+"화":"짧은 이야기 · Lecture courte"}</span><span class="ko">${esc(st.ko)}</span><small>${esc(st.t)} · <span class="lvl ${st.l}">${st.l}</span> · ${st.lines.length} phrases</small>
-   ${cast.length?`<span class="cast">${cast.map(c=>`<i class="av v-${SPK[c]||"hyunsu"}" title="${esc(c)}">${esc(c[0])}</i>`).join("")}</span>`:""}</h1>
+   ${cast.length?`<span class="cast">${cast.map(c=>`<i class="av v-${SPK[c]||"injoon"}" title="${esc(c)}">${esc(c[0])}</i>`).join("")}</span>`:""}</h1>
   <p class="count tip">Écoute une fois sans le texte, puis relis en lent. Avec 🎙, répète une phrase et compare ta voix à l\'original. ${matchMedia("(hover:hover)").matches?"Passe la souris sur un mot pour sa traduction, clique pour sa fiche.":"Touche un mot pour sa traduction."}</p>
-  <div class="chat">${st.lines.map((raw,i)=>{const l=lineOf(raw),v=SPK[l[0]]||"hyunsu",nar=l[0]==="N",me=l[0]==="루카",tr=s.all||s.open[i];
+  <div class="chat">${st.lines.map((raw,i)=>{const l=lineOf(raw),v=SPK[l[0]]||"injoon",nar=l[0]==="N",me=l[0]==="루카",tr=s.all||s.open[i];
    return `<div class="line ${nar?"nar":me?"me":"them"} v-${v}">${nar?"":`<i class="av v-${v}">${esc(l[0][0])}</i>`}<div class="bub">${nar?"":`<span class="spk v-${v}">${esc(l[0])}</span>`}<p class="s${s.hide&&!s.open[i]?" hidden":""}">${l[1].split(" ").map(w=>`<span>${esc(w)}</span>`).join(" ")}</p>
    ${tr?`<p class="tr"><b>${esc(l[2])}</b>${esc(l[3])}</p>`:""}<div class="meta"><button class="mini" data-line="${i}">▶ 듣기</button><button class="mini" data-tr="${i}">${tr?"숨기기 · Masquer":(s.hide?"글 보기 · Texte":"번역 · Traduction")}</button>${recButtons(st.id,i)}</div></div></div>`}).join("")}</div>
   <div class="player"><button class="btn" data-act="playall">${playing&&playing.id===st.id?"■ 멈추기 · Arrêter":"▶ 전체 듣기 · Tout écouter"}</button><button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">천천히 · Lent</button><button class="chip" aria-pressed="${!!s.all}" data-act="alltr">번역 · Traductions</button><button class="chip" aria-pressed="${!!s.hide}" data-act="hide">글 숨기기 · Sans texte</button>${canSpeak&&koVoices().length?`<button class="chip" data-act="sv">목소리 · ${storyDev()?"Mac / appareil":"Microsoft"}</button>`:""}</div>
@@ -1161,8 +1161,8 @@ document.addEventListener("click",e=>{
     if(typeof fx==="function")fx(g===3);s.last.again=again;if(again)s.queue.splice(Math.min(s.queue.length,3+Math.floor(Math.random()*4)),0,k);else s.done++;s.rev=false;s.tw=null;s.cz=null;render();return}
   const rt=t.closest("[data-ret]");if(rt){S.cfg.ret=+rt.dataset.ret;save();s.keepScroll=true;render();s.keepScroll=false;return}
   const mo=t.closest("[data-mq]");if(mo&&s.v==="study"&&s.mq&&s.mq.pick==null&&!mo.disabled){s.mq.pick=+mo.dataset.mq;s.keepScroll=true;render();s.keepScroll=false;const nx=document.querySelector('[data-act="mcq-next"]');if(nx)try{nx.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}return}
-  const say=t.closest("[data-say]");if(say){stopStory();if(s.v==="story")sayStory(say.dataset.say,"hyunsu");else speak(say.dataset.say);return}
-  const ln=t.closest("[data-line]");if(ln&&s.v==="story"){stopStory();const l=lineOf(STORIES.find(x=>x.id===s.id).lines[+ln.dataset.line]);sayStory(l[1],SPK[l[0]]||"hyunsu");return}
+  const say=t.closest("[data-say]");if(say){stopStory();if(s.v==="story")sayStory(say.dataset.say,"injoon");else speak(say.dataset.say);return}
+  const ln=t.closest("[data-line]");if(ln&&s.v==="story"){stopStory();const l=lineOf(STORIES.find(x=>x.id===s.id).lines[+ln.dataset.line]);sayStory(l[1],SPK[l[0]]||"injoon");return}
   const qb=t.closest("[data-q]");if(qb&&s.v==="story"){s.ans[+qb.dataset.q]=+qb.dataset.o;s.keepScroll=true;render();s.keepScroll=false;return}
   if(t.closest(".line .s span")){const sp=t.closest(".line .s span");let res=lookup(sp.textContent);if(!res.length){const g=wordGloss(sp.textContent);if(g)res=[{k:g[0],e:g[1],l:""}]}showSheet(sp.textContent,res);sp.classList.add("on");hideTip();return}
   const a=t.closest("[data-act]");
