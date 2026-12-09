@@ -1,0 +1,22 @@
+name: Échantillons de voix
+on:
+  workflow_dispatch:
+jobs:
+  voix:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install -q edge-tts
+      - name: Enregistrer la même phrase avec chaque voix coréenne
+        run: |
+          mkdir -p voix
+          edge-tts --list-voices | tee liste.txt
+          T="안녕하세요! 오늘은 날씨가 정말 좋네요. 퇴근하고 같이 한강에서 산책할까요?"
+          for v in $(grep -oE '^[a-z]{2}-[A-Z]{2}-[A-Za-z]+Neural' liste.txt | grep -E '^ko-KR|Multilingual' | sort -u); do
+            edge-tts --voice "$v" --text "$T" --write-media "voix/$v.mp3" || true
+            edge-tts --voice "$v" --rate=-8% --text "$T" --write-media "voix/$v-lent.mp3" || true
+          done
+          ls -la voix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voix
+          path: voix
