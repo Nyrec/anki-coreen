@@ -2,12 +2,12 @@
    Les 엽전 (pièces anciennes) gagnés sont recalculés à partir du journal S.log, des lectures et des succès :
    rien à synchroniser en plus, et impossible d'en perdre en changeant d'appareil. Les achats sont dans S.shop. */
 const COIN="🪙";
-function shop(){S.shop=S.shop||{};const o=S.shop;o.own=o.own||{};o.wear=o.wear||{};o.fz=o.fz||{};o.fzb=o.fzb||0;return o}
-function mergeShop(a,b){a=a||{};b=b||{};const o={own:Object.assign({},b.own||{},a.own||{}),fz:Object.assign({},b.fz||{},a.fz||{}),fzb:Math.max(a.fzb||0,b.fzb||0)};
+function shop(){S.shop=S.shop||{};const o=S.shop;o.own=o.own||{};o.wear=o.wear||{};o.fz=o.fz||{};o.fzb=o.fzb||0;o.dbl=o.dbl||{};o.boxed=o.boxed||{};o.box=o.box||0;return o}
+function mergeShop(a,b){a=a||{};b=b||{};const o={own:Object.assign({},b.own||{},a.own||{}),fz:Object.assign({},b.fz||{},a.fz||{}),fzb:Math.max(a.fzb||0,b.fzb||0),dbl:Object.assign({},b.dbl||{},a.dbl||{}),boxed:Object.assign({},b.boxed||{},a.boxed||{}),box:Math.max(a.box||0,b.box||0)};
   const A=(a.wu||0)>=(b.wu||0)?a:b;o.wear=Object.assign({},A.wear||{});o.wu=A.wu||0;return o}
 
 /* ---- catalogue : [id, emplacement, coréen, français, prix, condition] ---- */
-const SLOTS={head:["머리","Tête"],eyes:["눈","Yeux"],neck:["목","Cou"],body:["몸","Corps"],hand:["손","Dans la main"],bg:["배경","Décor de l'accueil"],item:["아이템","Objets"]};
+const SLOTS={head:["머리","Tête"],eyes:["눈","Yeux"],neck:["목","Cou"],body:["몸","Tenue"],hand:["손","Dans la main"],pet:["친구","Compagnon"],seat:["자리","Sous les pattes"],aura:["효과","Effet magique"],skin:["깃털","Plumage"],bg:["배경","Décor de l'accueil"],item:["아이템","Objets utiles"]};
 const SHOP=[
  ["meori","head","머리띠","Bandeau rouge",100,{sk:7}],
  ["beanie","head","비니","Bonnet d'hiver",150,null],
@@ -30,7 +30,55 @@ const SHOP=[
  ["bg-sakura","bg","벚꽃","Pétales de cerisier",600,null],
  ["bg-fireflies","bg","반딧불","Lucioles",700,{sk:7}],
  ["bg-stars","bg","별","Nuit étoilée",900,{sk:14}],
- ["freeze","item","얼음","Joker de série",150,null]];
+ ["santa","head","산타 모자","Bonnet de Père Noël",120,null,1],
+ ["bunny","head","토끼 귀","Oreilles de lapin",180,null,1],
+ ["phones","head","헤드폰","Casque audio",220,{ach:"pod3"},1],
+ ["flowers","head","화관","Couronne de fleurs",260,null,1],
+ ["chef","head","요리사 모자","Toque de chef",240,null,1],
+ ["bow","head","리본","Gros nœud",110,null,1],
+ ["hearts","eyes","하트 안경","Lunettes cœur",200,null,1],
+ ["goggles","eyes","스키 고글","Masque de ski",260,null,1],
+ ["monocle","eyes","외알 안경","Monocle",350,{sk:7},1],
+ ["tie","neck","넥타이","Cravate",160,null,1],
+ ["bell","neck","방울","Collier à grelot",140,null,1],
+ ["pearls","neck","진주 목걸이","Collier de perles",380,null,1],
+ ["jersey","body","축구 유니폼","Maillot de foot rouge n° 7",350,null,1],
+ ["suit","body","정장","Costume du lundi matin",450,null,1],
+ ["dobok","body","도복","Dobok de taekwondo",400,{ach:"combo10"},1],
+ ["puffer","body","패딩","Doudoune",380,null,1],
+ ["raincoat","body","우비","Ciré jaune",280,null,1],
+ ["umbrella","hand","우산","Parapluie",160,null,1],
+ ["balloon","hand","풍선","Ballon",90,null,1],
+ ["fan","hand","태극선","Éventail taegeuk",260,null,1],
+ ["tteok","hand","떡볶이","Gobelet de tteokbokki",220,null,1],
+ ["bungeo","hand","붕어빵","Bungeoppang",150,null,1],
+ ["phone","hand","스마트폰","Smartphone",300,null,1],
+ ["cat","pet","고양이","Chat roux",500,null,1],
+ ["jindo","pet","진돗개","Chiot jindo",600,{sk:7},1],
+ ["rabbit","pet","토끼","Lapin",450,null,1],
+ ["chick","pet","병아리","Poussin",300,null,1],
+ ["tiger","pet","아기 호랑이","Bébé tigre",1200,{sk:30},1],
+ ["cushion","seat","방석","Coussin brodé",200,null,1],
+ ["cloud","seat","구름","Petit nuage",450,null,1],
+ ["skate","seat","스케이트보드","Skateboard",350,null,1],
+ ["podium","seat","시상대","Podium doré",900,{ach:"cards100"},1],
+ ["a-hearts","aura","하트","Petits cœurs",300,null,1],
+ ["a-notes","aura","음표","Notes de musique",300,{ach:"talk50"},1],
+ ["a-hangul","aura","한글","Lettres coréennes qui volent",500,null,1],
+ ["a-stars","aura","반짝","Étincelles",400,{sk:7},1],
+ ["gold","skin","금빛","Pie dorée",1500,{sk:30},1],
+ ["snow","skin","눈꽃","Pie des neiges",700,null,1],
+ ["pink","skin","분홍","Pie rose",600,null,1],
+ ["night","skin","밤하늘","Pie de minuit",800,{sk:14},1],
+ ["mint","skin","민트","Pie menthe",600,null,1],
+ ["bg-autumn","bg","단풍","Feuilles d'érable",600,null,1],
+ ["bg-rain","bg","비","Pluie douce",350,null,1],
+ ["bg-lanterns","bg","연등","Lanternes de lotus",800,{sk:7},1],
+ ["bg-fireworks","bg","불꽃놀이","Feu d'artifice",1000,{sk:14},1],
+ ["bg-aurora","bg","오로라","Aurore boréale",1200,{sk:30},1],
+ ["freeze","item","얼음","Joker de série",150,null],
+ ["double","item","두 배","Journée double : tous les 엽전 du jour × 2",250,null,1],
+ ["mystery","item","행운 상자","Boîte surprise : un objet au hasard",300,null,1]];
 const ITEM=Object.fromEntries(SHOP.map(x=>[x[0],x]));
 const FZ_MAX=2;
 const ART={
@@ -50,6 +98,42 @@ const ART={
  flag:`<path d="M41 88 L29 46" stroke="#8a5a2b" stroke-width="2.6" stroke-linecap="round"/><g class="kw-wave"><rect x="5" y="38" width="25" height="17" rx="1.5" fill="#fff" stroke="#d8d8d8" stroke-width=".8"/><path d="M13.5 46.5 a4 4 0 0 1 8 0 z" fill="#cd2e3a"/><path d="M13.5 46.5 a4 4 0 0 0 8 0 z" fill="#0047a0"/><path d="M8 41 l3 2 M24 41 l3 -2 M8 52 l3 -2 M24 52 l3 2" stroke="#111" stroke-width="1.2"/></g>`,
  book:`<g transform="rotate(-14 32 90)"><rect x="20" y="81" width="24" height="17" rx="2" fill="#d23a55"/><rect x="22.5" y="83" width="19" height="13" rx="1" fill="#fff8ec"/><text x="32" y="93" font-size="9" text-anchor="middle" fill="#d23a55" font-weight="700">한</text></g>`,
  coffee:`<path d="M27 73 h15 l-2 21 h-11 z" fill="#f4efe6" stroke="#8a5a2b" stroke-width="1.2"/><rect x="25.5" y="70" width="18" height="5" rx="2" fill="#6b4226"/><rect x="28" y="80" width="13" height="7" fill="#2e8b6e"/><path d="M31 66 q2.5 -4 0 -8 M37 66 q2.5 -4 0 -8" stroke="#c9c9c9" stroke-width="1.4" fill="none" class="kw-steam"/>`,
+ santa:`<path d="M52 30 Q58 5 84 10 Q100 15 105 33 L95 30 Q86 20 72 20 Q60 21 52 30Z" fill="#d23a55"/><rect x="47" y="27" width="50" height="9" rx="4.5" fill="#fff"/><circle cx="105" cy="35" r="5.5" fill="#fff"/>`,
+ bunny:`<g transform="rotate(-14 62 14)"><ellipse cx="62" cy="6" rx="6" ry="17" fill="#fff" stroke="#e3e3e3"/><ellipse cx="62" cy="7" rx="2.8" ry="11" fill="#ffc0cf"/></g><g transform="rotate(14 82 14)"><ellipse cx="82" cy="6" rx="6" ry="17" fill="#fff" stroke="#e3e3e3"/><ellipse cx="82" cy="7" rx="2.8" ry="11" fill="#ffc0cf"/></g>`,
+ phones:`<path d="M52 40 Q52 15 72 15 Q92 15 92 40" stroke="#222" stroke-width="5" fill="none"/><rect x="46" y="33" width="11" height="17" rx="5" fill="#d23a55"/><rect x="88" y="33" width="10" height="17" rx="5" fill="#d23a55"/>`,
+ flowers:`${[[55,28,"#ff8fb1"],[62,22,"#ffd166"],[72,19,"#fff"],[82,22,"#ff8fb1"],[89,28,"#ffd166"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="5" fill="${c}" stroke="#e7a0b5" stroke-width=".8"/><circle cx="${x}" cy="${y}" r="1.8" fill="#f2a33a"/>`).join("")}<path d="M53 31 Q72 22 91 31" stroke="#3f9b5a" stroke-width="2" fill="none"/>`,
+ chef:`<rect x="57" y="15" width="30" height="12" fill="#fff" stroke="#ddd"/><circle cx="61" cy="10" r="8.5" fill="#fff" stroke="#ddd"/><circle cx="72" cy="6" r="9.5" fill="#fff" stroke="#ddd"/><circle cx="83" cy="10" r="8.5" fill="#fff" stroke="#ddd"/><rect x="58" y="13" width="28" height="6" fill="#fff"/>`,
+ bow:`<path d="M84 21 l-11 -8 v15 z M84 21 l11 -8 v15z" fill="#ff8fb1"/><circle cx="84" cy="21" r="3.2" fill="#e55a86"/>`,
+ hearts:`<path d="M79 46 l-9 -9 a5 5 0 0 1 9 -6 a5 5 0 0 1 9 6z" fill="#ff4d79" opacity=".92"/><path d="M70 36 L56 33" stroke="#ff4d79" stroke-width="2.2"/><path d="M75 35 l2 -2" stroke="#fff" stroke-width="1.5" opacity=".7"/>`,
+ goggles:`<path d="M66 36 L51 34" stroke="#333" stroke-width="5"/><rect x="65" y="29" width="30" height="15" rx="7.5" fill="#ffb347" stroke="#333" stroke-width="2.2"/><path d="M70 33 l9 -2" stroke="#fff" stroke-width="2.2" opacity=".7"/>`,
+ monocle:`<circle cx="79" cy="37" r="8.5" fill="rgba(255,255,255,.15)" stroke="#c99318" stroke-width="2.2"/><path d="M79 45.5 q-4 14 -13 20" stroke="#c99318" stroke-width="1.2" fill="none"/>`,
+ tie:`<path d="M71 56 l-4.5 4 l4.5 3.5 l4.5 -3.5z M71 63 l-4.5 23 l4.5 5 l4.5 -5z" fill="#2c4f9e"/><path d="M67.6 71 l7 -2 M67 78 l7.5 -2" stroke="#fff" stroke-width="1.3" opacity=".5"/>`,
+ bell:`<path d="M53 56 Q72 66 91 56" stroke="#d23a55" stroke-width="4.5" fill="none"/><circle cx="72" cy="66" r="5" fill="#f6c84c" stroke="#c99318" stroke-width="1.2"/><path d="M69 67 h6" stroke="#8a5a00" stroke-width="1.2"/>`,
+ pearls:`${Array.from({length:11},(_,i)=>{const a=Math.PI*(.12+.76*i/10),x=72-20*Math.cos(a),y=54+11*Math.sin(a);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.4" fill="#fffaf0" stroke="#d8cfc0" stroke-width=".6"/>`}).join("")}`,
+ jersey:`<path d="M37 60 Q60 49 88 57 Q95 72 90 90 Q70 100 48 94 Q35 80 37 60Z" fill="#c8102e"/><path d="M62 55 L72 64 L83 56" stroke="#fff" stroke-width="3" fill="none"/><text x="69" y="86" font-size="17" font-weight="800" fill="#fff" text-anchor="middle" font-family="sans-serif">7</text>`,
+ suit:`<path d="M37 60 Q60 49 88 57 Q95 72 90 90 Q70 100 48 94 Q35 80 37 60Z" fill="#26324a"/><path d="M61 55 L72 82 L85 57 Z" fill="#fff"/><path d="M72 61 l-3 3 3 15 3 -15z" fill="#d23a55"/><circle cx="66" cy="89" r="1.6" fill="#8899bb"/>`,
+ dobok:`<path d="M37 60 Q60 49 88 57 Q95 72 90 90 Q70 100 48 94 Q35 80 37 60Z" fill="#fbfbfb" stroke="#ddd"/><path d="M60 55 L73 80 L87 58" stroke="#111" stroke-width="4" fill="none"/><path d="M33 82 Q62 94 92 82 L92 88 Q62 100 33 88 Z" fill="#d23a55"/>`,
+ puffer:`<path d="M35 60 Q60 47 89 56 Q97 72 92 91 Q70 102 47 95 Q33 80 35 60Z" fill="#3f7fd8"/><path d="M38 70 Q63 78 92 70 M37 81 Q63 90 93 81" stroke="#2c62b0" stroke-width="2" fill="none"/><path d="M72 55 V96" stroke="#ddd" stroke-width="2"/>`,
+ raincoat:`<path d="M35 60 Q60 47 89 56 Q97 72 92 92 Q70 102 47 96 Q33 80 35 60Z" fill="#ffd23f"/><circle cx="72" cy="68" r="2" fill="#333"/><circle cx="72" cy="78" r="2" fill="#333"/><circle cx="72" cy="88" r="2" fill="#333"/>`,
+ umbrella:`<path d="M6 54 Q26 24 46 54 Q41 50 36 54 Q31 50 26 54 Q21 50 16 54 Q11 50 6 54Z" fill="#2e8b6e"/><path d="M26 54 V90 q0 5 -5 5" stroke="#333" stroke-width="2.2" fill="none"/><path d="M26 30 v-4" stroke="#333" stroke-width="2"/>`,
+ balloon:`<path d="M40 86 Q30 68 23 52" stroke="#888" stroke-width="1"/><g class="kw-float"><ellipse cx="22" cy="38" rx="12" ry="14" fill="#ff5a7a"/><path d="M18 31 q2 -5 7 -5" stroke="#fff" stroke-width="2.2" opacity=".6" fill="none"/><path d="M20 52 l2 -1 2 1z" fill="#ff5a7a"/></g>`,
+ fan:`<path d="M30 90 L22 60" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="50" r="14" fill="#cd2e3a"/><path d="M6 50 a14 14 0 0 0 28 0 a7 7 0 0 1 -14 0 a7 7 0 0 0 -14 0z" fill="#0047a0"/><path d="M6 50 a14 14 0 0 1 28 0" fill="none" stroke="#f6c84c" stroke-width="1.2"/>`,
+ tteok:`<path d="M24 76 h20 l-3 20 h-14 z" fill="#fff" stroke="#ccc"/>${[0,1,2,3].map(i=>`<rect x="${27+i*4}" y="${66+i%2*3}" width="3.4" height="14" rx="1.6" fill="#e0452f"/>`).join("")}<path d="M24 79 h20" stroke="#e0452f" stroke-width="3"/><path d="M40 64 l6 -10" stroke="#c9a46b" stroke-width="1.6"/>`,
+ bungeo:`<g transform="rotate(-20 30 84)"><path d="M14 84 Q22 72 38 78 L46 72 L44 84 L46 96 L38 90 Q22 96 14 84Z" fill="#d99a3d" stroke="#a86a1e" stroke-width="1.2"/><circle cx="20" cy="82" r="1.6" fill="#5a3a10"/><path d="M26 80 q3 4 0 8 M31 80 q3 4 0 8" stroke="#a86a1e" stroke-width="1" fill="none"/></g>`,
+ phone:`<g transform="rotate(-12 30 82)"><rect x="20" y="66" width="18" height="30" rx="3.5" fill="#222"/><rect x="22" y="69" width="14" height="23" rx="1.5" fill="#7fd1ff"/><text x="29" y="84" font-size="8" text-anchor="middle" fill="#0047a0" font-weight="700">한</text></g>`,
+ cat:`<g class="kw-pet"><path d="M120 108 q8 -2 6 -14" stroke="#e08a2e" stroke-width="3.5" fill="none" stroke-linecap="round"/><ellipse cx="110" cy="104" rx="10" ry="9" fill="#f29b38"/><circle cx="110" cy="90" r="8" fill="#f29b38"/><path d="M103 86 l1 -8 5 5z M117 86 l-1 -8 -5 5z" fill="#f29b38"/><circle cx="107" cy="90" r="1.3" fill="#222"/><circle cx="113" cy="90" r="1.3" fill="#222"/><path d="M109 93 l1 1 1 -1" stroke="#222" stroke-width=".8" fill="none"/><path d="M104 100 q2 3 0 6 M116 100 q-2 3 0 6" stroke="#d27a20" stroke-width="1.2" fill="none"/></g>`,
+ jindo:`<g class="kw-pet"><path d="M121 100 q7 -6 3 -14" stroke="#f3efe6" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="110" cy="104" rx="10" ry="9" fill="#f7f3ea" stroke="#e2dccd"/><circle cx="110" cy="89" r="8.5" fill="#f7f3ea" stroke="#e2dccd"/><path d="M103 84 l0 -8 6 4z M117 84 l0 -8 -6 4z" fill="#f7f3ea" stroke="#e2dccd"/><circle cx="107" cy="88" r="1.3" fill="#222"/><circle cx="113" cy="88" r="1.3" fill="#222"/><ellipse cx="110" cy="92.5" rx="2" ry="1.4" fill="#222"/><path d="M110 95 q0 3 2 3" stroke="#ff8fa3" stroke-width="1.6" fill="none"/></g>`,
+ rabbit:`<g class="kw-pet"><ellipse cx="110" cy="104" rx="9" ry="8" fill="#fff" stroke="#e3e3e3"/><circle cx="110" cy="92" r="7" fill="#fff" stroke="#e3e3e3"/><ellipse cx="106" cy="78" rx="2.6" ry="9" fill="#fff" stroke="#e3e3e3"/><ellipse cx="114" cy="78" rx="2.6" ry="9" fill="#fff" stroke="#e3e3e3"/><circle cx="107.5" cy="91" r="1.2" fill="#222"/><circle cx="112.5" cy="91" r="1.2" fill="#222"/><circle cx="110" cy="94" r="1" fill="#ff8fa3"/><circle cx="118" cy="106" r="3" fill="#fff" stroke="#e3e3e3"/></g>`,
+ chick:`<g class="kw-pet"><circle cx="110" cy="102" r="10" fill="#ffd84d"/><path d="M118 100 l6 -2 -2 5z" fill="#f29b38"/><circle cx="114" cy="98" r="1.4" fill="#222"/><path d="M104 102 q-4 -2 -4 4" stroke="#e8b923" stroke-width="2" fill="none"/><path d="M106 112 v3 M112 112 v3" stroke="#f29b38" stroke-width="1.8"/><path d="M108 92 q2 -4 4 0" stroke="#ffd84d" stroke-width="2" fill="none"/></g>`,
+ tiger:`<g class="kw-pet"><path d="M120 108 q9 -4 6 -15" stroke="#f08a24" stroke-width="3.5" fill="none" stroke-linecap="round"/><ellipse cx="110" cy="104" rx="11" ry="9" fill="#f5952f"/><circle cx="110" cy="89" r="9" fill="#f5952f"/><circle cx="103" cy="82" r="3" fill="#f5952f"/><circle cx="117" cy="82" r="3" fill="#f5952f"/><path d="M104 85 l3 2 M116 85 l-3 2 M110 81 v4 M101 101 l4 1 M119 101 l-4 1 M106 108 l1 -3 M114 108 l-1 -3" stroke="#3a2410" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="110" cy="93" rx="4.5" ry="3" fill="#fff4e6"/><circle cx="106.5" cy="88" r="1.3" fill="#222"/><circle cx="113.5" cy="88" r="1.3" fill="#222"/><circle cx="110" cy="91.5" r="1" fill="#222"/></g>`,
+ cushion:`<ellipse cx="60" cy="110" rx="32" ry="7" fill="#c8102e"/><ellipse cx="60" cy="108" rx="28" ry="5" fill="#e0454f"/><path d="M40 108 h40" stroke="#f6c84c" stroke-width="1.2" stroke-dasharray="3 2"/><circle cx="29" cy="111" r="2" fill="#f6c84c"/><circle cx="91" cy="111" r="2" fill="#f6c84c"/>`,
+ cloud:`<g class="kw-float"><ellipse cx="60" cy="110" rx="32" ry="7" fill="#fff"/><circle cx="42" cy="106" r="8" fill="#fff"/><circle cx="58" cy="103" r="10" fill="#fff"/><circle cx="76" cy="105" r="8" fill="#fff"/></g>`,
+ skate:`<rect x="30" y="106" width="60" height="5" rx="2.5" fill="#d23a55"/><circle cx="40" cy="114" r="3.5" fill="#333"/><circle cx="80" cy="114" r="3.5" fill="#333"/><path d="M34 106 h52" stroke="#ff9db0" stroke-width="1.2"/>`,
+ podium:`<rect x="34" y="106" width="52" height="14" fill="#f6c84c" stroke="#c99318" stroke-width="1.5"/><text x="60" y="117" font-size="10" text-anchor="middle" fill="#8a5a00" font-weight="800">1</text>`,
+ "a-hearts":`${[[14,30,0],[104,20,.8],[20,78,1.6],[108,70,2.4]].map(([x,y,d])=>`<text x="${x}" y="${y}" class="kw-fl" style="animation-delay:${d}s" font-size="12" fill="#ff4d79">♥</text>`).join("")}`,
+ "a-notes":`${[[12,34,"♪",0],[104,22,"♫",.7],[18,82,"♩",1.4],[106,74,"♪",2.1]].map(([x,y,c,d])=>`<text x="${x}" y="${y}" class="kw-fl" style="animation-delay:${d}s" font-size="14" fill="#7e57c2">${c}</text>`).join("")}`,
+ "a-hangul":`${[[10,32,"가",0],[100,18,"한",.6],[14,80,"ㅎ",1.2],[104,72,"글",1.8],[52,4,"ㄱ",2.4]].map(([x,y,c,d])=>`<text x="${x}" y="${y}" class="kw-fl" style="animation-delay:${d}s" font-size="13" font-weight="700" fill="#2c4f9e">${c}</text>`).join("")}`,
+ "a-stars":`${[[14,28,0],[102,16,.5],[24,74,1],[110,66,1.5],[58,2,2]].map(([x,y,d])=>`<text x="${x}" y="${y}" class="kw-tw" style="animation-delay:${d}s" font-size="12" fill="#f2b33d">✦</text>`).join("")}`,
  mic:`<rect x="96.5" y="58" width="6" height="18" rx="2.5" fill="#2b2f3a"/><circle cx="99.5" cy="55" r="6.5" fill="#9aa3b2"/><path d="M95 53 h9 M95 56 h9" stroke="#6d7585" stroke-width="1"/>`};
 function kkWearNow(){return (S.shop&&S.shop.wear)||{}}
 function kkW(W,slot){const id=W&&W[slot];return id&&ART[id]?`<g class="kw kw-${id}">${ART[id]}</g>`:""}
@@ -101,12 +185,14 @@ const achDone=a=>a.cur()>=a.goal;
 /* ---- gains ---- */
 const EARN=[["Bonne réponse",1],["Phrase dite à voix haute",2],["Étape de la séance finie",5],["Séance complète",15],["Histoire lue ou émission écoutée",5],["Quête du jour","10 à 25"],["Succès débloqué",25],["Palier de série (3, 7, 14, 30… jours)","× 3 le nombre de jours"]];
 function earned(){let n=0;const g=preset();
-  for(const d in S.log){const L=S.log[d];n+=Math.max(0,(L[0]||0)-(L[1]||0))+2*(L[7]||0);
-    if((L[2]||0)>=g[0]*6e4)n+=5;if((L[5]||0)>=g[1]*6e4)n+=5;if((L[6]||0)>=g[2]*6e4||(L[7]||0)>=SP_N)n+=5;if(L[8])n+=15;
-    for(const q of questsFor(d))if(qVal(q,d)>=q.goal)n+=q.r}
+  const dbl=(S.shop&&S.shop.dbl)||{};
+  for(const d in S.log){const L=S.log[d];let m=Math.max(0,(L[0]||0)-(L[1]||0))+2*(L[7]||0);
+    if((L[2]||0)>=g[0]*6e4)m+=5;if((L[5]||0)>=g[1]*6e4)m+=5;if((L[6]||0)>=g[2]*6e4||(L[7]||0)>=SP_N)m+=5;if(L[8])m+=15;
+    for(const q of questsFor(d))if(qVal(q,d)>=q.goal)m+=q.r;
+    n+=dbl[d]?2*m:m}
   n+=5*(Object.keys(S.read||{}).length+Object.keys(S.heard||{}).length);
   n+=25*ACH.filter(achDone).length;const b=bestStreak();n+=MILES.filter(m=>b>=m).reduce((x,m)=>x+3*m,0);return n}
-function spent(){const o=shop();return Object.keys(o.own).reduce((x,id)=>x+(ITEM[id]?ITEM[id][4]:0),0)+o.fzb*ITEM.freeze[4]}
+function spent(){const o=shop();return Object.keys(o.own).reduce((x,id)=>x+(ITEM[id]?(o.boxed&&o.boxed[id]?0:ITEM[id][4]):0),0)+o.fzb*ITEM.freeze[4]+Object.keys(o.dbl).length*ITEM.double[4]+(o.box||0)*ITEM.mystery[4]}
 const balance=()=>Math.max(0,earned()-spent());
 function level(){const xp=earned(),lv=Math.floor(Math.sqrt(xp/50))+1,a=50*(lv-1)**2,b=50*lv**2;return {lv,xp,p:(xp-a)/(b-a),next:b-xp}}
 
@@ -117,6 +203,8 @@ function applyFreeze(){const o=shop();let left=fzLeft();if(left<=0)return;const 
   if(!gap.length||gap.length>left)return;if(!activeDay(S.log[dstr(d)])&&!o.fz[dstr(d)])return; // rien à sauver avant le trou
   gap.forEach(x=>o.fz[x]=1);save();setTimeout(()=>{syToast(`🧊 Joker utilisé : ta série est sauvée (${gap.length} jour${gap.length>1?"s":""})`);sfx("streak")},800)}
 
+// Boîte surprise : un objet pas encore à toi, débloqué, hors objets utiles, d'une valeur jusqu'à 900.
+const boxPool=()=>{const o=shop();return SHOP.filter(x=>x[1]!=="item"&&!o.own[x[0]]&&!lockOf(x)&&x[4]<=900)};
 /* ---- condition d'achat ---- */
 function lockOf(it){const c=it[5];if(!c)return null;
   if(c.sk&&bestStreak()<c.sk)return `🔒 série de ${c.sk} jours (record : ${bestStreak()})`;
@@ -134,13 +222,14 @@ function vRoom(s){s.tabr=s.tabr||"shop";const o=shop(),L=level(),bal=balance(),W
   const tab=(k,ko,fr)=>`<button class="chip" aria-pressed="${s.tabr===k}" data-tabr="${k}">${ko} · ${fr}</button>`;
   let body="";
   if(s.tabr==="shop"){
-    body=Object.keys(SLOTS).map(sl=>{const its=SHOP.filter(x=>x[1]===sl);return `<section><h2><span class="ko">${SLOTS[sl][0]}</span> · ${SLOTS[sl][1]}</h2><div class="shopg">${its.map(it=>{
-      const [id,,ko,fr,price]=it,own=!!o.own[id],lk=lockOf(it),fz=id==="freeze",fzl=fzLeft(),full=fz&&fzl>=FZ_MAX,afford=bal>=price,conf=s.confirm===id;
-      const pv=sl==="bg"?`<span class="bgprev bgp-${id.slice(3)}">${heroBgMini(id)}</span>`:fz?`<span class="bigemo">🧊</span>`:kkachi("idle",76,{[sl]:id});
-      const btn=fz?(full?`<span class="tagok">${fzl} / ${FZ_MAX} en réserve</span>`:`<button class="btn${afford?"":" ghost"}" data-buy="${id}" ${afford?"":"disabled"}>${conf?`Confirmer ? ${price} ${COIN}`:`${price} ${COIN}`}</button>`)
+    const sls=Object.keys(SLOTS);
+    body=`<div class="chips slotf">${["all",...sls].map(k=>`<button class="chip" aria-pressed="${(s.slot||"all")===k}" data-slotf="${k}">${k==="all"?"전체 · Tout":SLOTS[k][0]+" · "+SLOTS[k][1]}</button>`).join("")}</div>`+sls.filter(sl=>!s.slot||s.slot==="all"||s.slot===sl).map(sl=>{const its=SHOP.filter(x=>x[1]===sl);return `<section><h2><span class="ko">${SLOTS[sl][0]}</span> · ${SLOTS[sl][1]}</h2><div class="shopg">${its.map(it=>{
+      const [id,,ko,fr,price,,isNew]=it,own=!!o.own[id],lk=lockOf(it),fz=id==="freeze",fzl=fzLeft(),dblT=id==="double"&&!!o.dbl[dstr(today())],box=id==="mystery",boxEmpty=box&&!boxPool().length,full=(fz&&fzl>=FZ_MAX)||dblT||boxEmpty,afford=bal>=price,conf=s.confirm===id;
+      const pv=sl==="bg"?`<span class="bgprev bgp-${id.slice(3)}">${heroBgMini(id)}</span>`:sl==="item"?`<span class="bigemo">${fz?"🧊":box?"🎁":"✨"}</span>`:kkachi("idle",76,{[sl]:id});
+      const btn=sl==="item"?(full?`<span class="tagok">${fz?`${fzl} / ${FZ_MAX} en réserve`:dblT?"× 2 actif aujourd'hui !":"tu as déjà tout ce que la boîte contient"}</span>`:`<button class="btn${afford?"":" ghost"}" data-buy="${id}" ${afford?"":"disabled"}>${conf?`Confirmer ? ${price} ${COIN}`:`${price} ${COIN}`}</button>`)
         :own?(W[sl]===id?`<button class="btn ghost" data-wear="${id}">✓ 착용 중 · Porté</button>`:`<button class="btn ghost" data-wear="${id}">입기 · Porter</button>`)
         :lk?`<span class="lock">${lk}</span>`:`<button class="btn${afford?"":" ghost"}" data-buy="${id}" ${afford?"":"disabled"}>${conf?`Confirmer ? ${price} ${COIN}`:`${price} ${COIN}`}</button>${afford?"":`<small class="miss">il manque ${price-bal} ${COIN}</small>`}`;
-      return `<div class="sitem${own?" own":""}${lk&&!own?" locked":""}${conf?" conf":""}"><button class="pvw" data-try="${fz||sl==="bg"?"":id}" aria-label="Essayer">${pv}</button><b class="ko">${ko}</b><span class="fr">${fr}${fz?` · sauve ta série si tu oublies un jour (${fzl} en réserve)`:""}</span>${btn}</div>`}).join("")}</div></section>`}).join("");
+      return `<div class="sitem${own?" own":""}${lk&&!own?" locked":""}${conf?" conf":""}">${isNew&&!own?`<span class="newtag">새 · Nouveau</span>`:""}<button class="pvw" data-try="${sl==="item"||sl==="bg"?"":id}" aria-label="Essayer">${pv}</button><b class="ko">${ko}</b><span class="fr">${fr}${fz?` · sauve ta série si tu oublies un jour (${fzl} en réserve)`:""}</span>${btn}</div>`}).join("")}</div></section>`}).join("");
   }else if(s.tabr==="wear"){
     const mine=SHOP.filter(x=>o.own[x[0]]);
     body=mine.length?Object.keys(SLOTS).filter(sl=>mine.some(x=>x[1]===sl)).map(sl=>`<section><h2><span class="ko">${SLOTS[sl][0]}</span> · ${SLOTS[sl][1]}</h2><div class="wearg">${mine.filter(x=>x[1]===sl).map(it=>`<button class="witem${W[sl]===it[0]?" on":""}" data-wear="${it[0]}">${sl==="bg"?`<span class="bgprev bgp-${it[0].slice(3)}">${heroBgMini(it[0])}</span>`:kkachi("idle",64,{[sl]:it[0]})}<span class="ko">${it[2]}</span></button>`).join("")}</div></section>`).join(""):`<p class="intro">Ta garde-robe est vide. Gagne des ${COIN} 엽전 en révisant, puis passe à la boutique.</p>`;
@@ -166,14 +255,19 @@ function heroBgMini(id){return heroBgFor(id)}
 document.addEventListener("click",e=>{const t=e.target,s=cur();
   const rm=t.closest('[data-act="room"]');if(rm){e.stopPropagation();go({v:"room",tabr:rm.dataset.tabr||"shop"});return}
   if(s.v!=="room")return;
+  const sf=t.closest("[data-slotf]");if(sf){e.stopPropagation();s.slot=sf.dataset.slotf;s.keepScroll=true;render();s.keepScroll=false;return}
   const tb=t.closest("[data-tabr]");if(tb){e.stopPropagation();s.tabr=tb.dataset.tabr;s.confirm=null;render();return}
   const tr=t.closest("[data-try]");if(tr){e.stopPropagation();s.try=tr.dataset.try||null;s.keepScroll=true;render();s.keepScroll=false;$("#main").scrollTo({top:0,behavior:"smooth"});return}
   const by=t.closest("[data-buy]");if(by){e.stopPropagation();const id=by.dataset.buy,it=ITEM[id],o=shop();
     if(s.confirm!==id){s.confirm=id;s.keepScroll=true;render();s.keepScroll=false;return}
     if(balance()<it[4]||lockOf(it))return;
-    if(id==="freeze"){if(fzLeft()>=FZ_MAX)return;o.fzb++}else{o.own[id]=Date.now();o.wear[it[1]]=id;o.wu=Date.now()}
-    save();s.confirm=null;s.try=null;s.cheer=1;sfx("buy");confetti(70);LASTB=balance();s.keepScroll=true;render();s.keepScroll=false;
-    syToast(id==="freeze"?"🧊 Joker en réserve : il sauvera ta série si tu oublies un jour":`${it[2]} · ${it[3]} : à toi !`);$("#main").scrollTo({top:0,behavior:"smooth"});return}
+    let msg=`${it[2]} · ${it[3]} : à toi !`;
+    if(id==="freeze"){if(fzLeft()>=FZ_MAX)return;o.fzb++;msg="🧊 Joker en réserve : il sauvera ta série si tu oublies un jour"}
+    else if(id==="double"){const d=dstr(today());if(o.dbl[d])return;o.dbl[d]=1;msg="✨ Journée double : tous tes 엽전 d'aujourd'hui comptent deux fois !"}
+    else if(id==="mystery"){const pool=boxPool();if(!pool.length)return;const w=pool[Math.floor(Math.random()*pool.length)];o.box++;o.own[w[0]]=Date.now();o.boxed[w[0]]=1;o.wear[w[1]]=w[0];o.wu=Date.now();msg=`🎁 Boîte surprise : ${w[2]} · ${w[3]} (valeur ${w[4]} ${COIN}) !`;s.slot="all"}
+    else{o.own[id]=Date.now();o.wear[it[1]]=id;o.wu=Date.now()}
+    save();s.confirm=null;s.try=null;s.cheer=1;sfx("buy");confetti(id==="mystery"?140:70);LASTB=balance();s.keepScroll=true;render();s.keepScroll=false;
+    syToast(msg);$("#main").scrollTo({top:0,behavior:"smooth"});return}
   const wr=t.closest("[data-wear]");if(wr){e.stopPropagation();const id=wr.dataset.wear,sl=ITEM[id][1],o=shop();if(o.wear[sl]===id)delete o.wear[sl];else o.wear[sl]=id;o.wu=Date.now();save();sfx("next");s.cheer=1;s.keepScroll=true;render();s.keepScroll=false;return}
 },true);
 

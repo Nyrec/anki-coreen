@@ -542,7 +542,7 @@ header.top h1{word-break:keep-all}
 .pn-goal .pni{font-size:30px;filter:grayscale(.6);opacity:.7}.pn-goal.lit{background:var(--chija);box-shadow:0 8px 0 #b07600,0 0 0 8px color-mix(in srgb,var(--chija) 30%,transparent)}.pn-goal.lit .pni{filter:none;opacity:1}
 .kkpos{position:absolute;transform:translate(-20%,-62%);pointer-events:auto;z-index:2}
 .calm2{margin-top:12px;width:100%}
-@media (min-width:700px){.trail2{height:420px;max-width:560px;margin-inline:auto}}
+@media (min-width:700px){.trail2{height:540px;max-width:560px;margin-inline:auto}}
 @media (prefers-reduced-motion:no-preference){
  .tp-on.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .8s ease-out both}@keyframes draw{to{stroke-dashoffset:0}}
  .pn-now{animation:nowp 2.2s ease-in-out infinite}
@@ -609,6 +609,36 @@ header.top .skchip{position:static}header.top h1{padding-right:0}
  .kw-coffee .kw-steam{animation:steam 2s ease-in-out infinite}@keyframes steam{50%{opacity:.2;transform:translateY(-3px)}}
  .sitem.conf .btn{animation:bump .5s}
 }
+
+/* ---- boutique : nouveaux emplacements ---- */
+.slotf{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.slotf .chip{white-space:nowrap}
+.sitem{position:relative}.newtag{position:absolute;top:8px;right:8px;z-index:2;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;border-radius:99px;padding:2px 7px}
+.kkachi svg text{font-family:var(--ko)}
+.skin-gold .kk-dark,.skin-gold .kk-tail{fill:#8a6410}.skin-gold .kk-wing{fill:#f2c14e}
+.skin-snow .kk-dark,.skin-snow .kk-tail{fill:#e9eef6}.skin-snow .kk-wing{fill:#9fc3ff}
+.skin-pink .kk-dark,.skin-pink .kk-tail{fill:#d9668e}.skin-pink .kk-wing{fill:#ffb3cb}
+.skin-night .kk-dark,.skin-night .kk-tail{fill:#241a4a}.skin-night .kk-wing{fill:#7e57c2}
+.skin-mint .kk-dark,.skin-mint .kk-tail{fill:#2f8f7f}.skin-mint .kk-wing{fill:#9be3cf}
+.bg-autumn i{width:calc(12px*var(--z));height:calc(12px*var(--z));background:#e8642c;clip-path:polygon(50% 0,62% 30%,95% 22%,72% 50%,100% 70%,62% 66%,55% 100%,45% 100%,38% 66%,0 70%,28% 50%,5% 22%,38% 30%)}
+.bg-autumn i:nth-child(3n){background:#c8102e}.bg-autumn i:nth-child(3n+1){background:#f2b33d}
+.bg-rain i{width:2px;height:calc(16px*var(--z));background:linear-gradient(transparent,rgba(200,225,255,.8));border-radius:2px}
+.bg-lanterns i{width:calc(14px*var(--z));height:calc(18px*var(--z));border-radius:45% 45% 40% 40%;background:radial-gradient(circle at 50% 40%,#ffe7a3,#ff8c42 60%,#e0452f);box-shadow:0 0 14px 4px rgba(255,170,80,.55);top:auto!important;bottom:-30px}
+.bg-lanterns i:nth-child(2n){background:radial-gradient(circle at 50% 40%,#fff0f5,#ff8fb1 60%,#d9466f);box-shadow:0 0 14px 4px rgba(255,143,177,.5)}
+.bg-fireworks i{width:5px;height:5px;border-radius:50%;background:transparent;box-shadow:0 -18px #ffd166,13px -13px #ff5a7a,18px 0 #7fd1ff,13px 13px #9be3cf,0 18px #ffd166,-13px 13px #ff5a7a,-18px 0 #7fd1ff,-13px -13px #c193ff;top:calc(10% + var(--z)*30%)!important}
+.bg-aurora i{width:160%;height:60px;left:-30%!important;border-radius:50%;filter:blur(18px);opacity:.45;background:linear-gradient(90deg,transparent,#3fd29a,#79a9ff,#c193ff,transparent)}
+.bg-aurora i:nth-child(n+4){display:none}
+@media (prefers-reduced-motion:no-preference){
+ .bg-autumn i{animation:fallsk calc(var(--d)*1.3) linear var(--l) infinite}
+ .bg-rain i{animation:rain calc(var(--d)*.12) linear var(--l) infinite}@keyframes rain{from{transform:translate(0,-20px)}to{transform:translate(-30px,640px)}}
+ .bg-lanterns i{animation:rise2 calc(var(--d)*2.2) linear var(--l) infinite}@keyframes rise2{0%{transform:translate(0,0)}50%{transform:translate(18px,-330px)}100%{transform:translate(-6px,-700px)}}
+ .bg-fireworks i{animation:boom calc(var(--d)*.45) ease-out var(--l) infinite}@keyframes boom{0%{transform:scale(.1);opacity:0}15%{opacity:1}70%{opacity:.9}100%{transform:scale(2.4);opacity:0}}
+ .bg-aurora i{animation:aur calc(var(--d)*1.6) ease-in-out var(--l) infinite alternate}@keyframes aur{to{transform:translateX(18%) scaleY(1.6) rotate(4deg);opacity:.7}}
+ .kw-float{animation:flt 3s ease-in-out infinite}@keyframes flt{50%{transform:translateY(-4px)}}
+ .kw-pet{animation:pet 2.6s ease-in-out infinite;transform-origin:110px 112px}@keyframes pet{0%,70%,100%{transform:none}80%{transform:translateY(-6px)}90%{transform:translateY(0) scale(1.05,.95)}}
+ .kw-fl{animation:fl 3.2s ease-in-out infinite;opacity:0}@keyframes fl{0%{opacity:0;transform:translateY(6px)}30%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+ .kw-tw{animation:twinkle 1.6s ease-in-out infinite}
+}
+.hero2 .kkachi svg,.room .stage .kkachi svg{filter:drop-shadow(0 0 2.5px rgba(255,255,255,.65))}
 </style>
 </head>
 <body>

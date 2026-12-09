@@ -215,9 +215,10 @@ document.addEventListener("click",e=>{const g=e.target.closest("[data-blkgo]");i
 /* ---------- 까치 · la pie, mascotte du site ----------
    En Corée, la pie (까치) annonce une bonne nouvelle. Elle accueille, encourage, fête les étapes et s'endort si on l'oublie. */
 function kkachi(state,size,wear){const sz=size||96,sleep=state==="sleep",W=wear||(typeof kkWearNow==="function"?kkWearNow():{}),KW=s=>typeof kkW==="function"?kkW(W,s):"";
-  return `<span class="kkachi kk-${state||"idle"}" style="--s:${sz}px" data-act="kk" role="img" aria-label="까치, la pie">
+  return `<span class="kkachi kk-${state||"idle"}${W.skin?" skin-"+W.skin:""}" style="--s:${sz}px" data-act="kk" role="img" aria-label="까치, la pie">
   <svg viewBox="0 0 120 120" width="${sz}" height="${sz}" aria-hidden="true">
    <ellipse cx="60" cy="112" rx="30" ry="4" class="kk-sh"/>
+   ${KW("seat")}
    <g class="kk-b">
     <path class="kk-tail" d="M36 78 C20 86 8 96 2 112 C14 106 26 100 40 90 Z"/>
     <ellipse cx="60" cy="74" rx="31" ry="28" class="kk-dark"/>
@@ -234,6 +235,7 @@ function kkachi(state,size,wear){const sz=size||96,sleep=state==="sleep",W=wear|
     <path d="M54 100 v8 M66 100 v8 M51 108 h7 M63 108 h7" stroke="#e9a20f" stroke-width="3" stroke-linecap="round"/>
     ${KW("hand")}
    </g>
+   ${KW("pet")}${KW("aura")}
    ${sleep?`<text x="96" y="22" class="kk-z">z</text><text x="106" y="10" class="kk-z kk-z2">z</text>`:""}
    ${state==="cheer"?`<text x="12" y="26" class="kk-spark">✦</text><text x="100" y="70" class="kk-spark kk-s2">✦</text>`:""}
   </svg></span>`}
