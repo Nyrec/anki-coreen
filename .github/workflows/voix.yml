@@ -1,6 +1,8 @@
 name: Échantillons de voix
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   voix:
     runs-on: ubuntu-latest
@@ -16,7 +18,9 @@ jobs:
             edge-tts --voice "$v" --rate=-8% --text "$T" --write-media "voix/$v-lent.mp3" || true
           done
           ls -la voix
-      - uses: actions/upload-artifact@v4
-        with:
-          name: voix
-          path: voix
+      - name: Déposer les échantillons sur la branche « voix »
+        run: |
+          cd voix && cp ../liste.txt . && git init -q && git checkout -q -b voix
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add -A && git commit -q -m "Échantillons de voix"
+          git push -f -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" voix
