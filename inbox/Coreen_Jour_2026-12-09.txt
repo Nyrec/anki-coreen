@@ -1,0 +1,5 @@
+#separator:tab
+#html:true
+#deck:Coréen::Du jour
+#tags column:5
+취향	taste, (personal) preference<br><i>goût (personnel), préférence</i>	이 음악은 제 취향이 아니에요.<br>This music isn't my taste.<br><i>Cette musique n'est pas mon genre.</i>	[chwihyang] Hanja 趣向. Very common: 취향이 비슷하다 (to have similar tastes), 취향에 맞다 (to suit one's taste), 취향 저격 (slang: exactly my taste). Don't confuse with 취미 (hobby).	quotidien::2026-12-09 명사 niveau::B1
