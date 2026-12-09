@@ -658,8 +658,40 @@ header.top .skchip{position:static}header.top h1{padding-right:0}
 .tklv{display:grid;gap:6px}.tklv div{display:flex;align-items:center;gap:10px}.tklv b{width:36px;font-family:var(--ko)}.tklv .pb{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.tklv .pb i{display:block;height:100%;background:var(--red)}.tklv .ok .pb i{background:var(--a1)}
 .tkrev{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}.tkrev .bad{color:var(--red)}.tkrev .good{color:var(--a1);font-weight:600}
 @media (max-width:560px){.tkmodes{grid-template-columns:1fr}}
-.bg-palace{background:linear-gradient(180deg,#0b1a3d,#13285a 60%,#1c2f63)}.bg-palace .moon{position:absolute;right:14%;top:10%;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fffbe6,#f6e3a1);box-shadow:0 0 30px 8px rgba(255,240,190,.45)}
-.bg-palace .palace{position:absolute;left:0;right:0;bottom:0;width:100%;height:34%}
+.bg-palace{background:linear-gradient(180deg,#0b1a3d,#13285a 60%,#1c2f63)}.bgfx .moon{position:absolute;right:14%;top:10%;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fffbe6,#f6e3a1);box-shadow:0 0 30px 8px rgba(255,240,190,.45)}
+.bgfx .palace{position:absolute;left:0;right:0;bottom:0;width:100%;height:34%}
+
+/* ---- boutique : titres, thèmes, meubles, danses, nouveaux décors ---- */
+.ktitle{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--chija) 22%,var(--card));border:1px solid var(--chija);color:var(--ink);font-size:12.5px;font-weight:600}
+.tprev{display:block;padding:26px 6px;font:700 15px var(--ko);color:var(--ink)}
+.thprev{display:flex;gap:6px;justify-content:center;padding:22px 0}.thprev i{width:26px;height:26px;border-radius:50%}
+.thprev.th-sakura i:nth-child(1){background:#c43d66}.thprev.th-sakura i:nth-child(2){background:#ffb3cb}.thprev.th-sakura i:nth-child(3){background:#5c9a3a}
+.thprev.th-hanok i:nth-child(1){background:#7a4a24}.thprev.th-hanok i:nth-child(2){background:#c58b2b}.thprev.th-hanok i:nth-child(3){background:#3a6b4f}
+.thprev.th-forest i:nth-child(1){background:#2e6b4a}.thprev.th-forest i:nth-child(2){background:#9bcf6b}.thprev.th-forest i:nth-child(3){background:#c98a3e}
+.thprev.th-sunset i:nth-child(1){background:#c84a2a}.thprev.th-sunset i:nth-child(2){background:#f2a33a}.thprev.th-sunset i:nth-child(3){background:#7e57c2}
+.thprev.th-royal i:nth-child(1){background:#5b2a86}.thprev.th-royal i:nth-child(2){background:#d4a72c}.thprev.th-royal i:nth-child(3){background:#b3122f}
+body.th-sakura{--jjok:#c43d66;--jjok-soft:#fde7ee;--a1:#5c9a3a}
+body.th-hanok{--jjok:#7a4a24;--jjok-soft:#f3e7d6;--chija:#c58b2b;--a1:#3a6b4f}
+body.th-forest{--jjok:#2e6b4a;--jjok-soft:#e1f0e5;--chija:#c98a3e;--a1:#5c9a3a}
+body.th-sunset{--jjok:#c84a2a;--jjok-soft:#fde9df;--chija:#f2a33a;--a1:#7e57c2}
+body.th-royal{--jjok:#5b2a86;--jjok-soft:#efe5f7;--chija:#d4a72c;--a1:#b3122f}
+@media (prefers-color-scheme:dark){body[class*="th-"]:not([data-x]){--jjok-soft:#2a2433}}
+.dprev{display:grid;place-items:center;height:84px}.dprev svg{max-width:90%;max-height:78px}
+.room .stage .deco{position:absolute;z-index:1;pointer-events:none}.room .stage .deco svg{display:block}
+.room .stage .kkachi{z-index:2}
+.bg-sea{background:linear-gradient(180deg,#123f73,#1e5f9e 60%,#2f7fc0)}.bg-sea .sea{height:30%}
+.bg-canola{background:linear-gradient(180deg,#1f4f86,#3a78b5 70%)}
+.bg-hangang{background:linear-gradient(180deg,#0b1a3d,#1a2f66)}
+@media (prefers-reduced-motion:no-preference){
+ .kkachi.kk-spin .kk-b{animation:kspin .8s cubic-bezier(.4,1.4,.5,1)}@keyframes kspin{to{transform:rotate(360deg)}}
+ .kkachi.kk-flip .kk-b{animation:kflip .9s cubic-bezier(.3,1.3,.5,1)}@keyframes kflip{0%{transform:none}40%{transform:translateY(-26px) rotate(-180deg)}80%{transform:translateY(0) rotate(-360deg)}100%{transform:rotate(-360deg)}}
+ .kkachi.kk-wiggle .kk-b{animation:kwig .8s ease-in-out}@keyframes kwig{20%,60%{transform:rotate(-12deg)}40%,80%{transform:rotate(12deg)}}
+ .kkachi.kk-moon .kk-b{animation:kmoon 1.4s ease-in-out}@keyframes kmoon{0%{transform:none}25%{transform:translateX(-14px) skewX(-8deg)}50%{transform:translateX(-24px)}75%{transform:translateX(-10px) skewX(8deg)}100%{transform:none}}
+ .kkachi.kk-spin .kk-b,.kkachi.kk-flip .kk-b,.kkachi.kk-wiggle .kk-b,.kkachi.kk-moon .kk-b{transform-origin:60px 80px}
+ .kkachi.loop .kk-b{animation-iteration-count:infinite!important;animation-delay:.4s}
+ .kw-bf{animation:bf 3s ease-in-out infinite}@keyframes bf{0%,100%{transform:translate(0,0)}25%{transform:translate(4px,-6px) scaleX(.6)}50%{transform:translate(8px,-2px)}75%{transform:translate(3px,-8px) scaleX(.6)}}
+ .bg-sea .wave{animation:wv 6s linear infinite}.bg-sea .w2{animation-duration:4s;animation-direction:reverse}@keyframes wv{to{transform:translateX(-100px)}}
+}
 </style>
 </head>
 <body>
@@ -985,7 +1017,7 @@ function vHome(){capJourHome();
   const seg=(n,c)=>n?`<i style="flex:${n};background:${c}"></i>`:"";
   const lastC=COURSES.filter(c=>c.id[0]==="C").slice(-1)[0],lastJ=COURSES.filter(c=>c.id[0]==="J").slice(-1)[0];
   $("#view").innerHTML=`
-  <header class="top"><div class="hchips"><button class="skchip${activeDay(L)?" lit":""}" data-act="finale-show" title="Série de jours"><span class="fl">🔥</span><b>${sk}</b><small>${sk>1?"jours":"jour"}</small></button>${coinChip()}</div><h1>안녕하세요, 막상스 씨!<small>Bonjour, Maxence !</small></h1></header>
+  <header class="top"><div class="hchips"><button class="skchip${activeDay(L)?" lit":""}" data-act="finale-show" title="Série de jours"><span class="fl">🔥</span><b>${sk}</b><small>${sk>1?"jours":"jour"}</small></button>${coinChip()}</div><h1>안녕하세요, 막상스 씨!<small>Bonjour, Maxence !${typeof titleHTML==="function"?titleHTML():""}</small></h1></header>
   ${seanceHero(st)}
   ${questsHTML()}
   ${st.due+st.newToday&&!dayDone()?`<button class="btn ghost calmbtn calm2" data-act="calm-study">✍️ 조용히 복습 · Réviser au calme<small>tu écoutes chaque mot et tu l'écris (hors séance)</small></button>`:""}

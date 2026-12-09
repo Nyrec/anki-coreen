@@ -2,12 +2,12 @@
    Les 엽전 (pièces anciennes) gagnés sont recalculés à partir du journal S.log, des lectures et des succès :
    rien à synchroniser en plus, et impossible d'en perdre en changeant d'appareil. Les achats sont dans S.shop. */
 const COIN="🪙";
-function shop(){S.shop=S.shop||{};const o=S.shop;o.own=o.own||{};o.wear=o.wear||{};o.fz=o.fz||{};o.fzb=o.fzb||0;o.dbl=o.dbl||{};o.boxed=o.boxed||{};o.box=o.box||0;return o}
-function mergeShop(a,b){a=a||{};b=b||{};const o={own:Object.assign({},b.own||{},a.own||{}),fz:Object.assign({},b.fz||{},a.fz||{}),fzb:Math.max(a.fzb||0,b.fzb||0),dbl:Object.assign({},b.dbl||{},a.dbl||{}),boxed:Object.assign({},b.boxed||{},a.boxed||{}),box:Math.max(a.box||0,b.box||0)};
-  const A=(a.wu||0)>=(b.wu||0)?a:b;o.wear=Object.assign({},A.wear||{});o.wu=A.wu||0;return o}
+function shop(){S.shop=S.shop||{};const o=S.shop;o.own=o.own||{};o.wear=o.wear||{};o.fz=o.fz||{};o.fzb=o.fzb||0;o.dbl=o.dbl||{};o.boxed=o.boxed||{};o.box=o.box||0;o.deco=o.deco||{};o.rr=o.rr||{};return o}
+function mergeShop(a,b){a=a||{};b=b||{};const o={own:Object.assign({},b.own||{},a.own||{}),fz:Object.assign({},b.fz||{},a.fz||{}),fzb:Math.max(a.fzb||0,b.fzb||0),dbl:Object.assign({},b.dbl||{},a.dbl||{}),boxed:Object.assign({},b.boxed||{},a.boxed||{}),box:Math.max(a.box||0,b.box||0),rr:Object.assign({},b.rr||{},a.rr||{})};for(const k in (b.rr||{}))o.rr[k]=Math.max(o.rr[k]||0,b.rr[k]);
+  const A=(a.wu||0)>=(b.wu||0)?a:b;o.wear=Object.assign({},A.wear||{});o.deco=Object.assign({},A.deco||{});o.wu=A.wu||0;return o}
 
 /* ---- catalogue : [id, emplacement, coréen, français, prix, condition] ---- */
-const SLOTS={head:["머리","Tête"],eyes:["눈","Yeux"],neck:["목","Cou"],body:["몸","Tenue"],hand:["손","Dans la main"],pet:["친구","Compagnon"],seat:["자리","Sous les pattes"],aura:["효과","Effet magique"],skin:["깃털","Plumage"],bg:["배경","Décor de l'accueil"],item:["아이템","Objets utiles"]};
+const SLOTS={head:["머리","Tête"],eyes:["눈","Yeux"],neck:["목","Cou"],body:["몸","Tenue"],hand:["손","Dans la main"],pet:["친구","Compagnon"],seat:["자리","Sous les pattes"],aura:["효과","Effet magique"],skin:["깃털","Plumage"],bg:["배경","Décor de l'accueil"],title:["칭호","Titre affiché"],theme:["테마","Couleurs du site"],deco:["가구","Meubles de la chambre"],dance:["춤","Danse de 까치"],item:["아이템","Objets utiles"]};
 const SHOP=[
  ["meori","head","머리띠","Bandeau rouge",100,{sk:7}],
  ["beanie","head","비니","Bonnet d'hiver",150,null],
@@ -83,6 +83,52 @@ const SHOP=[
  ["geumgwan","head","금관","Couronne d'or de Silla",900,{topik:5},1],
  ["yongpo","body","용포","Robe royale",1200,{topik:6},1],
  ["bg-palace","bg","경복궁","Gyeongbokgung au clair de lune",1500,{topik:6},1],
+ ["cap","head","야구 모자","Casquette de baseball",140,null,1],
+ ["wizard","head","마법사 모자","Chapeau de magicien",350,{ach:"hours10"},1],
+ ["sunflower","head","해바라기 핀","Barrette tournesol",90,null,1],
+ ["bananamilk","hand","바나나 우유","Lait à la banane",130,null,1],
+ ["hotteok","hand","호떡","Hotteok tout chaud",140,null,1],
+ ["kimbap","hand","김밥","Rondelle de kimbap",110,null,1],
+ ["rose","hand","장미","Rose rouge",160,null,1],
+ ["guitar","hand","기타","Guitare",420,null,1],
+ ["selfie","hand","셀카봉","Perche à selfie",200,null,1],
+ ["penguin","pet","펭귄","Pingouin",550,null,1],
+ ["squirrel","pet","다람쥐","Écureuil",400,null,1],
+ ["turtle","pet","거북이","Tortue",350,null,1],
+ ["panda","pet","판다","Bébé panda",900,{sk:14},1],
+ ["duckboat","seat","오리배","Pédalo canard du Han",700,null,1],
+ ["a-snow","aura","눈송이","Flocons",300,null,1],
+ ["a-butterfly","aura","나비","Papillons",450,null,1],
+ ["bg-hangang","bg","한강 야경","Séoul la nuit depuis le Han",1100,{sk:7},1],
+ ["bg-sea","bg","바다","Vagues de la mer de l'Est",700,null,1],
+ ["bg-canola","bg","유채꽃","Champs de colza de Jeju",800,null,1],
+ ["t-newbie","title","새내기","Petit nouveau",50,null,1],
+ ["t-hunter","title","단어 사냥꾼","Chasseur de mots",150,{ach:"cards10"},1],
+ ["t-talker","title","수다쟁이","Grand bavard",200,{ach:"talk50"},1],
+ ["t-bookworm","title","책벌레","Rat de bibliothèque",200,{ach:"read5"},1],
+ ["t-flame","title","불꽃 수호자","Gardien de la flamme",250,{sk:7},1],
+ ["t-combo","title","콤보 장인","Maître du combo",250,{ach:"combo10"},1],
+ ["t-butler","title","까치 집사","Majordome de 까치",300,null,1],
+ ["t-exam","title","시험의 신","Dieu des examens",400,{topik:3},1],
+ ["t-doctor","title","한국어 박사","Docteur en coréen",800,{topik:5},1],
+ ["th-sakura","theme","벚꽃 테마","Rose cerisier",400,null,1],
+ ["th-hanok","theme","한옥 테마","Bois de hanok",400,null,1],
+ ["th-forest","theme","숲 테마","Forêt de bambous",400,null,1],
+ ["th-sunset","theme","노을 테마","Coucher de soleil",500,{sk:7},1],
+ ["th-royal","theme","궁궐 테마","Pourpre royal",700,{topik:4},1],
+ ["d-plant","deco","화분","Plante verte",120,null,1],
+ ["d-books","deco","책장","Bibliothèque",200,null,1],
+ ["d-lamp","deco","스탠드","Lampe de bureau",150,null,1],
+ ["d-poster","deco","화이팅 포스터","Poster « 화이팅 ! »",180,null,1],
+ ["d-window","deco","창문","Fenêtre sur la lune",300,null,1],
+ ["d-lantern","deco","청사초롱","Lanterne cheongsachorong",260,null,1],
+ ["d-screen","deco","병풍","Paravent traditionnel",500,{sk:7},1],
+ ["d-rug","deco","전통 러그","Tapis brodé",220,null,1],
+ ["dc-spin","dance","빙글빙글","Toupie",200,null,1],
+ ["dc-flip","dance","공중제비","Salto arrière",350,{ach:"combo10"},1],
+ ["dc-wiggle","dance","씰룩씰룩","Tortillement",150,null,1],
+ ["dc-moon","dance","문워크","Moonwalk",400,{sk:7},1],
+ ["reroll","item","주사위","Relancer les quêtes du jour (3 fois par jour au plus)",75,null,1],
  ["freeze","item","얼음","Joker de série",150,null],
  ["double","item","두 배","Journée double : tous les 엽전 du jour × 2",250,null,1],
  ["mystery","item","행운 상자","Boîte surprise : un objet au hasard",300,null,1]];
@@ -147,8 +193,36 @@ const ART={
  brush:`<g transform="rotate(-28 30 80)"><rect x="27" y="52" width="5.5" height="36" rx="2.5" fill="#7a4a24"/><rect x="26.5" y="84" width="6.5" height="4" fill="#c99318"/><path d="M26.5 88 h6.5 l1.2 6 q-4.4 9 -8.9 0z" fill="#1b1b1b"/></g>`,
  geumgwan:`<rect x="52" y="22" width="40" height="7" rx="1" fill="#f6c84c" stroke="#c99318" stroke-width="1"/>${[58,72,86].map(x=>`<path d="M${x} 22 V5 M${x} 16 h-4 v-4 M${x} 11 h4 v-4" stroke="#f6c84c" stroke-width="2.6" fill="none" stroke-linejoin="round"/>`).join("")}${[56,64,72,80,88].map((x,i)=>`<circle cx="${x}" cy="${31+i%2*2}" r="1.8" fill="${i%2?"#3f9b5a":"#f6c84c"}"/>`).join("")}<path d="M54 29 q-2 10 1 16 M90 29 q2 10 -1 16" stroke="#f6c84c" stroke-width="1.4" fill="none"/>`,
  yongpo:`<path d="M35 60 Q60 48 89 56 Q97 72 92 92 Q70 102 47 96 Q33 80 35 60Z" fill="#b3122f"/><path d="M60 55 L72 78 L86 58" stroke="#f6c84c" stroke-width="2.4" fill="none"/><circle cx="68" cy="82" r="9.5" fill="#f6c84c" stroke="#c99318"/><path d="M62 82 q3 -7 7 -3 q3 3 6 -2 M63 86 q5 2 10 -2" stroke="#b3122f" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M38 86 Q62 96 90 86" stroke="#f6c84c" stroke-width="3" fill="none"/>`,
+ cap:`<path d="M52 31 Q52 13 72 13 Q92 13 92 31Z" fill="#2c4f9e"/><path d="M88 29 Q104 27 109 34 L90 34Z" fill="#1f3a78"/><circle cx="72" cy="13" r="2.2" fill="#fff"/><text x="68" y="28" font-size="10" fill="#fff" font-weight="800" text-anchor="middle" font-family="Georgia,serif">K</text>`,
+ wizard:`<path d="M51 30 L76 -8 L93 30Z" fill="#4b2a85"/><ellipse cx="72" cy="30" rx="27" ry="5.5" fill="#3a1f6b"/><text x="66" y="21" font-size="9" fill="#f6c84c">★</text><text x="77" y="11" font-size="6" fill="#f6c84c">✦</text>`,
+ sunflower:`${[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="${(60+5*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(25+5*Math.sin(a*Math.PI/180)).toFixed(1)}" rx="3" ry="1.8" fill="#f6c84c" transform="rotate(${a} ${(60+5*Math.cos(a*Math.PI/180)).toFixed(1)} ${(25+5*Math.sin(a*Math.PI/180)).toFixed(1)})"/>`).join("")}<circle cx="60" cy="25" r="3.2" fill="#7a4a24"/>`,
+ bananamilk:`<path d="M24 72 h16 v4 q5 4 5 11 v8 q0 4 -4 4 h-18 q-4 0 -4 -4 v-8 q0 -7 5 -11z" fill="#fbe58a" stroke="#d9b740" stroke-width="1"/><rect x="25" y="67" width="14" height="6" rx="1.5" fill="#2f8f4e"/><path d="M33 67 l6 -10" stroke="#d23a55" stroke-width="1.8"/><path d="M26 86 q6 -4 12 0" stroke="#d9b740" stroke-width="1.6" fill="none"/>`,
+ hotteok:`<path d="M18 84 h24 l-3 12 h-18z" fill="#fff" stroke="#ccc"/><ellipse cx="30" cy="82" rx="13" ry="8" fill="#c98a3e" stroke="#9a6224"/><path d="M22 80 q8 -5 16 0" stroke="#7a4512" stroke-width="1.5" fill="none"/><path d="M27 72 q2 -4 0 -7 M33 72 q2 -4 0 -7" stroke="#ccc" stroke-width="1.2" fill="none" class="kw-steam"/>`,
+ kimbap:`<circle cx="30" cy="84" r="11" fill="#1b2a1b"/><circle cx="30" cy="84" r="8.5" fill="#fff"/><circle cx="28" cy="82" r="2.2" fill="#f2a33a"/><circle cx="32.5" cy="85" r="2.2" fill="#3f9b5a"/><circle cx="28.5" cy="87" r="1.8" fill="#d23a55"/><circle cx="33" cy="81.5" r="1.6" fill="#f6d84c"/>`,
+ rose:`<path d="M40 88 Q34 74 30 60" stroke="#2e7d32" stroke-width="2.2" fill="none"/><path d="M33 72 q-6 -2 -8 2 q5 2 8 -2" fill="#3f9b5a"/><circle cx="29" cy="56" r="6.5" fill="#d23a55"/><path d="M25 55 q4 -4 8 0 q-4 3 -8 0" stroke="#a3203a" stroke-width="1.2" fill="none"/>`,
+ guitar:`<g transform="rotate(-35 28 84)"><rect x="26" y="46" width="5" height="30" fill="#5a3a1a"/><rect x="25" y="42" width="7" height="6" rx="1.5" fill="#3a2410"/><ellipse cx="28.5" cy="82" rx="10" ry="8" fill="#d98e3a"/><ellipse cx="28.5" cy="92" rx="12" ry="9" fill="#d98e3a"/><circle cx="28.5" cy="86" r="3" fill="#3a2410"/><path d="M27 50 v40 M30 50 v40" stroke="#eee" stroke-width=".4"/></g>`,
+ selfie:`<path d="M40 86 L12 30" stroke="#333" stroke-width="2.2"/><rect x="2" y="16" width="16" height="24" rx="3" fill="#222" transform="rotate(-25 10 28)"/><rect x="4.5" y="19" width="11" height="17" rx="1.5" fill="#7fd1ff" transform="rotate(-25 10 28)"/>`,
+ penguin:`<g class="kw-pet"><ellipse cx="110" cy="100" rx="10" ry="13" fill="#1b2233"/><ellipse cx="110" cy="103" rx="6.5" ry="9" fill="#fff"/><circle cx="107" cy="93" r="1.3" fill="#fff"/><circle cx="113" cy="93" r="1.3" fill="#fff"/><path d="M108 96 l2 3 2 -3z" fill="#f29b38"/><path d="M105 113 h4 M111 113 h4" stroke="#f29b38" stroke-width="2.2" stroke-linecap="round"/></g>`,
+ squirrel:`<g class="kw-pet"><path d="M118 108 Q132 96 122 82 Q116 76 114 86 Q122 92 114 104Z" fill="#b5652b"/><ellipse cx="108" cy="104" rx="8" ry="8" fill="#c9783a"/><circle cx="106" cy="93" r="6.5" fill="#c9783a"/><path d="M102 88 l0 -5 3 3z" fill="#c9783a"/><circle cx="104" cy="92" r="1.2" fill="#222"/><ellipse cx="107" cy="104" rx="4" ry="5" fill="#f1d3a1"/><circle cx="103" cy="101" r="2.2" fill="#8a5a2b"/></g>`,
+ turtle:`<g class="kw-pet"><ellipse cx="110" cy="106" rx="13" ry="8" fill="#3f9b5a"/><path d="M102 104 l4 -4 4 4 4 -4 4 4" stroke="#2e7d4a" stroke-width="1.4" fill="none"/><circle cx="124" cy="104" r="4.5" fill="#8bc98a"/><circle cx="125.5" cy="103" r="1" fill="#222"/><ellipse cx="102" cy="112" rx="3" ry="2" fill="#8bc98a"/><ellipse cx="117" cy="112" rx="3" ry="2" fill="#8bc98a"/></g>`,
+ panda:`<g class="kw-pet"><ellipse cx="110" cy="104" rx="10" ry="9" fill="#fff" stroke="#ddd"/><circle cx="110" cy="90" r="8" fill="#fff" stroke="#ddd"/><circle cx="103.5" cy="84" r="3" fill="#222"/><circle cx="116.5" cy="84" r="3" fill="#222"/><ellipse cx="106.5" cy="90" rx="2.4" ry="3" fill="#222"/><ellipse cx="113.5" cy="90" rx="2.4" ry="3" fill="#222"/><circle cx="106.8" cy="89.5" r=".9" fill="#fff"/><circle cx="113.2" cy="89.5" r=".9" fill="#fff"/><ellipse cx="110" cy="94" rx="1.6" ry="1.1" fill="#222"/><ellipse cx="102" cy="104" rx="3.5" ry="5" fill="#222"/><ellipse cx="118" cy="104" rx="3.5" ry="5" fill="#222"/></g>`,
+ duckboat:`<path d="M24 104 h66 q2 10 -10 14 h-48 q-12 -4 -8 -14z" fill="#ffd23f" stroke="#e0a800" stroke-width="1.2"/><circle cx="94" cy="96" r="8" fill="#ffd23f" stroke="#e0a800" stroke-width="1.2"/><path d="M100 96 l8 2 -8 2z" fill="#f29b38"/><circle cx="96" cy="94" r="1.3" fill="#222"/><path d="M18 118 q8 -4 16 0 t16 0 t16 0 t16 0 t16 0" stroke="#7fb8ff" stroke-width="2" fill="none" class="kw-float"/>`,
+ "a-snow":`${[[12,30,0],[104,18,.7],[18,80,1.4],[108,72,2.1],[56,4,2.8]].map(([x,y,d])=>`<text x="${x}" y="${y}" class="kw-fl" style="animation-delay:${d}s" font-size="12" fill="#cfe6ff">❄</text>`).join("")}`,
+ "a-butterfly":`${[[14,34,0,"#ff8fb1"],[104,22,1,"#7fd1ff"],[22,82,2,"#f6c84c"]].map(([x,y,d,c])=>`<g class="kw-bf" style="animation-delay:${d}s"><path d="M${x} ${y} q-6 -7 -8 0 q2 6 8 0 q6 -7 8 0 q-2 6 -8 0" fill="${c}"/></g>`).join("")}`,
  mic:`<rect x="96.5" y="58" width="6" height="18" rx="2.5" fill="#2b2f3a"/><circle cx="99.5" cy="55" r="6.5" fill="#9aa3b2"/><path d="M95 53 h9 M95 56 h9" stroke="#6d7585" stroke-width="1"/>`};
 function kkWearNow(){return (S.shop&&S.shop.wear)||{}}
+function titleHTML(){const id=kkWearNow().title;return id&&ITEM[id]?` <span class="ktitle">🏷 ${ITEM[id][2]} · ${ITEM[id][3]}</span>`:""}
+function applyTheme(){const b=document.body;if(!b)return;const th=kkWearNow().theme||"";[...b.classList].filter(c=>c.startsWith("th-")).forEach(c=>{if(c!==th)b.classList.remove(c)});if(th&&!b.classList.contains(th))b.classList.add(th)}
+const DECO_POS={"d-plant":"left:5%;bottom:4%","d-books":"left:4%;top:12%","d-lamp":"right:6%;bottom:6%","d-poster":"left:28%;top:8%","d-window":"right:6%;top:8%","d-lantern":"right:30%;top:0","d-screen":"left:50%;bottom:14%;transform:translateX(-50%);z-index:0","d-rug":"left:50%;bottom:2%;transform:translateX(-50%);z-index:0"};
+const DECO_ART={"d-plant":`<svg viewBox="0 0 40 50" width="46"><path d="M20 30 q-14 -6 -12 -22 q10 6 12 20 q2 -18 14 -24 q2 16 -12 26" fill="#3f9b5a"/><path d="M10 30 h20 l-3 18 h-14z" fill="#c9783a"/></svg>`,
+ "d-books":`<svg viewBox="0 0 60 60" width="60"><rect x="2" y="2" width="56" height="56" rx="3" fill="#7a4a24"/><rect x="6" y="6" width="48" height="22" fill="#5a3418"/><rect x="6" y="32" width="48" height="22" fill="#5a3418"/>${[[8,"#d23a55"],[14,"#2c4f9e"],[20,"#f6c84c"],[26,"#3f9b5a"],[34,"#7e57c2"],[40,"#ff8fb1"]].map(([x,c],i)=>`<rect x="${x}" y="${i<4?8:34}" width="5" height="18" fill="${c}"/>`).join("")}${[[8,"#3f9b5a"],[14,"#d23a55"],[20,"#2c4f9e"]].map(([x,c])=>`<rect x="${x}" y="34" width="5" height="18" fill="${c}"/>`).join("")}</svg>`,
+ "d-lamp":`<svg viewBox="0 0 40 60" width="40"><path d="M8 20 L32 20 L26 4 L14 4Z" fill="#f6c84c"/><ellipse cx="20" cy="22" rx="16" ry="10" fill="rgba(255,226,122,.35)"/><rect x="18.5" y="20" width="3" height="32" fill="#555"/><rect x="10" y="52" width="20" height="5" rx="2" fill="#555"/></svg>`,
+ "d-poster":`<svg viewBox="0 0 64 46" width="70"><rect x="2" y="2" width="60" height="42" rx="2" fill="#fff8ec" stroke="#c99318" stroke-width="2"/><text x="32" y="22" font-size="11" text-anchor="middle" fill="#d23a55" font-weight="800">화이팅!</text><text x="32" y="36" font-size="7" text-anchor="middle" fill="#2c4f9e">한국어 공부</text></svg>`,
+ "d-window":`<svg viewBox="0 0 60 60" width="62"><rect x="2" y="2" width="56" height="56" rx="4" fill="#13285a" stroke="#c9a46b" stroke-width="4"/><circle cx="40" cy="18" r="8" fill="#fff4c2"/><path d="M30 2 V58 M2 30 H58" stroke="#c9a46b" stroke-width="3"/><circle cx="12" cy="12" r="1" fill="#fff"/><circle cx="18" cy="44" r="1" fill="#fff"/></svg>`,
+ "d-lantern":`<svg viewBox="0 0 30 60" width="30"><path d="M15 0 V8" stroke="#555"/><rect x="4" y="8" width="22" height="6" fill="#2c4f9e"/><path d="M5 14 h20 v22 h-20z" fill="#d23a55"/><path d="M5 26 h20" stroke="#2c4f9e" stroke-width="6"/><rect x="4" y="36" width="22" height="5" fill="#2c4f9e"/><path d="M10 41 v12 M15 41 v14 M20 41 v12" stroke="#f6c84c" stroke-width="1.5"/><ellipse cx="15" cy="25" rx="14" ry="16" fill="rgba(255,200,120,.25)"/></svg>`,
+ "d-screen":`<svg viewBox="0 0 200 90" width="230">${[0,1,2,3,4].map(i=>`<rect x="${i*40+2}" y="2" width="36" height="86" fill="#fff8ec" stroke="#7a4a24" stroke-width="3"/>`).join("")}<path d="M10 70 q30 -40 60 -10 q30 -30 60 0 q30 -40 60 -5" stroke="#3a6b4f" stroke-width="2" fill="none"/><circle cx="160" cy="20" r="9" fill="#d23a55" opacity=".8"/></svg>`,
+ "d-rug":`<svg viewBox="0 0 200 30" width="230"><ellipse cx="100" cy="15" rx="98" ry="13" fill="#b3122f"/><ellipse cx="100" cy="15" rx="84" ry="9" fill="none" stroke="#f6c84c" stroke-width="2" stroke-dasharray="6 4"/><ellipse cx="100" cy="15" rx="30" ry="5" fill="#2c4f9e"/></svg>`};
+function decoHTML(over){const o=shop(),ids=Object.keys(o.deco||{}).filter(k=>o.deco[k]);if(over&&!ids.includes(over))ids.push(over);return ids.map(id=>DECO_ART[id]?`<span class="deco" style="${DECO_POS[id]}">${DECO_ART[id]}</span>`:"").join("")}
 function kkW(W,slot){const id=W&&W[slot];return id&&ART[id]?`<g class="kw kw-${id}">${ART[id]}</g>`:""}
 
 /* ---- décors animés de la carte d'accueil ---- */
@@ -156,6 +230,10 @@ function heroBg(){const id=(kkWearNow().bg||"").replace("bg-","");if(!id)return 
   for(let i=0;i<n;i++){const r=(k)=>((Math.sin((i+1)*k)*10000)%1+1)%1;
     h+=`<i style="left:${(r(12.9898)*100).toFixed(1)}%;top:${id==="stars"||id==="fireflies"?(r(78.233)*92).toFixed(1)+"%":"-6%"};--d:${(6+r(4.1)*7).toFixed(2)}s;--l:${(-r(9.7)*12).toFixed(2)}s;--z:${(.6+r(3.3)*.9).toFixed(2)}"></i>`}
   // Gyeongbokgung : silhouette du palais et pleine lune sous les étoiles
+  const svgs={hangang:`<span class="moon" style="right:8%;top:24%;width:32px;height:32px"></span><svg class="palace" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice"><path d="M0 120 V84 h18 v-20 h14 v12 h12 v-30 h16 v40 h10 v-16 h14 v-34 h12 v34 h8 v-24 h20 v48 h10 v-20 h12 v-40 h18 v60 h10 v-14 h14 v-30 h10 v30 h18 v-50 h16 v50 h12 v-24 h14 v44 h16 v-18 h20 v-26 h12 v52 h14 V120Z" fill="#0b1630"/><path d="M297 28 h6 v40 h-6z M296 12 h8 l-2 -8 h-4z" fill="#0b1630"/><path d="M300 28 v-16" stroke="#0b1630" stroke-width="3"/>${Array.from({length:40},(_,i)=>`<rect x="${(i*37)%390+5}" y="${70+(i*13)%40}" width="3" height="4" fill="#ffd36b" opacity="${.4+(i%3)*.2}"/>`).join("")}<rect x="0" y="108" width="400" height="12" fill="#13285a"/><path d="M0 112 h400" stroke="#ffd36b" stroke-width="1" stroke-dasharray="3 9" opacity=".5"/></svg>`,
+   sea:`<svg class="palace sea" viewBox="0 0 400 80" preserveAspectRatio="none"><path class="wave w1" d="M0 30 q25 -12 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V80 H0Z" fill="rgba(127,209,255,.45)"/><path class="wave w2" d="M0 44 q25 -10 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V80 H0Z" fill="rgba(63,127,216,.7)"/></svg><span class="moon" style="right:12%;top:12%;background:radial-gradient(circle,#fff6c9,#f6c84c);width:40px;height:40px"></span>`,
+   canola:`<svg class="palace" viewBox="0 0 400 90" preserveAspectRatio="xMidYMax slice"><path d="M0 40 Q80 20 160 36 T320 30 T400 34 V90 H0Z" fill="#3f9b5a"/><path d="M0 56 Q100 40 200 54 T400 50 V90 H0Z" fill="#f6d84c"/>${Array.from({length:30},(_,i)=>`<circle cx="${(i*29)%400}" cy="${60+(i*7)%28}" r="${2+(i%3)}" fill="#ffe86b"/>`).join("")}</svg>`};
+  if(svgs[id])return `<div class="bgfx bg-${id}" aria-hidden="true">${id==="hangang"?h:""}${svgs[id]}</div>`;
   const pal=id==="palace"?`<span class="moon"></span><svg class="palace" viewBox="0 0 400 90" preserveAspectRatio="xMidYMax slice"><path d="M0 90 V70 H40 V62 H360 V70 H400 V90Z" fill="#0b1630"/><path d="M90 62 V44 H310 V62Z" fill="#0d1b3a"/><path d="M60 46 Q200 18 340 46 Q300 40 200 36 Q100 40 60 46Z" fill="#0b1630"/><path d="M120 30 Q200 4 280 30 Q250 26 200 22 Q150 26 120 30Z" fill="#0b1630"/><path d="M140 30 V44 H260 V30Z" fill="#0d1b3a"/>${[110,150,190,230,270].map(x=>`<rect x="${x}" y="48" width="16" height="14" fill="#f2b33d" opacity=".35"/>`).join("")}</svg>`:"";
   return `<div class="bgfx bg-${id==="palace"?"stars bg-palace":id}" aria-hidden="true">${h}${pal}</div>`}
 
@@ -169,9 +247,9 @@ const QPOOL=[
  {id:"ses",ic:"🏁",t:()=>"Termine ta séance du jour",n:[1],r:[20],v:L=>L[8]?1:0},
  {id:"jr",ic:"✍️",t:n=>`Écris ${n} phrases dans ton journal`,n:[2,3],r:[15,20],v:(L,d)=>{const e=(S.jr||{})[d];return e&&!e.del?e.s.filter(r=>r.m||r.c).length:0}}];
 const QCACHE={};
-function questsFor(d){if(QCACHE[d])return QCACHE[d];let h=2166136261;for(const ch of d){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}
+function questsFor(d,k){const rr=k!=null?k:((S.shop&&S.shop.rr&&S.shop.rr[d])||0),ck=d+":"+rr;if(QCACHE[ck])return QCACHE[ck];let h=2166136261;for(const ch of d+(rr?"#"+rr:"")){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}
   const pool=QPOOL.slice(),out=[];while(out.length<3){const q=pool.splice(h%pool.length,1)[0];h=Math.imul(h^(h>>>13),2246822507)>>>0;const j=h%q.n.length;h=Math.imul(h^(h>>>16),3266489909)>>>0;out.push({id:q.id,ic:q.ic,txt:q.t(q.n[j]),goal:q.n[j],r:q.r[j],v:q.v})}
-  return QCACHE[d]=out}
+  return QCACHE[ck]=out}
 const qVal=(q,d)=>q.v(S.log[d]||[],d);
 
 /* ---- succès ---- */
@@ -203,11 +281,13 @@ function earned(){let n=0;const g=preset();
   const dbl=(S.shop&&S.shop.dbl)||{};
   for(const d in S.log){const L=S.log[d];let m=Math.max(0,(L[0]||0)-(L[1]||0))+2*(L[7]||0);
     if((L[2]||0)>=g[0]*6e4)m+=5;if((L[5]||0)>=g[1]*6e4)m+=5;if((L[6]||0)>=g[2]*6e4||(L[7]||0)>=SP_N)m+=5;if(L[8])m+=15;
-    for(const q of questsFor(d))if(qVal(q,d)>=q.goal)m+=q.r;
+    const rrd=(S.shop&&S.shop.rr&&S.shop.rr[d])||0,gotQ={};
+    for(let k=0;k<=rrd;k++)for(const q of questsFor(d,k))if(qVal(q,d)>=q.goal)gotQ[q.id]=Math.max(gotQ[q.id]||0,q.r);
+    m+=Object.values(gotQ).reduce((x,r)=>x+r,0);
     n+=dbl[d]?2*m:m}
   n+=5*(Object.keys(S.read||{}).length+Object.keys(S.heard||{}).length);
   n+=25*ACH.filter(achDone).length;n+=TK_COINS[typeof tkBest==="function"?tkBest():0]||0;const b=bestStreak();n+=MILES.filter(m=>b>=m).reduce((x,m)=>x+3*m,0);return n}
-function spent(){const o=shop();return Object.keys(o.own).reduce((x,id)=>x+(ITEM[id]?(o.boxed&&o.boxed[id]?0:ITEM[id][4]):0),0)+o.fzb*ITEM.freeze[4]+Object.keys(o.dbl).length*ITEM.double[4]+(o.box||0)*ITEM.mystery[4]}
+function spent(){const o=shop();return Object.keys(o.own).reduce((x,id)=>x+(ITEM[id]?(o.boxed&&o.boxed[id]?0:ITEM[id][4]):0),0)+o.fzb*ITEM.freeze[4]+Object.keys(o.dbl).length*ITEM.double[4]+(o.box||0)*ITEM.mystery[4]+Object.values(o.rr).reduce((x,n)=>x+n,0)*ITEM.reroll[4]}
 const balance=()=>Math.max(0,earned()-spent());
 function level(){const xp=earned(),lv=Math.floor(Math.sqrt(xp/50))+1,a=50*(lv-1)**2,b=50*lv**2;return {lv,xp,p:(xp-a)/(b-a),next:b-xp}}
 
@@ -234,21 +314,21 @@ function questsHTML(){const d=dstr(today()),qs=questsFor(d);
   ${qs.map(q=>{const v=Math.min(qVal(q,d),q.goal),ok=v>=q.goal;return `<div class="qrow${ok?" ok":""}"><span class="qi">${ok?"✓":q.ic}</span><span class="qt">${q.txt}<span class="pb"><i style="width:${100*v/q.goal}%"></i></span></span><span class="qr">${ok?"":v+"/"+q.goal+" · "}+${q.r} ${COIN}</span></div>`}).join("")}</section>`}
 
 /* ---- 까치의 방 ---- */
-function vRoom(s){s.tabr=s.tabr||"shop";const o=shop(),L=level(),bal=balance(),W=o.wear,prev=s.try?Object.assign({},W,{[ITEM[s.try][1]]:s.try}):W;
+function vRoom(s){s.tabr=s.tabr||"shop";const o=shop(),L=level(),bal=balance(),W=o.wear,prev=s.try&&ITEM[s.try][1]!=="deco"?Object.assign({},W,{[ITEM[s.try][1]]:s.try}):W;
   const tab=(k,ko,fr)=>`<button class="chip" aria-pressed="${s.tabr===k}" data-tabr="${k}">${ko} · ${fr}</button>`;
   let body="";
   if(s.tabr==="shop"){
     const sls=Object.keys(SLOTS);
     body=`<div class="chips slotf">${["all",...sls].map(k=>`<button class="chip" aria-pressed="${(s.slot||"all")===k}" data-slotf="${k}">${k==="all"?"전체 · Tout":SLOTS[k][0]+" · "+SLOTS[k][1]}</button>`).join("")}</div>`+sls.filter(sl=>!s.slot||s.slot==="all"||s.slot===sl).map(sl=>{const its=SHOP.filter(x=>x[1]===sl);return `<section><h2><span class="ko">${SLOTS[sl][0]}</span> · ${SLOTS[sl][1]}</h2><div class="shopg">${its.map(it=>{
-      const [id,,ko,fr,price,,isNew]=it,own=!!o.own[id],lk=lockOf(it),fz=id==="freeze",fzl=fzLeft(),dblT=id==="double"&&!!o.dbl[dstr(today())],box=id==="mystery",boxEmpty=box&&!boxPool().length,full=(fz&&fzl>=FZ_MAX)||dblT||boxEmpty,afford=bal>=price,conf=s.confirm===id;
-      const pv=sl==="bg"?`<span class="bgprev bgp-${id.slice(3)}">${heroBgMini(id)}</span>`:sl==="item"?`<span class="bigemo">${fz?"🧊":box?"🎁":"✨"}</span>`:kkachi("idle",76,{[sl]:id});
-      const btn=sl==="item"?(full?`<span class="tagok">${fz?`${fzl} / ${FZ_MAX} en réserve`:dblT?"× 2 actif aujourd'hui !":"tu as déjà tout ce que la boîte contient"}</span>`:`<button class="btn${afford?"":" ghost"}" data-buy="${id}" ${afford?"":"disabled"}>${conf?`Confirmer ? ${price} ${COIN}`:`${price} ${COIN}`}</button>`)
-        :own?(W[sl]===id?`<button class="btn ghost" data-wear="${id}">✓ 착용 중 · Porté</button>`:`<button class="btn ghost" data-wear="${id}">입기 · Porter</button>`)
+      const [id,,ko,fr,price,,isNew]=it,own=!!o.own[id],lk=lockOf(it),fz=id==="freeze",fzl=fzLeft(),dblT=id==="double"&&!!o.dbl[dstr(today())],box=id==="mystery",boxEmpty=box&&!boxPool().length,rrT=id==="reroll"&&((o.rr[dstr(today())]||0)>=3),full=(fz&&fzl>=FZ_MAX)||dblT||boxEmpty||rrT,afford=bal>=price,conf=s.confirm===id;
+      const pv=pvOf(it,76),on=sl==="deco"?!!o.deco[id]:W[sl]===id;
+      const btn=sl==="item"?(full?`<span class="tagok">${fz?`${fzl} / ${FZ_MAX} en réserve`:dblT?"× 2 actif aujourd'hui !":rrT?"3 relances déjà utilisées aujourd'hui":"tu as déjà tout ce que la boîte contient"}</span>`:`<button class="btn${afford?"":" ghost"}" data-buy="${id}" ${afford?"":"disabled"}>${conf?`Confirmer ? ${price} ${COIN}`:`${price} ${COIN}`}</button>`)
+        :own?`<button class="btn ghost" data-wear="${id}">${on?"✓ "+USE[sl][1]:USE[sl][0]}</button>`
         :lk?`<span class="lock">${lk}</span>`:`<button class="btn${afford?"":" ghost"}" data-buy="${id}" ${afford?"":"disabled"}>${conf?`Confirmer ? ${price} ${COIN}`:`${price} ${COIN}`}</button>${afford?"":`<small class="miss">il manque ${price-bal} ${COIN}</small>`}`;
-      return `<div class="sitem${own?" own":""}${lk&&!own?" locked":""}${conf?" conf":""}">${isNew&&!own?`<span class="newtag">새 · Nouveau</span>`:""}<button class="pvw" data-try="${sl==="item"||sl==="bg"?"":id}" aria-label="Essayer">${pv}</button><b class="ko">${ko}</b><span class="fr">${fr}${fz?` · sauve ta série si tu oublies un jour (${fzl} en réserve)`:""}</span>${btn}</div>`}).join("")}</div></section>`}).join("");
+      return `<div class="sitem${own?" own":""}${lk&&!own?" locked":""}${conf?" conf":""}">${isNew&&!own?`<span class="newtag">새 · Nouveau</span>`:""}<button class="pvw" data-try="${["item","bg","title","theme"].includes(sl)?"":id}" aria-label="Essayer">${pv}</button><b class="ko">${ko}</b><span class="fr">${fr}${fz?` · sauve ta série si tu oublies un jour (${fzl} en réserve)`:""}</span>${btn}</div>`}).join("")}</div></section>`}).join("");
   }else if(s.tabr==="wear"){
-    const mine=SHOP.filter(x=>o.own[x[0]]);
-    body=mine.length?Object.keys(SLOTS).filter(sl=>mine.some(x=>x[1]===sl)).map(sl=>`<section><h2><span class="ko">${SLOTS[sl][0]}</span> · ${SLOTS[sl][1]}</h2><div class="wearg">${mine.filter(x=>x[1]===sl).map(it=>`<button class="witem${W[sl]===it[0]?" on":""}" data-wear="${it[0]}">${sl==="bg"?`<span class="bgprev bgp-${it[0].slice(3)}">${heroBgMini(it[0])}</span>`:kkachi("idle",64,{[sl]:it[0]})}<span class="ko">${it[2]}</span></button>`).join("")}</div></section>`).join(""):`<p class="intro">Ta garde-robe est vide. Gagne des ${COIN} 엽전 en révisant, puis passe à la boutique.</p>`;
+    const mine=SHOP.filter(x=>o.own[x[0]]&&x[1]!=="item");
+    body=mine.length?Object.keys(SLOTS).filter(sl=>mine.some(x=>x[1]===sl)).map(sl=>`<section><h2><span class="ko">${SLOTS[sl][0]}</span> · ${SLOTS[sl][1]}</h2><div class="wearg">${mine.filter(x=>x[1]===sl).map(it=>`<button class="witem${(sl==="deco"?o.deco[it[0]]:W[sl]===it[0])?" on":""}" data-wear="${it[0]}">${pvOf(it,64)}<span class="ko">${it[2]}</span></button>`).join("")}</div></section>`).join(""):`<p class="intro">Ta garde-robe est vide. Gagne des ${COIN} 엽전 en révisant, puis passe à la boutique.</p>`;
   }else if(s.tabr==="quests"){
     const d=dstr(today()),tm=dstr(today()+1);
     body=`<section><h2><span class="ko">오늘</span> · Aujourd'hui</h2>${questsFor(d).map(q=>{const v=Math.min(qVal(q,d),q.goal),ok=v>=q.goal;return `<div class="qrow${ok?" ok":""}"><span class="qi">${ok?"✓":q.ic}</span><span class="qt">${q.txt}<span class="pb"><i style="width:${100*v/q.goal}%"></i></span></span><span class="qr">${v}/${q.goal} · +${q.r} ${COIN}</span></div>`}).join("")}</section>
@@ -258,12 +338,22 @@ function vRoom(s){s.tabr=s.tabr||"shop";const o=shop(),L=level(),bal=balance(),W
     body=`<div class="achg">${ACH.map(a=>{const c=Math.min(a.cur(),a.goal),ok=c>=a.goal;return `<div class="ach${ok?" ok":""}"><span class="ai">${ok?a.ic:"🔒"}</span><b class="ko">${a.ko}</b><span>${a.fr}</span><span class="pb"><i style="width:${100*c/a.goal}%"></i></span><small>${ok?`+25 ${COIN}`:`${c} / ${a.goal}`}</small></div>`}).join("")}</div>`;
   }
   $("#view").innerHTML=`${backBtn()}<div class="room">
-   <div class="stage">${heroBgFor(prev.bg)}${kkachi(s.cheer?"cheer":"idle",170,prev)}${s.try?`<p class="trying">Essai : ${ITEM[s.try][2]} · <button class="mini" data-try="">Enlever</button></p>`:""}</div>
+   <div class="stage">${heroBgFor(prev.bg)}${decoHTML(s.try&&ITEM[s.try][1]==="deco"?s.try:null)}${kkachi(s.cheer?"cheer":"idle",170,prev)}${s.try?`<p class="trying">Essai : ${ITEM[s.try][2]} · <button class="mini" data-try="">Enlever</button></p>`:""}</div>
    <h1 style="word-break:keep-all">까치의 방<small>La chambre de 까치 · Tes ${COIN} 엽전 (pièces anciennes) s'achètent en révisant. Touche un objet pour l'essayer.</small></h1>
    <div class="roomstats"><div><b>${COIN} ${bal}</b><span>엽전 · pièces</span></div><div><b>Nv ${L.lv}</b><span class="pb"><i style="width:${Math.round(L.p*100)}%"></i></span><small>encore ${L.next} ${COIN} gagnés pour le niveau ${L.lv+1}</small></div><div><b>🔥 ${streak()}</b><span>série · record ${bestStreak()}${fzLeft()>0?` · 🧊 ${fzLeft()}`:""}</span></div></div>
    <div class="chips rtabs">${tab("shop","상점","Boutique")}${tab("wear","옷장","Garde-robe")}${tab("quests","퀘스트","Quêtes")}${tab("ach","업적","Succès")}</div>
    ${body}</div>`;
   s.cheer=0}
+const USE={title:["Afficher","Affiché"],theme:["Appliquer","Appliqué"],deco:["Placer","Placé"],dance:["Choisir","Choisie"],bg:["Mettre","En place"]};
+["head","eyes","neck","body","hand","pet","seat","aura","skin"].forEach(k=>USE[k]=["입기 · Porter","착용 중 · Porté"]);
+function pvOf(it,sz){const [id,sl]=it;
+  if(sl==="bg")return `<span class="bgprev">${heroBgFor(id)}</span>`;
+  if(sl==="item")return `<span class="bigemo">${{freeze:"🧊",mystery:"🎁",double:"✨",reroll:"🎲"}[id]||"⭐"}</span>`;
+  if(sl==="title")return `<span class="tprev">🏷 ${it[2]}</span>`;
+  if(sl==="theme")return `<span class="thprev ${id}"><i></i><i></i><i></i></span>`;
+  if(sl==="deco")return `<span class="dprev">${DECO_ART[id]||""}</span>`;
+  if(sl==="dance")return kkachi("idle",sz).replace('class="kkachi ','class="kkachi loop kk-'+id.slice(3)+' ');
+  return kkachi("idle",sz,{[sl]:id})}
 function heroBgFor(id){if(!id)return "";const W0=S.shop.wear;S.shop.wear=Object.assign({},W0,{bg:id});const h=heroBg();S.shop.wear=W0;return h}
 function heroBgMini(id){return heroBgFor(id)}
 
@@ -281,10 +371,11 @@ document.addEventListener("click",e=>{const t=e.target,s=cur();
     if(id==="freeze"){if(fzLeft()>=FZ_MAX)return;o.fzb++;msg="🧊 Joker en réserve : il sauvera ta série si tu oublies un jour"}
     else if(id==="double"){const d=dstr(today());if(o.dbl[d])return;o.dbl[d]=1;msg="✨ Journée double : tous tes 엽전 d'aujourd'hui comptent deux fois !"}
     else if(id==="mystery"){const pool=boxPool();if(!pool.length)return;const w=pool[Math.floor(Math.random()*pool.length)];o.box++;o.own[w[0]]=Date.now();o.boxed[w[0]]=1;o.wear[w[1]]=w[0];o.wu=Date.now();msg=`🎁 Boîte surprise : ${w[2]} · ${w[3]} (valeur ${w[4]} ${COIN}) !`;s.slot="all"}
-    else{o.own[id]=Date.now();o.wear[it[1]]=id;o.wu=Date.now()}
+    else if(id==="reroll"){const d=dstr(today());if((o.rr[d]||0)>=3)return;o.rr[d]=(o.rr[d]||0)+1;msg="🎲 Nouvelles quêtes du jour : va voir l'onglet 퀘스트 !";s.tabr="quests"}
+    else{o.own[id]=Date.now();if(it[1]==="deco")o.deco[id]=1;else o.wear[it[1]]=id;o.wu=Date.now();applyTheme()}
     save();s.confirm=null;s.try=null;s.cheer=1;sfx("buy");confetti(id==="mystery"?140:70);LASTB=balance();s.keepScroll=true;render();s.keepScroll=false;
     syToast(msg);$("#main").scrollTo({top:0,behavior:"smooth"});return}
-  const wr=t.closest("[data-wear]");if(wr){e.stopPropagation();const id=wr.dataset.wear,sl=ITEM[id][1],o=shop();if(o.wear[sl]===id)delete o.wear[sl];else o.wear[sl]=id;o.wu=Date.now();save();sfx("next");s.cheer=1;s.keepScroll=true;render();s.keepScroll=false;return}
+  const wr=t.closest("[data-wear]");if(wr){e.stopPropagation();const id=wr.dataset.wear,sl=ITEM[id][1],o=shop();if(sl==="deco"){if(o.deco[id])delete o.deco[id];else o.deco[id]=1}else if(o.wear[sl]===id)delete o.wear[sl];else o.wear[sl]=id;o.wu=Date.now();applyTheme();save();sfx("next");s.cheer=1;s.keepScroll=true;render();s.keepScroll=false;return}
 },true);
 
 /* ---- pièces gagnées en direct : +N 🪙 qui s'envole, quête accomplie ---- */
@@ -296,4 +387,4 @@ function coinTick(){if(!S||!S.log)return;const b=balance(),d=dstr(today()),qd=qu
     const c=$("#coinchip");if(c){c.querySelector("b").textContent=b;c.classList.remove("bumpit");void c.offsetWidth;c.classList.add("bumpit")}}
   LASTB=b}
 setInterval(coinTick,1200);
-shop();applyFreeze();
+shop();applyFreeze();applyTheme();setInterval(applyTheme,3000);

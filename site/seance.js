@@ -248,7 +248,7 @@ function kkMood(){const L=logToday(),sk=streak(),fu=firstUndone(),gap=lastActive
   return ["idle","오늘도 같이 해요!",`${S.cfg.dur} minutes, trois étapes. On commence ?`]}
 const KK_TAP=[["화이팅!","Courage !"],["할 수 있어요!","Tu peux le faire !"],["천천히, 꾸준히!","Doucement, mais tous les jours !"],["한 문장만 더!","Encore une phrase !"],["좋아요!","J'adore !"],["까악!","Croâ ! (c'est « bonjour » chez les pies)"]];
 document.addEventListener("click",e=>{const k=e.target.closest('[data-act="kk"]');if(!k)return;e.stopPropagation();
-  sfx("chirp");k.classList.remove("kk-hop");void k.offsetWidth;k.classList.add("kk-hop");
+  sfx("chirp");const dn="kk-"+(((typeof kkWearNow==="function"&&kkWearNow().dance)||"dc-hop").slice(3));k.classList.remove("kk-hop","kk-spin","kk-flip","kk-wiggle","kk-moon","kk-twerk");void k.offsetWidth;k.classList.add(dn);
   const b=k.parentElement.querySelector(".kkbub");if(b){const [ko,fr]=KK_TAP[Math.floor(Math.random()*KK_TAP.length)];b.innerHTML=`<b class="ko">${ko}</b><span>${fr}</span>`;b.classList.remove("bubin");void b.offsetWidth;b.classList.add("bubin")}},true);
 function kkHello(){const [st,ko,fr]=kkMood();return `<div class="kkrow">${kkachi(st,92)}<div class="kkbub bubin"><b class="ko">${ko}</b><span>${fr}</span></div></div>`}
 
