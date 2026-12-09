@@ -557,7 +557,15 @@ function answer(k,g,ms){
   const key=dstr(t),L=S.log[key]||(S.log[key]=[0,0,0,0]);L[0]++;if(g===1)L[1]++;L[2]+=Math.min(ms||0,60000);if(wasNew)L[3]++;
   save();return d===0;
 }
-const JOUR_MAX=1;
+// Mots du jour (choisis au hasard, hors cours) : 2 nouveaux au plus par semaine (7 derniers jours),
+// et dans la révision de l'accueil, 1 mot du jour au plus pour 30 cartes (révisions comprises). Les mots de cours passent avant.
+const JOUR_WEEK=2,JOUR_PER=30;
+function jourWeek(){const t=today();let n=0;for(let d=t-6;d<=t;d++){const L=S.log[dstr(d)];if(L)n+=L[4]||0}return n}
+// Révisions de mots du jour en trop : reportées au lendemain (le planning FSRS compte l'écart réel, rien n'est perdu).
+function capJourDue(base){const t=today(),jd=[];for(const k in S.c){const c=CARDIDX[k];if(c&&c.c==="jour"&&S.c[k][0]<=t)jd.push(k)}
+  const allow=Math.max(1,Math.floor(base/(JOUR_PER-1)));if(jd.length<=allow)return allow-jd.length;
+  shuffle(jd).slice(allow).forEach(k=>{const s=S.c[k];if(!(s[6]>0)&&s[1]>0){const f=fState(s);s[6]=f[0];s[7]=f[1];s[8]=f[2]}s[0]=t+1});save();return 0}
+function capJourHome(){const t=today();let n=0;for(const k in S.c){const c=CARDIDX[k];if(c&&c.c!=="jour"&&S.c[k][0]<=t)n++}capJourDue(n+newQuota())}
 // Mode rattrapage : quand plus de 40 révisions attendent (après un jour sauté…), les nouvelles cartes sont en pause
 // jusqu'à ce que le retard redescende. On peut toujours en demander à la main (« Apprendre 10 nouvelles cartes de plus »).
 const CATCHUP=40;
@@ -565,22 +573,22 @@ function dueAll(){const t=today();let n=0;for(const k in S.c)if(S.c[k][0]<=t&&CA
 const catchingUp=()=>dueAll()>CATCHUP;
 const newQuota=()=>catchingUp()?0:Math.max(0,S.cfg.nw-logToday()[3]);
 function buildSession(cards,extra,recent){
-  const due=shuffle(cards.filter(isDue)).map(c=>c.k);
   const quota=newQuota()+(extra||0);
   let fr=cards.filter(isNew);
   if(recent){
     // Priorité aux mots vus en cours : les derniers cours de Jihyeon et de Hyesoo en alternance (J19, C84, J18, C83…),
-    // puis ton journal. Les mots du jour (choisis au hasard) : 2 au plus par jour, et seulement après les mots de cours.
+    // puis ton journal. Les mots du jour : voir JOUR_WEEK / JOUR_PER.
     const series=id=>id==="moi"?"moi":id==="jour"?"jour":id[0],rank={},cnt={};
     for(let i=COURSES.length-1;i>=0;i--){const s=series(COURSES[i].id);cnt[s]=(cnt[s]||0);rank[COURSES[i].id]=cnt[s]++}
     const pos={},sk={C:1,J:0,moi:2};
     const course=fr.filter(c=>c.c!=="jour").map(c=>{const p=pos[c.c]=(pos[c.c]||0)+1;return [c,rank[c.c],p,sk[series(c.c)]]})
       .sort((a,b)=>(a[1]-b[1])||(a[2]-b[2])||(a[3]-b[3])).map(x=>x[0]);
     const jourAll=fr.filter(c=>c.c==="jour").reverse(); // les plus récents d'abord
-    const jq=Math.min(Math.max(0,JOUR_MAX-(logToday()[4]||0)),quota),jour=jourAll.slice(0,jq);
+    const base=cards.filter(c=>isDue(c)&&c.c!=="jour").length+Math.min(quota,course.length),slots=capJourDue(base);
+    const jq=Math.min(Math.max(0,JOUR_WEEK-jourWeek()),slots,quota),jour=jourAll.slice(0,jq);
     fr=course.slice(0,quota-jour.length).concat(jour);
-    if(fr.length<quota)fr=fr.concat(jourAll.slice(jq,jq+quota-fr.length)); // plus de mots de cours à apprendre : on complète
   }
+  const due=shuffle(cards.filter(isDue)).map(c=>c.k);
   const fresh=fr.slice(0,quota).map(c=>c.k);
   const out=[],step=fresh.length?Math.max(1,Math.floor(due.length/fresh.length)):0;let qi=0;
   for(const k of fresh){for(let i=0;i<step&&qi<due.length;i++)out.push(due[qi++]);out.push(k)}
@@ -728,7 +736,7 @@ function pathHTML(st,L,nextS,nextP){const t=today(),N=S.notes||{};
   return `<section class="path"><h2><span class="ko">오늘의 학습</span> · Ton parcours du jour <b>${d} / ${steps.length}</b></h2><div class="bar" style="--c:var(--a1)"><i style="width:${100*d/steps.length}%"></i></div>
   <div class="steps">${steps.map(([ko,fr,sub,ok,at],i)=>`<button class="step${ok?" ok":""}" ${at}><i>${ok?"✓":i+1}</i><span><b class="ko">${ko}</b> ${fr}<small>${sub}</small></span></button>`).join("")}</div>
   <p class="count">Dans cet ordre : on consolide d'abord, on ajoute ensuite, puis on lit, on écoute et on produit soi-même. C'est la production qui ancre le plus.</p></section>`}
-function vHome(){
+function vHome(){capJourHome();
   const st=stats(CARDS),L=logToday(),sk=streak(),t=today();
   let n30=0,a30=0,ms30=0,days30=0;const hist=[],hl=[];
   for(let d=t-29;d<=t;d++){const l=S.log[dstr(d)]||[0,0,0,0];n30+=l[0];a30+=l[1];ms30+=l[2];if(l[0])days30++;}
