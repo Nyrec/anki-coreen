@@ -1,0 +1,173 @@
+/* ---------- 오늘의 세션 · séance du jour enchaînée ----------
+   Une seule séance courte (10, 15 ou 20 min) en trois étapes qui s'enchaînent toutes seules :
+   카드 cartes → 읽기·듣기 histoire ou émission → 말하기 parler. Chaque étape finie est fêtée, puis la suivante s'ouvre.
+   Temps du jour dans S.log[date] : [2] cartes, [5] histoire/écoute, [6] parler (ms), [7] phrases dites, [8] = 1 séance complète. */
+const PRESETS={10:[6,2,2,4],15:[9,4,2,5],20:[12,5,3,7]}; // minutes : cartes, histoire, parler ; nouvelles cartes par jour
+const preset=()=>PRESETS[S.cfg.dur]||PRESETS[15];
+if(!S.cfg.dur){S.cfg.dur=15;S.cfg.nw=PRESETS[15][3];save()}
+const BLK=[{ko:"카드",fr:"Cartes",ic:"🃏",i:2,col:"var(--chija)"},{ko:"읽기 · 듣기",fr:"Histoire ou écoute",ic:"📖",i:5,col:"var(--a1)"},{ko:"말하기",fr:"Parler",ic:"🗣️",i:6,col:"var(--red)"}];
+const SP_N=6; // phrases pour l'étape « parler »
+let TR=null,FLOW=null,BANNER=null;
+const blkGoal=b=>preset()[b]*60000;
+function addLog(i,v){const k=dstr(today()),L=S.log[k]||(S.log[k]=[0,0,0,0]);L[i]=(L[i]||0)+v;save()}
+function blkMs(b){const L=logToday();let v=L[BLK[b].i]||0;
+  if(TR&&TR.b===b&&TR.t0)v+=Math.min(Date.now()-TR.t0,600000);
+  if(b===0){const s=cur();if(s&&s.v==="study"&&s.t0)v+=Math.min(Date.now()-s.t0,60000)}
+  return v}
+function nothingLeft(){const st=stats(CARDS);return st.due===0&&st.newToday===0}
+function blkDone(b){const L=logToday();
+  if(blkMs(b)>=blkGoal(b))return true;
+  if(b===0)return (L[0]||0)>0&&nothingLeft();
+  if(b===2)return (L[7]||0)>=SP_N;
+  return false}
+const dayDone=()=>!!logToday()[8]||[0,1,2].every(blkDone);
+const firstUndone=()=>[0,1,2].find(b=>!blkDone(b));
+// Une journée compte pour la série dès qu'on a vraiment travaillé (cartes, lecture/écoute d'au moins 1 min, ou parler).
+const activeDay=L=>!!L&&((L[0]||0)>0||(L[5]||0)>=60000||(L[6]||0)>=30000);
+function streak(){let n=0,d=today();if(!activeDay(S.log[dstr(d)]))d--;while(activeDay(S.log[dstr(d)])){n++;d--}return n}
+function bestStreak(){const ds=Object.keys(S.log).filter(k=>activeDay(S.log[k])).map(k=>Math.round(Date.parse(k)/DAY)).sort((a,b)=>a-b);let b=0,r=0,p=null;for(const d of ds){r=p!=null&&d===p+1?r+1:1;b=Math.max(b,r);p=d}return b}
+const MILES=[3,7,14,30,50,100,150,200,365,500,1000];
+
+/* ---- suivi du temps passé (histoire, émission, parler) : seulement quand la page est visible ---- */
+function trackFlush(){if(!TR||!TR.t0)return;const d=Math.min(Date.now()-TR.t0,600000);if(d>=1500){addLog(BLK[TR.b].i,d);TR.t0=Date.now()}}
+function trackStop(){trackFlush();TR=null}
+function trackStart(b){if(TR&&TR.b===b)return;trackStop();TR={b,t0:document.hidden?0:Date.now()}}
+const podPlaying=()=>{const a=$("#podau");return !!(a&&!a.paused)};
+document.addEventListener("visibilitychange",()=>{if(!TR)return;
+  if(document.hidden){if(cur().v==="pod"&&podPlaying())return;trackFlush();TR.t0=0}else if(!TR.t0)TR.t0=Date.now()});
+
+/* ---- hooks appelés par render() ---- */
+function seanceBefore(){trackFlush();if(BANNER){clearInterval(BANNER.iv);BANNER=null}const o=$("#nxban");if(o)o.remove()}
+function seanceAfter(s){
+  if(s.v==="story"||s.v==="pod")trackStart(1);else if(s.v==="speak")trackStart(2);else trackStop();
+  pill();celebrate();
+}
+
+/* ---- minuteur d'étape (pastille en haut) ---- */
+const mmss=ms=>{const t=Math.floor(ms/1000);return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
+function blkOfView(v){return v==="study"?0:v==="story"||v==="pod"?1:v==="speak"?2:-1}
+function pill(){const s=cur(),b=blkOfView(s.v);let p=$("#blk");
+  if(b<0||(b===0&&!s.recent)){if(p)p.remove();return}
+  if(!p){p=document.createElement("button");p.id="blk";p.className="blkpill";p.dataset.act="blk-next";document.body.appendChild(p)}
+  const ms=blkMs(b),g=blkGoal(b),done=blkDone(b),dots=[0,1,2].map(i=>`<i class="${blkDone(i)?"on":i===b?"cur":""}"></i>`).join("");
+  p.classList.toggle("done",done);p.style.setProperty("--c",BLK[b].col);
+  p.innerHTML=`<span class="dots">${dots}</span><span>${BLK[b].ic} ${done?"✓ "+(firstUndone()==null?"끝! · Fini":"다음 · Suivant ▶"):mmss(Math.min(ms,g))+" / "+mmss(g)}</span><span class="pb"><i style="width:${Math.min(100,100*ms/g)}%"></i></span>`}
+
+/* ---- enchaînement ---- */
+function startSeance(){FLOW={on:1};const b=firstUndone();if(b==null){go({v:"finale"});return}goBlock(b)}
+function goBlock(b){const home={v:"accueil"};
+  if(b===0){stack=[home,{v:"study",cards:CARDS,recent:true,flow:1}];render();return}
+  if(b===1){const t=storyTarget();stack=[home,t];render();return}
+  if(b===2){stack=[home,{v:"speak"}];render();return}
+  stack=[home,{v:"finale"}];render()}
+function storyTarget(){const t=today(),nextS=STORIES.find(x=>!isRead(x.id)),nextP=PODCASTS.find(x=>!isHeard(x.id)&&(x.d==="court"||x.d==="moyen"))||PODCASTS.find(x=>!isHeard(x.id));
+  // Un jour sur deux une histoire (lire en écoutant), l'autre une émission (seulement les oreilles).
+  if(nextS&&(t%2===0||!nextP))return {v:"story",id:nextS.id};
+  if(nextP)return {v:"pod",id:nextP.id};
+  return {v:"story",id:(nextS||STORIES[(t*7)%STORIES.length]).id}}
+// Étape b terminée : petit écran de fête, puis l'étape suivante s'ouvre toute seule.
+function afterBlock(b){const n=firstUndone();stack=[{v:"accueil"},{v:"step",from:b,next:n==null?3:n}];render()}
+function vStep(s){const n=s.next,last=n===3,B=BLK[s.from];
+  $("#view").innerHTML=`<div class="stepscr" style="--c:${B.col}"><div class="bigic pop">${B.ic}</div>
+  <h1>${["카드 끝!","잘 읽었어요!","잘 말했어요!"][s.from]}<small>${["Étape cartes terminée","Étape histoire terminée","Étape parler terminée"][s.from]}</small></h1>
+  <div class="trail">${[0,1,2].map(i=>`<span class="${blkDone(i)?"on":""}${i===n?" nx":""}" style="--c:${BLK[i].col}">${BLK[i].ic}</span>`).join("<b>›</b>")}</div>
+  ${last?`<p class="intro">La séance est presque bouclée…</p>`:`<p class="intro">다음 · À suivre : <b>${BLK[n].ic} ${BLK[n].ko} · ${BLK[n].fr}</b> (${preset()[n]} min)</p>`}
+  <div class="cd"><i></i></div>
+  <div class="actions"><button class="btn big" data-act="step-go">${last?"🎉 결과 보기 · Voir le résultat":"바로 시작 · Y aller"}</button><button class="btn ghost" data-act="step-stop">그만하기 · Arrêter ici</button></div></div>`;
+  confetti(40);chime(0);
+  clearTimeout(s.to);s.to=setTimeout(()=>{if(cur()===s)goBlock(n)},3600)}
+function vFinale(s){
+  const L=logToday(),first=!L[8];if(first){L[8]=1;S.log[dstr(today())]=L;save()}
+  FLOW=null;const sk=streak(),best=bestStreak(),mile=MILES.includes(sk)?sk:0;
+  const tot=[0,1,2].reduce((x,b)=>x+Math.min(blkMs(b),blkGoal(b)*2),0);
+  const t=today(),dow=(new Date(t*DAY).getUTCDay()+6)%7,wk="월화수목금토일".split("").map((d,i)=>{const n=t-dow+i,l=S.log[dstr(n)];return `<span class="wd${activeDay(l)?" on":""}${l&&l[8]?" gold":""}${i===dow?" now":""}${n>t?" fut":""}"><i></i>${d}</span>`}).join("");
+  $("#view").innerHTML=`<div class="finale"><div class="flame">🔥</div><div class="sknum" id="skn">${first&&sk>1?sk-1:sk}</div>
+  <h1>${sk>1?`${sk}일 연속!`:"오늘 목표 달성!"}<small>${sk>1?`${sk} jours d'affilée`:"Séance du jour bouclée"} · ${Math.round(tot/6e4)} min de coréen</small></h1>
+  ${mile?`<div class="badge pop">🏅 ${mile}일 · Palier des ${mile} jours !</div>`:""}
+  <div class="week big">${wk}</div>
+  <p class="count">Record : ${best} jour${best>1?"s":""} d'affilée. ${sk>=best&&sk>1?"Tu es en train de le battre !":best>sk?`Encore ${best-sk+1} jour${best-sk+1>1?"s":""} pour le battre.`:""}</p>
+  <div class="actions"><button class="btn big" data-act="back">홈으로 · Accueil</button><button class="btn ghost" data-act="cards-more">카드 더 · Encore des cartes</button></div></div>`;
+  if(first||s.again){confetti(mile?160:110);chime(1);if(first&&sk>1)setTimeout(()=>{const e=$("#skn");if(e){e.textContent=sk;e.classList.add("bump")}},900)}
+  s.again=0;markCel(7)}
+
+/* ---- étape finie hors séance (ou pendant une histoire) : bandeau avec passage automatique ---- */
+function tick(){const s=cur(),b=blkOfView(s.v);pill();
+  if(b>0&&FLOW&&!BANNER&&blkDone(b)&&!(s.stay)){
+    const n=firstUndone(),to=n==null?"🎉 Résultat":BLK[n].ic+" "+BLK[n].ko;let k=8;
+    const el=document.createElement("div");el.id="nxban";el.className="nxban";document.body.appendChild(el);
+    const draw=()=>{el.innerHTML=`<b>✓ ${BLK[b].ko} · étape terminée !</b><span>${to} dans ${k} s</span><button class="mini" data-act="ban-stay">Rester ici</button><button class="mini on" data-act="ban-go">Y aller</button>`};draw();
+    BANNER={iv:setInterval(()=>{k--;if(k<=0){clearInterval(BANNER.iv);BANNER=null;el.remove();if(cur()===s)afterBlock(b)}else draw()},1000)};chime(0)}
+  celebrate()}
+setInterval(tick,1000);
+
+/* ---- fêtes ---- */
+function celState(){try{const o=JSON.parse(localStorage.getItem("hgn-cel")||"{}");return o.d===dstr(today())?o:{d:dstr(today()),m:0}}catch(e){return {d:dstr(today()),m:0}}}
+function markCel(m){const o=celState();o.m|=m;try{localStorage.setItem("hgn-cel",JSON.stringify(o))}catch(e){}}
+function celebrate(){const o=celState();for(const b of [0,1,2]){const bit=1<<b;if(!(o.m&bit)&&blkDone(b)&&(logToday()[BLK[b].i]||0)>0){markCel(bit);if(!FLOW){confetti(50);chime(0);syToast(`${BLK[b].ic} ${BLK[b].ko} · étape « ${BLK[b].fr} » terminée !`)}const p=$("#blk");if(p){p.classList.remove("bumpit");void p.offsetWidth;p.classList.add("bumpit")}}}}
+const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function confetti(n){if(calm())return;const box=document.createElement("div");box.className="confetti";const cols=["#c8102e","#003478","#f2b33d","#2e8b57","#7e57c2","#fff"];
+  for(let i=0;i<n;i++){const p=document.createElement("i");p.style.left=Math.random()*100+"%";p.style.background=cols[i%cols.length];p.style.setProperty("--dx",(Math.random()*240-120)+"px");p.style.setProperty("--r",(Math.random()*900-450)+"deg");p.style.animationDelay=Math.random()*.35+"s";p.style.animationDuration=1.6+Math.random()*1.2+"s";if(i%3===0)p.style.borderRadius="50%";box.appendChild(p)}
+  document.body.appendChild(box);setTimeout(()=>box.remove(),3400)}
+let AC=null;function chime(big){if(sndMode()==="off")return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;(big?[523,659,784,1047]:[659,988]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.11);g.gain.linearRampToValueAtTime(.12,t+i*.11+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.11+.35);o.connect(g).connect(AC.destination);o.start(t+i*.11);o.stop(t+i*.11+.4)})}catch(e){}}
+
+/* ---- 말하기 · Parler ----
+   6 phrases : 4 phrases d'exemple de cartes révisées récemment (à dire en coréen depuis le français, avec le mot clé en indice),
+   puis 2 répliques de ton histoire (à répéter). On écoute le modèle, on s'enregistre, on compare. */
+function spPool(){const t=today(),recent=[];
+  for(const k in S.c){const c=CARDIDX[k],s=S.c[k];if(!c||!c.x||c.p==="gram"||!(c.z||c.y))continue;const last=s[8]||(s[0]-s[1]);recent.push([c,t-last,s[1]])}
+  recent.sort((a,b)=>a[1]-b[1]||b[2]-a[2]);
+  const cards=shuffle(recent.slice(0,25)).slice(0,4).map(([c])=>({ko:c.x,fr:c.z||c.y,kw:c.k,kwf:c.f||c.e,mode:"prod",card:c.k}));
+  const readIds=Object.keys(S.read||{}).sort((a,b)=>S.read[b]-S.read[a]),st=STORIES.find(x=>x.id===readIds[0])||STORIES.find(x=>!isRead(x.id))||STORIES[0];
+  const lines=st.lines.map(lineOf).filter(l=>l[0]!=="N"&&l[1].length>=6&&l[1].length<=40);
+  const story=shuffle(lines).slice(0,SP_N-cards.length).map(l=>({ko:l[1],fr:l[2]||l[3],mode:"rep",role:SPK[l[0]]||"hyunsu",src:st.ko}));
+  return cards.concat(story)}
+function spSay(it,then){if(it.role)sayStory(it.ko,it.role,then);else speak(it.ko,null,then)}
+function vSpeak(s){s.id="sp";if(!s.items){s.items=spPool();s.i=0;s.show=false}
+  if(s.i>=s.items.length){
+    if(FLOW&&blkDone(2)){afterBlock(2);return}
+    $("#view").innerHTML=`${backBtn()}<h1 class="fin">잘 말했어요! · Bien parlé !<small>${s.items.length} phrases dites à voix haute.</small></h1><div class="actions"><button class="btn" data-act="sp-again">6 autres phrases</button><button class="btn ghost" data-act="back">Revenir</button></div>`;confetti(40);return}
+  const it=s.items[s.i],shown=it.mode==="rep"||s.show,u=RECS["sp:"+s.i];
+  $("#view").innerHTML=`${backBtn()}<h1>말하기 · Parler<small>Phrase ${s.i+1} / ${s.items.length} · ${it.mode==="prod"?"dis-la en coréen, puis compare":"écoute, répète, compare"}</small></h1>
+  <div class="spbar">${s.items.map((x,i)=>`<i class="${i<s.i?"on":i===s.i?"cur":""}"></i>`).join("")}</div>
+  <div class="flash spk"><span class="tag">${it.mode==="prod"?"한국어로 말하기 · Dis-le en coréen":"따라 말하기 · Répète"}${it.src?" · "+esc(it.src):""}</span>
+   ${it.mode==="prod"&&!s.show?`<div class="big small">${esc(it.fr)}</div><div class="hint">💡 ${esc(it.kw)} · ${esc(it.kwf)}</div><p class="count">Dis la phrase à voix haute${canRec?" (ou enregistre-toi)":""}, puis regarde la réponse.</p>`
+    :`<div class="ko big2">${esc(it.ko)}</div><div class="hint">${esc(it.fr)}</div>`}</div>
+  <div class="actions spact">${shown?`<button class="btn" data-act="sp-play">🔊 듣기 · Écouter</button><button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">천천히 · Lent</button>`:`<button class="btn" data-act="sp-show">정답 보기 · Voir la phrase</button>`}
+   ${canRec?`<button class="btn ghost" data-rec="${s.i}">🎙 녹음 · M'enregistrer</button>${u?`<button class="btn ghost" data-act="sp-mine">▶ 내 목소리 · Ma voix</button>${shown?`<button class="btn ghost" data-act="sp-cmp">⇄ 비교 · Comparer</button>`:""}`:""}`:""}</div>
+  ${shown?`<button class="btn big" data-act="sp-next">${s.i+1<s.items.length?"다음 · Phrase suivante":"끝 · Terminer"}</button>`:""}
+  <p class="count keys">${canRec?"Enregistre-toi, puis « Comparer » : le modèle puis ta voix, à la suite. ":"Dis la phrase deux fois à voix haute. "}Imite la mélodie de la phrase, pas seulement les sons.</p>`;
+  if(shown&&!s.said&&sndMode()!=="off"){s.said=s.i+"";spSay(it)}}
+document.addEventListener("click",e=>{const t=e.target,s=cur();
+  const rc=t.closest("[data-rec]");if(rc&&s.v==="speak"){e.stopPropagation();recToggle(+rc.dataset.rec,rc);return}
+  const ac=t.closest("[data-act]");if(!ac)return;const a=ac.dataset.act;
+  const mine=["seance","blk-next","step-go","step-stop","ban-stay","ban-go","cards-more","next-block","sp-play","sp-show","sp-next","sp-mine","sp-cmp","sp-again","dur","speak"];if(!mine.includes(a))return;e.stopPropagation();
+  if(a==="seance"){startSeance();return}
+  if(a==="speak"){go({v:"speak"});return}
+  if(a==="blk-next"||a==="next-block"){const b=blkOfView(s.v);if(b>=0&&blkDone(b)){FLOW=FLOW||{on:1};afterBlock(b)}else{const n=firstUndone();FLOW=FLOW||{on:1};goBlock(n==null?3:n)}return}
+  if(a==="step-go"){clearTimeout(s.to);goBlock(s.next);return}
+  if(a==="step-stop"){clearTimeout(s.to);FLOW=null;tab("accueil");return}
+  if(a==="ban-stay"){if(BANNER){clearInterval(BANNER.iv);BANNER=null}const o=$("#nxban");if(o)o.remove();s.stay=1;return}
+  if(a==="ban-go"){const b=blkOfView(s.v);if(BANNER){clearInterval(BANNER.iv);BANNER=null}const o=$("#nxban");if(o)o.remove();afterBlock(b);return}
+  if(a==="cards-more"){FLOW=null;stack=[{v:"accueil"},{v:"study",cards:CARDS,recent:true,more:1,extra:10}];render();return}
+  if(a==="dur"){const d=+ac.dataset.d;S.cfg.dur=d;S.cfg.nw=PRESETS[d][3];save();s.keepScroll=true;render();s.keepScroll=false;return}
+  if(a==="sp-play"){spSay(s.items[s.i]);return}
+  if(a==="sp-show"){s.show=true;s.said=null;render();return}
+  if(a==="sp-mine"){const u=RECS["sp:"+s.i];if(u)playMine(u);return}
+  if(a==="sp-cmp"){const u=RECS["sp:"+s.i];if(u)spSay(s.items[s.i],()=>setTimeout(()=>playMine(u),300));return}
+  if(a==="sp-next"){addLog(7,1);s.i++;s.show=false;s.said=null;render();return}
+  if(a==="sp-again"){s.items=null;render();return}
+},true);
+
+/* ---- accueil : anneaux (un par étape) et parcours ---- */
+function seanceRings(){const rs=[34,25,16];
+  const tot=[0,1,2].reduce((x,b)=>x+Math.min(blkMs(b),blkGoal(b)),0),goal=[0,1,2].reduce((x,b)=>x+blkGoal(b),0);
+  return `<svg class="ring rings" viewBox="0 0 80 80" aria-hidden="true">${[0,1,2].map(b=>{const r=rs[b],C=2*Math.PI*r,f=blkDone(b)?1:Math.min(1,blkMs(b)/blkGoal(b));
+    return `<circle cx="40" cy="40" r="${r}" class="rbg"/><circle cx="40" cy="40" r="${r}" class="rfg" style="stroke:${BLK[b].col}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 40 40)"/>`}).join("")}
+  <text x="40" y="45" text-anchor="middle">${dayDone()?"✓":Math.round(tot/6e4)+"′"}</text></svg>`}
+function seancePath(st){const fu=firstUndone();
+  return `<section class="path"><h2><span class="ko">오늘의 세션</span> · Les ${BLK.length} étapes <b>${[0,1,2].filter(blkDone).length} / 3</b></h2>
+  <div class="steps">${BLK.map((x,b)=>{const ok=blkDone(b),sub=b===0?(catchingUp()?`${dueAll()} révisions en retard : nouvelles cartes en pause`:`${st.due} à revoir · ${st.newToday} nouvelles`):b===1?(()=>{const g=storyTarget();return g.v==="story"?"📖 "+esc(STORIES.find(y=>y.id===g.id).ko):"🎧 "+esc(PODCASTS.find(y=>y.id===g.id).ko)})():`${SP_N} phrases à dire à voix haute`;
+    return `<button class="step${ok?" ok":""}${b===fu?" next":""}" data-blkgo="${b}" style="--c:${x.col}"><i>${ok?"✓":x.ic}</i><span><b class="ko">${x.ko}</b> ${x.fr} · ${preset()[b]} min<small>${sub}</small></span><span class="pb"><i style="width:${ok?100:Math.min(100,100*blkMs(b)/blkGoal(b))}%"></i></span></button>`}).join("")}</div>
+  <p class="count">Un bouton, trois étapes qui s'enchaînent : on consolide, on lit ou on écoute, puis on parle soi-même, ce qui ancre le plus. Chaque jour travaillé allume la flamme 🔥 ; la séance complète dore la journée.</p></section>`}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-blkgo]");if(g){e.stopPropagation();FLOW={on:1};goBlock(+g.dataset.blkgo);return}
+  const f=e.target.closest('[data-act="finale-show"]');if(f){e.stopPropagation();go({v:"finale",again:1});return}},true);

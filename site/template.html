@@ -428,6 +428,53 @@ nav.tabs button[aria-current="page"] b:after{content:"";position:absolute;left:8
 .en{display:block;font-size:.82em;color:var(--muted);font-style:italic}
 details.w summary .e .en{display:inline;margin-left:6px}details.w summary .e .en:before{content:"· "}
 .opt .en{font-size:13px}
+
+/* ---- séance enchaînée, série, fêtes ---- */
+.rings .rbg{stroke-width:7}.rings .rfg{stroke-width:7;transition:stroke-dashoffset .8s ease}.rings text{font-size:15px}
+.trio>div.ok b{color:var(--chija)}
+.seancebtn small{display:block;font-size:12px;font-weight:500;opacity:.85;margin-top:2px}
+.wd.gold i{background:var(--chija)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--chija) 45%,transparent)}
+header.top{position:relative}header.top h1{padding-right:86px}
+.skchip{position:absolute;right:0;top:4px;display:flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:99px;padding:5px 11px;font:inherit;cursor:pointer;z-index:2}
+.skchip b{font-size:18px;color:var(--ink)}.skchip small{font-size:11px}.skchip .fl{filter:grayscale(1);opacity:.5;font-size:18px}
+.skchip.lit{border-color:#f59e0b;background:color-mix(in srgb,#f59e0b 14%,var(--card))}.skchip.lit .fl{filter:none;opacity:1}
+.path .step{position:relative;overflow:hidden}.path .step.next{border-color:var(--c);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 35%,transparent)}
+.path .step .pb{position:absolute;left:0;right:0;bottom:0;height:3px;background:transparent}.path .step .pb i{display:block;height:100%;background:var(--c)}
+.blkpill{position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;z-index:35;display:flex;flex-direction:column;gap:3px;align-items:flex-end;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:6px 10px;font:600 13px/1.2 inherit;font-variant-numeric:tabular-nums;box-shadow:0 8px 20px -14px rgba(0,0,0,.6);cursor:pointer}
+.blkpill .dots{display:flex;gap:4px}.blkpill .dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.blkpill .dots i.on{background:var(--a1)}.blkpill .dots i.cur{background:var(--c)}
+.blkpill .pb{width:100%;min-width:90px;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.blkpill .pb i{display:block;height:100%;background:var(--c);transition:width 1s linear}
+.blkpill.done{border-color:var(--a1);background:color-mix(in srgb,var(--a1) 14%,var(--card))}
+.nxban{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:36;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;width:min(94vw,460px);background:var(--card);border:2px solid var(--a1);border-radius:16px;padding:12px 14px;box-shadow:0 16px 34px -16px rgba(0,0,0,.7)}
+.nxban b{width:100%;text-align:center}.nxban .mini.on{background:var(--a1);color:#fff;border-color:var(--a1)}
+.stepscr,.finale{text-align:center;padding:26px 6px 10px}.stepscr h1,.finale h1{margin-top:8px}
+.bigic{font-size:76px;line-height:1}
+.trail{display:flex;justify-content:center;align-items:center;gap:8px;margin:14px 0;font-size:24px}.trail b{color:var(--muted);font-weight:400}
+.trail span{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);opacity:.5}
+.trail span.on{opacity:1;border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}.trail span.nx{opacity:1;border-color:var(--c);border-style:dashed}
+.cd{height:6px;border-radius:3px;background:var(--line);overflow:hidden;max-width:300px;margin:10px auto 16px}.cd i{display:block;height:100%;width:100%;background:var(--c);transform-origin:left}
+.stepscr .actions,.finale .actions{justify-content:center}
+.flame{font-size:92px;line-height:1}.sknum{font:800 64px/1 var(--ko);color:#f59e0b;margin-top:-6px}
+.badge{display:inline-block;margin:6px 0 10px;padding:8px 16px;border-radius:99px;background:color-mix(in srgb,var(--chija) 30%,var(--card));border:1px solid var(--chija);font-weight:600}
+.week.big{justify-content:center;margin:12px 0}.week.big .wd{font-size:14px}.week.big .wd i{width:22px;height:22px}
+.combo{display:inline-block;margin-right:8px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,#f59e0b 18%,var(--card));border:1px solid #f59e0b;font-weight:700;font-size:13px}
+.spbar{display:flex;gap:5px;margin:0 0 12px}.spbar i{flex:1;height:6px;border-radius:3px;background:var(--line)}.spbar i.on{background:var(--a1)}.spbar i.cur{background:var(--red)}
+.flash.spk .big2{font-size:24px;line-height:1.5}.spact{flex-wrap:wrap}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:fall 2s cubic-bezier(.25,.6,.4,1) forwards}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--r));opacity:.9}}
+@media (prefers-reduced-motion:no-preference){
+ .pop{animation:popin .6s cubic-bezier(.2,1.6,.4,1) both}
+ @keyframes popin{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
+ .flame{animation:flick 1.4s ease-in-out infinite;transform-origin:50% 90%}
+ @keyframes flick{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.08) rotate(2deg)}}
+ .skchip.lit .fl{animation:flick 1.8s ease-in-out infinite;display:inline-block;transform-origin:50% 90%}
+ .sknum.bump{animation:bump .7s cubic-bezier(.2,1.8,.4,1)}
+ @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.6);color:#ef4444}100%{transform:scale(1)}}
+ .cd i{animation:cd 3.6s linear forwards}@keyframes cd{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+ .blkpill.bumpit{animation:bump .8s cubic-bezier(.2,1.8,.4,1)}
+ .combo.pop{animation:popin .5s cubic-bezier(.2,1.8,.4,1) both}
+ .seancebtn{animation:glow 2.4s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--chija) 35%,transparent)}}
+}
 </style>
 </head>
 <body>
@@ -568,7 +615,7 @@ function capJourDue(base){const t=today(),jd=[];for(const k in S.c){const c=CARD
 function capJourHome(){const t=today();let n=0;for(const k in S.c){const c=CARDIDX[k];if(c&&c.c!=="jour"&&S.c[k][0]<=t)n++}capJourDue(n+newQuota())}
 // Mode rattrapage : quand plus de 40 révisions attendent (après un jour sauté…), les nouvelles cartes sont en pause
 // jusqu'à ce que le retard redescende. On peut toujours en demander à la main (« Apprendre 10 nouvelles cartes de plus »).
-const CATCHUP=40;
+const CATCHUP=60;
 function dueAll(){const t=today();let n=0;for(const k in S.c)if(S.c[k][0]<=t&&CARDIDX[k])n++;return n}
 const catchingUp=()=>dueAll()>CATCHUP;
 const newQuota=()=>catchingUp()?0:Math.max(0,S.cfg.nw-logToday()[3]);
@@ -590,7 +637,7 @@ function buildSession(cards,extra,recent){
   }
   const due=shuffle(cards.filter(isDue)).map(c=>c.k);
   const fresh=fr.slice(0,quota).map(c=>c.k);
-  const out=[],step=fresh.length?Math.max(1,Math.floor(due.length/fresh.length)):0;let qi=0;
+  const out=[],step=fresh.length?Math.max(1,Math.min(4,Math.floor(due.length/fresh.length))):0;let qi=0;
   for(const k of fresh){for(let i=0;i<step&&qi<due.length;i++)out.push(due[qi++]);out.push(k)}
   while(qi<due.length)out.push(due[qi++]);
   return out;
@@ -600,7 +647,6 @@ function stats(cards){
   for(const c of cards){const s=S.c[c.k];if(!s){nw++;continue}if(s[0]<=t)due++;if(s[1]===0)learn++;else if(s[1]<21)young++;else mature++}
   return {nw,learn,young,mature,due,total:cards.length,newToday:Math.min(nw,newQuota())};
 }
-function streak(){let n=0,d=today();if(!S.log[dstr(d)]||!S.log[dstr(d)][0])d--;while(S.log[dstr(d)]&&S.log[dstr(d)][0]){n++;d--}return n}
 function fmtTime(ms){const m=Math.round(ms/6e4);return m<60?m+" min":Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")}
 /* ---------- synchronisation entre appareils : un fichier dans un dépôt GitHub privé ---------- */
 let syOpen=false;let SY=null;try{SY=JSON.parse(localStorage.getItem("hgn-sync")||"null")}catch(e){}
@@ -613,7 +659,7 @@ let syncMsg="";
 function mergeS(a,b){
   const o=Object.assign({},a,{c:{},log:{},read:{},heard:{}});
   for(const k of new Set([...Object.keys(a.c||{}),...Object.keys(b.c||{})])){const x=(a.c||{})[k],y=(b.c||{})[k];o.c[k]=!x?y:!y?x:(y[3]>x[3]||(y[3]===x[3]&&y[0]>x[0])?y:x)}
-  for(const d of new Set([...Object.keys(a.log||{}),...Object.keys(b.log||{})])){const x=(a.log||{})[d]||[0,0,0,0],y=(b.log||{})[d]||[0,0,0,0];o.log[d]=[0,1,2,3,4].map(i=>Math.max(x[i]||0,y[i]||0))}
+  for(const d of new Set([...Object.keys(a.log||{}),...Object.keys(b.log||{})])){const x=(a.log||{})[d]||[0,0,0,0],y=(b.log||{})[d]||[0,0,0,0];o.log[d]=[0,1,2,3,4,5,6,7,8].map(i=>Math.max(x[i]||0,y[i]||0))}
   Object.assign(o.read,b.read||{},a.read||{});for(const f of ["notes","jr","my"]){o[f]={};for(const k of new Set([...Object.keys(a[f]||{}),...Object.keys(b[f]||{})])){const x=(a[f]||{})[k],y=(b[f]||{})[k];o[f][k]=!x?y:!y?x:((y.u||0)>(x.u||0)?y:x)}}o.dict=a.dict&&b.dict?(a.dict.n>=b.dict.n?a.dict:b.dict):(a.dict||b.dict);Object.assign(o.heard,b.heard||{},a.heard||{});o.exam=(a.exam||[]).length>=(b.exam||[]).length?a.exam:b.exam;o.rl=(a.rl||[]).length>=(b.rl||[]).length?a.rl:b.rl;o.mig=a.mig||b.mig;return o;
 }
 // Synchronisation quasi instantanée : envoi 3 s après un changement, vérification toutes les 8 s. La lecture ajoute ?t= pour passer outre le cache de l API GitHub (sinon jusqu à 1 min de retard).
@@ -707,13 +753,15 @@ function back(){stack.pop();if(!stack.length)stack=[{v:"accueil"}];render()}
 function tab(name){stack=[{v:name}];try{history.replaceState(null,"","#"+name)}catch(e){location.hash=name}render()}
 function cur(){return stack[stack.length-1]}
 function render(){
+  if(typeof seanceBefore==="function")seanceBefore();
   document.querySelectorAll("#view audio").forEach(a=>{try{a.pause()}catch(e){}});
   if(typeof stopStory==="function")stopStory();
   const s=cur();const root=["accueil","themes","cours","pratique","histoires","ecoute","cerveau"].includes(s.v)?s.v:stack[0].v;
   document.querySelectorAll("#tabs button").forEach(b=>b.dataset.tab===root?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   closeSheet();
-  ({accueil:vHome,themes:vThemes,cours:vCours,fiches:vFiches,histoires:vStories,ecoute:vPods,pod:vPod,cerveau:vCerveau,node:vNode,pratique:vPratique,journal:vJournal,dictee:vDictee,irreg:vIrreg,hanja:vHanja,deck:vDeck,fiche:vFiche,story:vStory,study:vStudy,quiz:vQuiz,exam:vExam})[s.v](s);
+  ({accueil:vHome,themes:vThemes,cours:vCours,fiches:vFiches,histoires:vStories,ecoute:vPods,pod:vPod,cerveau:vCerveau,node:vNode,pratique:vPratique,journal:vJournal,dictee:vDictee,irreg:vIrreg,hanja:vHanja,deck:vDeck,fiche:vFiche,story:vStory,study:vStudy,quiz:vQuiz,exam:vExam,speak:vSpeak,step:vStep,finale:vFinale})[s.v](s);
   if(!s.keepScroll)$("#main").scrollTop=s.scroll||0;
+  if(typeof seanceAfter==="function")seanceAfter(s);
 }
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)tab(b.dataset.tab)});
 const backBtn=()=>stack.length>1?'<button class="back" data-act="back">‹ 뒤로 · Retour</button>':"";
@@ -746,22 +794,22 @@ function vHome(){capJourHome();
   const ret=n30?Math.round(100*(1-a30/n30)):null,todo=st.due+st.newToday;
   const pct=L[0]+todo?L[0]/(L[0]+todo):0,R=34,C=2*Math.PI*R;
   const [cheer,cheerFr]=!L[0]&&!todo?["오늘은 쉬어도 돼요","Aujourd'hui, tu peux te reposer"]:!L[0]?["오늘도 화이팅!","Courage pour aujourd'hui !"]:todo?["잘하고 있어요, 조금만 더!","Tu t'en sors bien, encore un peu !"]:["오늘 목표 달성! 수고했어요","Objectif du jour atteint ! Bien travaillé"];
-  const dow=(new Date(t*DAY).getUTCDay()+6)%7,wk="월화수목금토일".split("").map((d,i)=>{const n=t-dow+i,on=(S.log[dstr(n)]||[0])[0]>0;return `<span class="wd${on?" on":""}${i===dow?" now":""}${n>t?" fut":""}"><i></i>${d}</span>`}).join("");
+  const dow=(new Date(t*DAY).getUTCDay()+6)%7,wk="월화수목금토일".split("").map((d,i)=>{const n=t-dow+i,l=S.log[dstr(n)],on=activeDay(l);return `<span class="wd${on?" on":""}${l&&l[8]?" gold":""}${i===dow?" now":""}${n>t?" fut":""}"><i></i>${d}</span>`}).join("");
   const pool=CARDS.filter(c=>c.x&&c.p!=="gram"&&c.l!=="A1"),wod=pool[(t*7919)%pool.length];
   const nextS=STORIES.find(x=>!isRead(x.id))||STORIES[0],nextP=PODCASTS.find(x=>!isHeard(x.id))||PODCASTS[0];
   const seg=(n,c)=>n?`<i style="flex:${n};background:${c}"></i>`:"";
   const lastC=COURSES.filter(c=>c.id[0]==="C").slice(-1)[0],lastJ=COURSES.filter(c=>c.id[0]==="J").slice(-1)[0];
   $("#view").innerHTML=`
-  <header class="top"><h1>안녕하세요, 막상스 씨!<small>Bonjour, Maxence !</small><small class="ko" style="color:var(--ink);font-size:16px;margin-top:8px">${new Date().toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"})} · ${cheer}</small><small>${new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})} · ${cheerFr}</small></h1></header>
+  <header class="top"><button class="skchip${activeDay(L)?" lit":""}" data-act="finale-show" title="Série de jours"><span class="fl">🔥</span><b>${sk}</b><small>${sk>1?"jours":"jour"}</small></button><h1>안녕하세요, 막상스 씨!<small>Bonjour, Maxence !</small><small class="ko" style="color:var(--ink);font-size:16px;margin-top:8px">${new Date().toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"long"})} · ${cheer}</small><small>${new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})} · ${cheerFr}</small></h1></header>
   <section class="hero">
-    <div class="herotop"><svg class="ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${R}" class="rbg"/><circle cx="40" cy="40" r="${R}" class="rfg" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" transform="rotate(-90 40 40)"/><text x="40" y="46" text-anchor="middle">${Math.round(pct*100)}%</text></svg>
-    <div class="heroh"><span class="ko">${!todo&&L[0]?"오늘 목표 달성 ✓":"오늘의 목표"}</span><b>${todo?`Objectif du jour : encore ${todo} carte${todo>1?"s":""}`:(L[0]?"Objectif du jour atteint ✓":"Objectif du jour : rien pour l'instant")}</b><small class="count" style="display:block;margin:2px 0 6px">${catchingUp()?`따라잡기 · Mode rattrapage : ${dueAll()} révisions t'attendent, les nouveaux mots sont en pause jusqu'à ce qu'il en reste ${CATCHUP} ou moins.`:`복습 전부 + 새 단어 ${S.cfg.nw}개 · Toutes les révisions dues + ${S.cfg.nw} nouveaux mots`}</small><div class="week">${wk}</div></div></div>
-    <div class="trio"><div><b>${st.newToday}</b><span><i class="ko">새 카드</i> nouvelles</span></div><div><b>${st.due}</b><span><i class="ko">복습</i> révisions</span></div><div><b>${L[0]}</b><span><i class="ko">완료</i> terminées</span></div></div>
-    <button class="btn big" data-act="all-study">${todo?"복습하기 · Réviser":"새 카드 배우기 · Apprendre de nouvelles cartes"}</button>
-    ${todo?`<button class="btn ghost calmbtn" data-act="calm-study">✍️ 조용히 복습 · Réviser au calme<small>tu écoutes chaque mot et tu l'écris</small></button>`:""}
+    <div class="herotop">${seanceRings()}
+    <div class="heroh"><span class="ko">${dayDone()?"오늘 목표 달성 ✓":"오늘의 세션"}</span><b>${dayDone()?"Séance du jour faite ✓":`Ta séance du jour · ${S.cfg.dur} min`}</b><small class="count" style="display:block;margin:2px 0 6px;color:color-mix(in srgb,var(--paper) 82%,transparent)">${BLK.map((x,i)=>`${x.ic} ${x.ko} ${preset()[i]} min`).join(" → ")} · tout s'enchaîne tout seul</small><div class="week">${wk}</div></div></div>
+    <div class="trio">${BLK.map((x,i)=>`<div class="${blkDone(i)?"ok":""}"><b>${blkDone(i)?"✓":Math.floor(blkMs(i)/6e4)+"/"+preset()[i]}</b><span>${x.ic} <i class="ko">${x.ko}</i> ${blkDone(i)?"fait":"min"}</span></div>`).join("")}</div>
+    ${dayDone()?`<button class="btn big" data-act="cards-more">카드 더 · Encore des cartes</button>`:`<button class="btn big seancebtn" data-act="seance">▶ ${[0,1,2].some(b=>blkMs(b)>0)?"계속하기 · Continuer ma séance":"시작하기 · Commencer ma séance"}<small>${firstUndone()!=null?`${BLK[firstUndone()].ic} ${BLK[firstUndone()].fr}`:""}</small></button>`}
+    ${st.due+st.newToday&&!dayDone()?`<button class="btn ghost calmbtn" data-act="calm-study">✍️ 조용히 복습 · Réviser au calme<small>tu écoutes chaque mot et tu l'écris (hors séance)</small></button>`:""}
   </section>
   ${OFFLINE?tokWarn():""}
-  ${pathHTML(st,L,nextS,nextP)}
+  ${seancePath(st)}
   ${OFFLINE?`<section class="syncrow"><button class="btn ghost" data-act="sync">동기화 · Synchroniser</button>${SY?`<button class="mini" data-act="sync-cfg">코드 바꾸기 · Changer le code</button>`:""}<span class="count" id="syncst">${syncLabel()}</span>
     <div class="panel" id="syncbox" ${syOpen?"":"hidden"}><p class="count">Pour relier ordinateur, tablette et téléphone, indique une fois sur chaque appareil ton dépôt GitHub privé et son code d'accès.</p><input class="fld" id="syrepo" placeholder="Nom/depot" value="${SY?esc(SY.repo):"Nyrec/hangugeo-sync"}" autocomplete="off" autocapitalize="off"><input class="fld" id="sytok" type="password" placeholder="Code d'accès GitHub (github_pat_…)" autocomplete="off"><p class="msg" id="syncerr"></p><div class="actions"><button class="btn" data-act="sync-save">저장 · Enregistrer</button>${SY?`<button class="btn ghost" data-act="sync-off">Déconnecter cet appareil</button>`:""}</div></div></section>`:""}
   <section class="kpis">
@@ -781,6 +829,8 @@ function vHome(){capJourHome();
   <section><h2><span class="ko">학습 기록</span> · Historique d'étude (17 semaines)</h2><div class="panel">${heat()}<p class="count">${n30} révisions sur 30 jours, ${days30} jour${days30>1?"s":""} étudié${days30>1?"s":""}, ${fmtTime(ms30)} au total.</p></div></section>
   <section class="two-col"><div><h2><span class="ko">지난 복습</span> · Révisions passées (14 jours)</h2><div class="panel">${bars(hist,hl,"var(--jjok)")}</div></div><div><h2><span class="ko">복습 예정</span> · Révisions prévues (14 jours)</h2><div class="panel">${bars(fc,fl,"var(--a1)")}</div></div></section>
   <section><h2><span class="ko">설정</span> · Réglages</h2><div class="panel">
+    <div class="setrow"><span>세션 · Durée de la séance du jour</span><span class="stepper">${[10,15,20].map(d=>`<button class="chip" aria-pressed="${S.cfg.dur===d}" data-act="dur" data-d="${d}">${d} min</button>`).join("")}</span></div>
+    <p class="count">${BLK.map((x,i)=>`${x.ko} ${preset()[i]} min`).join(" · ")}. Changer la durée règle aussi les nouvelles cartes par jour (${PRESETS[10][3]}, ${PRESETS[15][3]} ou ${PRESETS[20][3]}).</p>
     <div class="setrow"><span>Nouvelles cartes par jour</span><span class="stepper"><button class="mini" data-act="nw-">−</button><b>${S.cfg.nw}</b><button class="mini" data-act="nw+">+</button></span></div>
     <div class="setrow"><span>기억 목표 · Rétention visée (FSRS)</span><span class="stepper">${[0.85,0.9,0.95].map(r=>`<button class="chip" aria-pressed="${(S.cfg.ret||0.9)===r}" data-ret="${r}">${Math.round(r*100)} %</button>`).join("")}</span></div>
     <p class="count">90 % est le bon équilibre. 85 % : moins de révisions, un peu plus d'oublis. 95 % : beaucoup plus de révisions. ${S.cfg.fm?`FSRS est ajusté à ta mémoire (${S.cfg.fmN} révisions) : tu retiens ${S.cfg.fm>=1.05?"mieux que":S.cfg.fm<=0.95?"un peu moins bien que":"comme"} la moyenne, intervalles × ${String(S.cfg.fm).replace(".",",")}.`:`FSRS s'ajustera à ta mémoire après 300 révisions (${(S.rl||[]).length} pour l'instant).`}</p>
@@ -864,6 +914,13 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 function vStudy(s){
   if(!s.queue){s.queue=buildSession(s.cards,s.extra,s.recent);s.done=0;s.rev=false;s.spoken=null}
   const left=stats(s.cards);
+  if(!s.queue.length&&s.flow&&FLOW){afterBlock(0);return}
+  // Séance enchaînée : quand le temps de l'étape cartes est atteint, on s'arrête entre deux cartes et on passe à la suite.
+  if(s.queue.length&&s.recent&&!s.more&&s.curK!==s.queue[0]&&blkMs(0)>=blkGoal(0)){
+    if(s.flow&&FLOW){afterBlock(0);return}
+    $("#view").innerHTML=`${backBtn()}<div class="stepscr" style="--c:var(--chija)"><div class="bigic pop">⏱</div><h1>카드 끝! · ${preset()[0]} min de cartes<small>C'est assez pour aujourd'hui : ce qui reste revient demain.</small></h1>
+    <div class="actions"><button class="btn big" data-act="next-block">다음 단계 · Étape suivante</button><button class="btn ghost" data-act="cards-more">카드 계속 · Continuer les cartes</button></div></div>`;return}
+  if(s.queue.length)s.curK=s.queue[0];
   if(!s.queue.length){
     if(s.done&&!s.synced&&OFFLINE&&SY){s.synced=1;doSync(true)}
     $("#view").innerHTML=`${backBtn()}<h1 class="fin">${s.done?"수고했어요! · Bien travaillé !":"없어요 · Il n'y en a pas"}<small>${s.done?`${s.done} carte${s.done>1?"s":""} révisée${s.done>1?"s":""} dans cette série.`:"Aucune carte à réviser ici pour aujourd'hui."}</small></h1>
@@ -882,7 +939,7 @@ function vStudy(s){
   if(cs[1]>=7)modes.push(wOK?"write":c.p!=="gram"?"fr":"");if(earOK)modes.push("ear");dir=modes[cs[3]%modes.length]}
   const front=dir==="fr"?biH(c):dir==="ear"||dir==="ctx"?"":esc(c.k);
   const qn=s.queue.filter(k=>!S.c[k]).length,ql=s.queue.filter(k=>S.c[k]&&S.c[k][1]===0).length,qr=s.queue.length-qn-ql;
-  const head=`${backBtn()}<div class="study"><div class="meta"><span class="qc"><b style="color:var(--jjok)">${qn}</b> 새 카드 · <b style="color:var(--chija)">${ql}</b> 배우는 중 · <b style="color:var(--a1)">${qr}</b> 복습<br>nouvelles · en apprentissage · révisions</span><button class="mini" data-act="dir">${s.dir==="fr"?"번역 → 한국어 · Traduction → coréen":s.dir==="ko"?"한국어 → 번역 · Coréen → traduction":s.dir==="ear"?"듣기 → 뜻 · Écoute → sens":s.dir==="ctx"?"빈칸 · Phrase à trou":"방향 : 자동 · Sens : automatique"}</button><button class="mini${s.calm?" on":""}" data-act="calm" aria-pressed="${!!s.calm}">${s.calm?"✍️ 조용히 · Au calme : écouter et écrire":"✍️ 조용히 · Au calme"}</button>${canPlay?`<button class="mini snd ${sndMode()}" data-act="snd">${SND[sndMode()]}</button>`:""}${s.last?`<button class="mini" data-act="undo">되돌리기 · Annuler</button>`:""}</div>
+  const head=`${backBtn()}<div class="study"><div class="meta">${s.combo>=3?`<span class="combo${s.comboNew?" pop":""}">🔥 ${s.combo} 연속 · d'affilée</span>`:""}<span class="qc"><b style="color:var(--jjok)">${qn}</b> 새 카드 · <b style="color:var(--chija)">${ql}</b> 배우는 중 · <b style="color:var(--a1)">${qr}</b> 복습<br>nouvelles · en apprentissage · révisions</span><button class="mini" data-act="dir">${s.dir==="fr"?"번역 → 한국어 · Traduction → coréen":s.dir==="ko"?"한국어 → 번역 · Coréen → traduction":s.dir==="ear"?"듣기 → 뜻 · Écoute → sens":s.dir==="ctx"?"빈칸 · Phrase à trou":"방향 : 자동 · Sens : automatique"}</button><button class="mini${s.calm?" on":""}" data-act="calm" aria-pressed="${!!s.calm}">${s.calm?"✍️ 조용히 · Au calme : écouter et écrire":"✍️ 조용히 · Au calme"}</button>${canPlay?`<button class="mini snd ${sndMode()}" data-act="snd">${SND[sndMode()]}</button>`:""}${s.last?`<button class="mini" data-act="undo">되돌리기 · Annuler</button>`:""}</div>
   <div class="bar sess" style="--c:var(--a1)"><i style="width:${s.done+s.queue.length?Math.round(100*s.done/(s.done+s.queue.length)):0}%"></i></div>`;
   const listen=(word,ex)=>canPlay?`<div class="actions center">${word&&sp(c)?`<button class="mini" data-say="${esc(sp(c))}">단어 듣기 · Écouter le mot</button>`:""}${ex&&c.x?`<button class="mini" data-say="${esc(c.x)}">문장 듣기 · Écouter la phrase</button>`:""}</div>`:"";
   const backSide=()=>`<div class="ans">${esc(c.f||c.e)}${c.f&&c.e&&c.f!==c.e?`<small>${esc(c.e)}</small>`:""}</div>${c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${esc(c.z||c.y||"")}</div>`:""}${c.n?`<div class="hint">${esc(c.n)}</div>`:""}`;
@@ -1059,6 +1116,7 @@ document.addEventListener("click",e=>{
   const gr=t.closest("[data-grade]");if(gr&&s.v==="study"){const k=s.queue.shift(),dk=dstr(today()),g=+gr.dataset.grade,st0=stage(k);s.last={k,card:S.c[k]?S.c[k].slice():null,log:S.log[dk]?S.log[dk].slice():null,dk};const again=answer(k,g,Date.now()-(s.t0||Date.now()));
     // Rappel libre raté : la carte repasse une fois par le QCM. Carte sans QCM possible : elle avance quand même d'une étape.
     if(S.c[k]){if(g===1&&st0>=2)S.c[k][5]=1;else if(g===3&&st0<2)S.c[k][5]=st0+1;save()}
+    s.comboNew=false;if(g===3){s.combo=(s.combo||0)+1;s.comboNew=[3,5,10,15,20,30,50].includes(s.combo)||s.combo%10===0;if(s.comboNew&&typeof confetti==="function"&&s.combo>=5)confetti(25)}else s.combo=0;
     s.last.again=again;if(again)s.queue.splice(Math.min(s.queue.length,3+Math.floor(Math.random()*4)),0,k);else s.done++;s.rev=false;s.tw=null;s.cz=null;render();return}
   const rt=t.closest("[data-ret]");if(rt){S.cfg.ret=+rt.dataset.ret;save();s.keepScroll=true;render();s.keepScroll=false;return}
   const mo=t.closest("[data-mq]");if(mo&&s.v==="study"&&s.mq&&s.mq.pick==null&&!mo.disabled){s.mq.pick=+mo.dataset.mq;s.keepScroll=true;render();s.keepScroll=false;const nx=document.querySelector('[data-act="mcq-next"]');if(nx)try{nx.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}return}
@@ -1093,6 +1151,7 @@ document.addEventListener("click",e=>{
       save();s.t0=0;s.queue.splice(Math.min(s.queue.length,2+Math.floor(Math.random()*3)),0,k);render();return}
     if(act==="mcq-next"&&s.v==="study"&&s.mq&&s.mq.pick!=null&&s.queue[0]===s.mq.k){const k=s.queue.shift(),dk=dstr(today()),ok=s.mq.opts[s.mq.pick].k===k;s.last={k,card:S.c[k]?S.c[k].slice():null,log:S.log[dk]?S.log[dk].slice():null,dk};
       const again=answer(k,ok?3:1,Date.now()-(s.t0||Date.now()));if(ok&&S.c[k]){S.c[k][5]=Math.min(2,(S.c[k][5]||0)+1);save()}
+      s.comboNew=false;if(ok){s.combo=(s.combo||0)+1;s.comboNew=[3,5,10,15,20,30,50].includes(s.combo)||s.combo%10===0;if(s.comboNew&&s.combo>=5&&typeof confetti==="function")confetti(25)}else s.combo=0;
       s.last.again=again;s.mq=null;if(again)s.queue.splice(Math.min(s.queue.length,3+Math.floor(Math.random()*4)),0,k);else s.done++;render();return}
     if(act==="calm"&&s.v==="study"){s.calm=!s.calm;s.rev=false;s.tw=null;s.cz=null;s.spoken=null;render();return}
     if(act==="dir"){s.dir=!s.dir?"ko":s.dir==="ko"?"ctx":s.dir==="ctx"?"fr":s.dir==="fr"&&canPlay?"ear":"";s.rev=false;s.tw=null;s.cz=null;render();return}
@@ -1162,6 +1221,7 @@ let tsx=null,tsy=null;
 document.addEventListener("touchstart",e=>{const f=e.target.closest&&e.target.closest(".flash");if(f&&cur().v==="study"&&cur().rev){tsx=e.touches[0].clientX;tsy=e.touches[0].clientY}else tsx=null},{passive:true});
 document.addEventListener("touchend",e=>{if(tsx==null)return;const dx=e.changedTouches[0].clientX-tsx,dy=e.changedTouches[0].clientY-tsy;tsx=null;if(Math.abs(dx)>80&&Math.abs(dx)>2*Math.abs(dy)){const b=document.querySelector(dx>0?'[data-grade="3"]':'[data-grade="1"]');if(b)b.click()}},{passive:true});
 /*PRATIQUE*/
+/*SEANCE*/
 /*BRAIN*/
 const start=(location.hash||"").slice(1);
 tab(["accueil","themes","cours","fiches","histoires","ecoute"].includes(start)?start:"accueil");
