@@ -4,7 +4,7 @@
 const COIN="🪙";
 function shop(){S.shop=S.shop||{};const o=S.shop;o.own=o.own||{};o.wear=o.wear||{};o.fz=o.fz||{};o.fzb=o.fzb||0;o.dbl=o.dbl||{};o.boxed=o.boxed||{};o.box=o.box||0;o.deco=o.deco||{};o.rr=o.rr||{};o.paid=o.paid||{};o.gift=o.gift||{};return o}
 function mergeShop(a,b){a=a||{};b=b||{};const o={own:Object.assign({},b.own||{},a.own||{}),fz:Object.assign({},b.fz||{},a.fz||{}),fzb:Math.max(a.fzb||0,b.fzb||0),dbl:Object.assign({},b.dbl||{},a.dbl||{}),boxed:Object.assign({},b.boxed||{},a.boxed||{}),box:Math.max(a.box||0,b.box||0),rr:Object.assign({},b.rr||{},a.rr||{}),paid:Object.assign({},b.paid||{},a.paid||{}),gift:Object.assign({},b.gift||{},a.gift||{})};for(const k in (b.rr||{}))o.rr[k]=Math.max(o.rr[k]||0,b.rr[k]);
-  const A=(a.wu||0)>=(b.wu||0)?a:b;o.wear=Object.assign({},A.wear||{});o.deco=Object.assign({},A.deco||{});o.wu=A.wu||0;return o}
+  const A=(a.wu||0)>=(b.wu||0)?a:b;o.wear=Object.assign({},A.wear||{});if(A.form)o.form=A.form;o.lvb=Object.assign({},b.lvb||{},a.lvb||{});if(a.seenLv!=null||b.seenLv!=null)o.seenLv=Math.max(a.seenLv||0,b.seenLv||0);if(a.seenSt!=null||b.seenSt!=null)o.seenSt=Math.max(a.seenSt||0,b.seenSt||0);o.deco=Object.assign({},A.deco||{});o.wu=A.wu||0;return o}
 
 /* ---- catalogue : [id, emplacement, coréen, français, prix, condition] ---- */
 const SLOTS={head:["머리","Tête"],eyes:["눈","Yeux"],neck:["목","Cou"],body:["몸","Tenue"],hand:["손","Dans la main"],pet:["친구","Compagnon"],seat:["자리","Sous les pattes"],aura:["효과","Effet magique"],skin:["깃털","Plumage"],bg:["배경","Décor de l'accueil"],title:["칭호","Titre affiché"],theme:["테마","Couleurs du site"],deco:["가구","Meubles de la chambre"],dance:["춤","Danse de 까치"],item:["아이템","Objets utiles"]};
@@ -298,7 +298,8 @@ const achDone=a=>a.cur()>=a.goal;
 
 /* ---- gains ---- */
 const EARN=[["Niveau TOPIK atteint au test (1급 → 6급)","100 à 500"],["Bonne réponse",1],["Phrase dite à voix haute",2],["Étape de la séance finie",5],["Séance complète",15],["Histoire lue ou émission écoutée",5],["Quête du jour","10 à 25"],["Succès débloqué",25],["Palier de série (3, 7, 14, 30… jours)","× 3 le nombre de jours"]];
-function earned(){let n=0;const g=preset();
+let ECACHE=null;function earned(){if(ECACHE&&Date.now()-ECACHE.t<700)return ECACHE.v;const v=earnedRaw();ECACHE={t:Date.now(),v};return v}
+function earnedRaw(){let n=0;const g=preset();
   const dbl=(S.shop&&S.shop.dbl)||{};
   for(const d in S.log){const L=S.log[d];let m=Math.max(0,(L[0]||0)-(L[1]||0))+2*(L[7]||0);
     if((L[2]||0)>=g[0]*6e4)m+=5;if((L[5]||0)>=g[1]*6e4)m+=5;if((L[6]||0)>=g[2]*6e4||(L[7]||0)>=SP_N)m+=5;if(L[8])m+=15;
@@ -378,6 +379,7 @@ function vRoom(s){s.tabr=s.tabr||"shop";const o=shop(),L=level(),bal=balance(),W
   }else if(s.tabr==="wear"){
     const mine=SHOP.filter(x=>o.own[x[0]]&&x[1]!=="item");
     body=mine.length?Object.keys(SLOTS).filter(sl=>mine.some(x=>x[1]===sl)).map(sl=>`<section><h2><span class="ko">${SLOTS[sl][0]}</span> · ${SLOTS[sl][1]}</h2><div class="wearg">${mine.filter(x=>x[1]===sl).map(it=>`<button class="witem${(sl==="deco"?o.deco[it[0]]:W[sl]===it[0])?" on":""}" data-wear="${it[0]}">${pvOf(it,64)}<span class="ko">${it[2]}</span></button>`).join("")}</div></section>`).join(""):`<p class="intro">Ta garde-robe est vide. Gagne des ${COIN} 엽전 en révisant, puis passe à la boutique.</p>`;
+  }else if(s.tabr==="evo"){body=evoTab();
   }else if(s.tabr==="col"){
     const cos=SHOP.filter(x=>x[1]!=="item"),ownN=cos.filter(x=>o.own[x[0]]).length;
     body=`<section><h2><span class="ko">도감</span> · Collection ${ownN} / ${cos.length}</h2><div class="panel"><span class="pb big"><i style="width:${100*ownN/cos.length}%"></i></span>
@@ -395,7 +397,7 @@ function vRoom(s){s.tabr=s.tabr||"shop";const o=shop(),L=level(),bal=balance(),W
    <div class="stage">${heroBgFor(prev.bg)}${decoHTML(s.try&&ITEM[s.try][1]==="deco"?s.try:null)}${kkachi(s.cheer?"cheer":"idle",170,prev)}${s.try?`<p class="trying">Essai : ${ITEM[s.try][2]} · <button class="mini" data-try="">Enlever</button></p>`:""}</div>
    <h1 style="word-break:keep-all">까치의 방<small>La chambre de 까치 · Tes ${COIN} 엽전 (pièces anciennes) s'achètent en révisant. Touche un objet pour l'essayer.</small></h1>
    <div class="roomstats"><div><b>${COIN} ${bal}</b><span>엽전 · pièces</span></div><div><b>Nv ${L.lv}</b><span class="pb"><i style="width:${Math.round(L.p*100)}%"></i></span><small>encore ${L.next} ${COIN} gagnés pour le niveau ${L.lv+1}</small></div><div><b>🔥 ${streak()}</b><span>série · record ${bestStreak()}${fzLeft()>0?` · 🧊 ${fzLeft()}`:""}</span></div></div>
-   <div class="chips rtabs">${tab("shop","상점","Boutique")}${tab("wear","옷장","Garde-robe")}${tab("col","도감","Collection")}${tab("quests","퀘스트","Quêtes")}${tab("ach","업적","Succès")}</div>
+   <div class="chips rtabs">${tab("shop","상점","Boutique")}${tab("wear","옷장","Garde-robe")}${tab("evo","진화","Évolution")}${tab("col","도감","Collection")}${tab("quests","퀘스트","Quêtes")}${tab("ach","업적","Succès")}</div>
    ${body}</div>`;
   s.cheer=0}
 const USE={title:["Afficher","Affiché"],theme:["Appliquer","Appliqué"],deco:["Placer","Placé"],dance:["Choisir","Choisie"],bg:["Mettre","En place"]};
@@ -444,3 +446,63 @@ function coinTick(){if(!S||!S.log)return;const b=balance(),d=dstr(today()),qd=qu
   LASTB=b}
 setInterval(coinTick,1200);
 shop();applyFreeze();applyTheme();setInterval(applyTheme,3000);
+
+/* ---------- 진화 · niveaux et évolutions de 까치 (comme dans Pokémon) ----------
+   Le niveau vient des 엽전 gagnés (jamais des dépensés). Chaque niveau offre un objet surprise ;
+   à certains niveaux, 까치 évolue : séquence qui clignote, bouton pour l'annuler, puis la nouvelle forme. */
+const STAGES=[
+ ["egg",1,"까치 알","L'œuf de 까치","Il frémit quand tu révises. Encore un peu de travail et il va éclore !"],
+ ["baby",2,"아기 까치","Bébé pie","Toute ronde, de grands yeux, une queue minuscule : elle apprend ses premiers mots avec toi."],
+ ["adult",4,"까치","La pie","La pie coréenne, oiseau des bonnes nouvelles : quand elle chante devant la maison, un invité ou une bonne nouvelle arrive."],
+ ["swift",8,"날쌘 까치","Pie agile","Une huppe, une longue queue aux reflets bleus : elle file entre les mots aussi vite que toi."],
+ ["lucky",13,"길조 까치","Pie porte-bonheur","Ses plumes s'ourlent d'or : 길조, l'oiseau de bon augure. Elle porte chance à tes révisions."],
+ ["ojak",20,"오작교 까치","Pie d'Ojakgyo","Dans la légende, les pies forment de leurs ailes le pont Ojakgyo pour réunir le Bouvier et la Tisserande à 칠석. Forme légendaire."]];
+const stageIdx=lv=>{let i=0;STAGES.forEach((s,j)=>{if(lv>=s[1])i=j});return i};
+function formOk(f){const i=STAGES.findIndex(s=>s[0]===f);return i>=0&&i<=stageIdx(level().lv)}
+function formNow(){const o=S.shop;if(o&&o.form&&formOk(o.form))return o.form;return STAGES[stageIdx(level().lv)][0]}
+const FORM_ART={
+ baby:{back:`<path class="kk-tail kfx" d="M33 82 q-11 4 -13 13 q9 -2 15 -7z"/>`,front:`<path class="kk-tail kfx" d="M67 21 q-2 -10 5 -8 q0 -7 6 -3 q2 5 -3 11z"/>`},
+ swift:{back:`<path class="kk-tail kfx" d="M34 84 C16 92 -2 104 -14 116 C4 112 20 104 38 94Z"/><path d="M30 89 C15 98 3 107 -8 115" stroke="#3d6fd6" stroke-width="3" fill="none" stroke-linecap="round"/>`,front:`<path class="kk-tail kfx" d="M63 23 q-9 -14 2 -19 q-1 8 5 12 q-1 -10 8 -13 q-4 9 -1 17z"/><path d="M38 80 C46 85 54 85 61 80" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`},
+ lucky:{back:`<path class="kk-tail kfx" d="M34 84 C14 94 -6 106 -18 120 C2 114 20 106 38 94Z"/><path d="M30 90 C12 100 -2 110 -12 118" stroke="#f6c84c" stroke-width="3.2" fill="none" stroke-linecap="round"/>`,front:`<path class="kk-tail kfx" d="M63 23 q-9 -14 2 -19 q-1 8 5 12 q-1 -10 8 -13 q-4 9 -1 17z"/><circle cx="66" cy="5" r="2.4" fill="#f6c84c"/><circle cx="78" cy="7" r="2.2" fill="#f6c84c"/><path d="M37 81 C45 87 55 87 62 81" stroke="#f6c84c" stroke-width="3.4" fill="none" stroke-linecap="round"/><text x="6" y="40" class="kk-spark">✦</text><text x="100" y="92" class="kk-spark kk-s2">✦</text>`},
+ ojak:{back:`<path class="kk-tail kfx" d="M34 84 C8 94 -14 106 -26 122 C-2 116 18 106 38 94Z"/>${[[-14,112],[-2,106],[10,100],[22,94],[-20,118]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#fff6c9" class="kw-tw"/>`).join("")}`,front:`<ellipse cx="72" cy="-3" rx="15" ry="4.2" fill="none" stroke="#ffe27a" stroke-width="2.6" class="kk-halo"/><path class="kk-tail kfx" d="M63 23 q-9 -14 2 -19 q-1 8 5 12 q-1 -10 8 -13 q-4 9 -1 17z"/>${[[46,66],[54,76],[44,80],[58,64],[50,86]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.3" fill="#fff6c9"/>`).join("")}<path d="M37 81 C45 87 55 87 62 81" stroke="#ffe27a" stroke-width="3" fill="none" stroke-linecap="round"/>`}};
+function formArt(F,p){return (FORM_ART[F]&&FORM_ART[F][p])||""}
+
+/* ---- surveillance : montée de niveau, puis évolution ---- */
+const BUSY=["study","speak","story","pod","topik","step","exam","dictee","quiz"];
+function progressCheck(){if(!S||!S.shop)return;const o=shop(),L=level().lv,si=stageIdx(L);
+  if(o.seenLv==null){o.seenLv=L;o.seenSt=si;save();return}
+  if(BUSY.includes(cur().v)||document.querySelector(".evo"))return;
+  if(L>o.seenLv){showLevelUp(o.seenLv,L);return}
+  if(si>(o.seenSt||0)){showEvolution(o.seenSt||0,si)}}
+function evoBox(html){const d=document.createElement("div");d.className="evo";d.innerHTML=html;document.body.appendChild(d);return d}
+function showLevelUp(from,to){const o=shop();o.lvb=o.lvb||{};const got=[];
+  for(let lv=from+1;lv<=to;lv++){if(o.lvb[lv])continue;const pool=boxPool();if(!pool.length)break;const w=pool[Math.floor(Math.random()*pool.length)];o.own[w[0]]=Date.now();o.boxed[w[0]]=1;o.lvb[lv]=w[0];got.push(w)}
+  o.seenLv=to;save();
+  const d=evoBox(`<div class="evocard lvup"><div class="lvnum"><span>Nv</span><b>${to}</b></div><h2 class="ko">레벨 업!</h2><p>Niveau ${from} → ${to}</p>
+   ${got.length?`<p class="count">${got.length>1?"Cadeaux":"Cadeau"} de niveau :</p><div class="lvgifts">${got.map(w=>`<div>${pvOf(w,64)}<b class="ko">${w[2]}</b><small>${w[3]}</small></div>`).join("")}</div>`:""}
+   ${STAGES.find(s=>s[1]>to)?`<p class="count">Prochaine évolution au niveau ${STAGES.find(s=>s[1]>to)[1]}.</p>`:""}
+   <button class="btn big" data-evo="ok">계속 · Continuer</button></div>`);
+  sfx("fanfare");confetti(120);
+  d.querySelector("[data-evo]").onclick=()=>{d.remove();LASTB=balance();if(cur().v==="accueil"||cur().v==="room"){cur().keepScroll=true;render();cur().keepScroll=false}setTimeout(progressCheck,400)}}
+function showEvolution(fi,ti){const o=shop(),A=STAGES[fi],B=STAGES[ti];o.seenSt=ti;save();
+  const d=evoBox(`<div class="evocard evostage"><p class="evotxt ko">어? 까치의 모습이…!</p><p class="count evosub">Quoi ? 까치 est en train de changer…</p>
+   <div class="evostage2"><div class="evoA">${kkachi("idle",170,{form:A[0]})}</div><div class="evoB">${kkachi("idle",170,{form:B[0]})}</div></div>
+   <button class="btn ghost" data-evo="stop">✋ 멈춰! · Arrêter l'évolution</button></div>`);
+  sfx("streak");let stopped=false;
+  const done=()=>{if(stopped)return;d.querySelector(".evocard").classList.add("revealed");
+    d.querySelector(".evocard").innerHTML=`<div class="evoreveal">${kkachi("cheer",190,{form:B[0]})}</div><h2 class="ko">축하해요!</h2><p class="evotxt ko">까치가 ${B[2]}(으)로 진화했어요!</p><p>까치 a évolué en <b>${B[3]}</b>.</p><p class="count">${B[4]}</p><button class="btn big" data-evo="ok">와! · Génial</button>`;
+    sfx("fanfare");confetti(180);d.querySelector('[data-evo="ok"]').onclick=()=>{d.remove();if(o.form)delete o.form;o.wu=Date.now();save();render()}};
+  d.querySelector('[data-evo="stop"]').onclick=()=>{stopped=true;o.form=A[0];o.wu=Date.now();save();
+    d.querySelector(".evocard").innerHTML=`${kkachi("idle",150,{form:A[0]})}<p class="evotxt ko">까치의 진화가 멈췄어요…</p><p class="count">까치 garde sa forme « ${A[3]} ». Tu pourras la faire évoluer quand tu veux dans sa chambre, onglet 진화.</p><button class="btn big" data-evo="ok">알겠어요 · D'accord</button>`;
+    d.querySelector('[data-evo="ok"]').onclick=()=>{d.remove();render()}};
+  setTimeout(done,4600)}
+setInterval(progressCheck,1500);
+
+/* ---- onglet 진화 de la chambre ---- */
+function evoTab(){const o=shop(),L=level(),si=stageIdx(L.lv),cf=formNow();
+  return `<section class="lvcard"><div class="lvnum"><span>Nv</span><b>${L.lv}</b></div><div><b>${STAGES[si][2]} · ${STAGES[si][3]}</b><span class="pb"><i style="width:${Math.round(L.p*100)}%"></i></span><small>${L.xp} ${COIN} gagnés au total · encore ${L.next} pour le niveau ${L.lv+1}${STAGES[si+1]?` · évolution au niveau ${STAGES[si+1][1]}`:" · forme légendaire atteinte"}</small></div></section>
+  <section><h2><span class="ko">진화</span> · La lignée de 까치</h2><div class="evochain">${STAGES.map((s,i)=>{const ok=i<=si;return `${i?`<span class="evoarrow">›</span>`:""}<div class="evoc${ok?"":" locked"}${cf===s[0]?" cur":""}"><div class="evopv">${kkachi("idle",88,{form:s[0]})}</div><b class="ko">${ok?s[2]:"???"}</b><small>${ok?s[3]:"Mystère"} · Nv ${s[1]}</small>${ok?(cf===s[0]?`<span class="tagok">✓ forme actuelle</span>`:`<button class="mini" data-form="${s[0]}">이 모습으로 · Choisir</button>`):""}</div>`}).join("")}</div>
+  ${o.form?`<p class="count">까치 garde volontairement une forme plus ancienne. <button class="mini" data-form="">Forme naturelle (la plus évoluée)</button></p>`:""}</section>
+  <section><h2><span class="ko">레벨 보상</span> · Cadeaux de niveau</h2><p class="count">Chaque nouveau niveau t'offre un objet surprise de la boutique. Niveaux d'évolution : ${STAGES.slice(1).map(s=>`${s[1]} (${s[2]})`).join(", ")}.</p>
+  ${Object.keys(o.lvb||{}).length?`<div class="wearg">${Object.entries(o.lvb).map(([lv,id])=>ITEM[id]?`<div class="witem"><small>Nv ${lv}</small>${pvOf(ITEM[id],56)}<span class="ko">${ITEM[id][2]}</span></div>`:"").join("")}</div>`:""}</section>`}
+document.addEventListener("click",e=>{const f=e.target.closest("[data-form]");if(!f||cur().v!=="room")return;e.stopPropagation();const o=shop();if(f.dataset.form)o.form=f.dataset.form;else delete o.form;o.wu=Date.now();save();sfx("streak");cur().cheer=1;cur().keepScroll=true;render();cur().keepScroll=false},true);

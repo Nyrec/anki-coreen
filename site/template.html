@@ -715,6 +715,38 @@ body.th-royal{--jjok:#5b2a86;--jjok-soft:#efe5f7;--chija:#d4a72c;--a1:#b3122f}
  .giftbtn.opening .gbox{animation:gopen .7s ease-in forwards}@keyframes gopen{40%{transform:scale(1.4) rotate(-10deg)}100%{transform:scale(0) rotate(30deg);opacity:0}}
  .dealbox{animation:dealglow 2.6s ease-in-out infinite}@keyframes dealglow{50%{box-shadow:0 0 0 5px color-mix(in srgb,#ff7a3d 25%,transparent)}}
 }
+
+/* ---- évolutions et niveaux ---- */
+.form-baby .kk-tail:not(.kfx){display:none}.form-baby .kk-eye{transform:scale(1.28);transform-origin:80px 37px}
+.kkachi.form-ojak:not([class*="skin-"]) .kk-dark,.kkachi.form-ojak:not([class*="skin-"]) .kk-tail{fill:#22195a}.kkachi.form-ojak:not([class*="skin-"]) .kk-wing{fill:#6b5bd6}
+.kkachi.form-ojak svg{filter:drop-shadow(0 0 6px rgba(255,226,122,.55))!important}.kkachi.form-lucky svg{filter:drop-shadow(0 0 4px rgba(246,200,76,.6))!important}
+.evo{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(6,10,24,.86);backdrop-filter:blur(3px);padding:16px}
+.evocard{width:min(440px,100%);text-align:center;color:#fff}.evocard .count{color:rgba(255,255,255,.75)}
+.evotxt{font-size:22px;font-weight:700;margin:6px 0}
+.evostage2{position:relative;height:200px;display:grid;place-items:center;margin:10px 0 16px}.evostage2>div{position:absolute}
+.evostage2 .evoA svg,.evostage2 .evoB svg{filter:brightness(0) invert(1) drop-shadow(0 0 12px #fff)!important}
+.evo .btn.ghost{color:#fff;border-color:rgba(255,255,255,.6)}
+.lvup .lvnum,.lvcard .lvnum{width:96px;height:96px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;align-content:center;background:radial-gradient(circle at 35% 30%,#ffe9a8,#f2b33d 55%,#c48a00);color:#4a2f00;box-shadow:0 0 0 6px rgba(246,200,76,.3)}
+.lvnum span{font-size:13px;font-weight:700;margin-bottom:-6px}.lvnum b{font:800 40px/1 var(--ko)}
+.lvup h2{font-size:34px;margin:4px 0;color:#ffe27a}.lvgifts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px 0 12px}
+.lvgifts>div{background:rgba(255,255,255,.1);border-radius:14px;padding:6px 8px;width:110px}.lvgifts b{display:block}.lvgifts small{font-size:11px;opacity:.8}.lvgifts .bgprev{height:64px}
+.evoreveal{margin:0 auto}.evocard.revealed h2{font-size:34px;color:#ffe27a;margin:4px 0}
+.lvcard{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.lvcard .lvnum{width:74px;height:74px;margin:0;flex:none}.lvcard .lvnum b{font-size:30px}.lvcard>div:last-child{flex:1}.lvcard .pb{display:block;height:10px;border-radius:5px;background:var(--line);margin:6px 0 4px;overflow:hidden}.lvcard .pb i{display:block;height:100%;background:var(--chija)}.lvcard small{font-size:12px;color:var(--muted)}
+.evochain{display:flex;align-items:center;gap:4px;overflow-x:auto;padding:4px 2px 10px}
+.evoc{flex:none;width:118px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 6px}
+.evoc .evopv{background:var(--jjok-soft);border-radius:12px;width:100%;display:grid;place-items:center}.evoc small{font-size:11px;color:var(--muted)}.evoc.cur{border-color:var(--a1);box-shadow:0 0 0 2px color-mix(in srgb,var(--a1) 40%,transparent)}
+.evoc.locked .evopv svg{filter:brightness(0) opacity(.35)!important}.evoarrow{color:var(--muted);font-size:22px;flex:none}
+@media (prefers-reduced-motion:no-preference){
+ .form-egg.kk-idle .kk-b{animation:eggw 2.6s ease-in-out infinite;transform-origin:60px 106px}@keyframes eggw{0%,70%,100%{transform:none}76%{transform:rotate(-7deg)}84%{transform:rotate(6deg)}92%{transform:rotate(-3deg)}}
+ .kk-halo{animation:halo 2.4s ease-in-out infinite}@keyframes halo{50%{transform:translateY(-2px);opacity:.7}}
+ .evoA{animation:evoA 4.4s ease-in both}.evoB{animation:evoB 4.4s ease-in both}
+ @keyframes evoA{0%,8%{opacity:1}14%{opacity:0}22%{opacity:1}30%{opacity:0}36%{opacity:1}42%{opacity:0}46%{opacity:1}50%{opacity:0}53%{opacity:1}56%{opacity:0}59%{opacity:1}62%{opacity:0}64%{opacity:1}66%,100%{opacity:0}}
+ @keyframes evoB{0%,8%{opacity:0}14%{opacity:1}22%{opacity:0}30%{opacity:1}36%{opacity:0}42%{opacity:1}46%{opacity:0}50%{opacity:1}53%{opacity:0}56%{opacity:1}59%{opacity:0}62%{opacity:1}64%{opacity:0}66%,100%{opacity:1;transform:scale(1.08)}}
+ .evostage2{animation:evoglow 4.4s ease-in both}@keyframes evoglow{80%{filter:brightness(1)}92%{filter:brightness(3)}100%{filter:brightness(1)}}
+ .evoreveal .kkachi{animation:popin .7s cubic-bezier(.2,1.6,.4,1) both}
+ .lvup .lvnum{animation:popin .8s cubic-bezier(.2,1.8,.4,1) both}
+}
 </style>
 </head>
 <body>

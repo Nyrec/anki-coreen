@@ -215,11 +215,21 @@ document.addEventListener("click",e=>{const g=e.target.closest("[data-blkgo]");i
 /* ---------- 까치 · la pie, mascotte du site ----------
    En Corée, la pie (까치) annonce une bonne nouvelle. Elle accueille, encourage, fête les étapes et s'endort si on l'oublie. */
 function kkachi(state,size,wear){const sz=size||96,sleep=state==="sleep",W=wear||(typeof kkWearNow==="function"?kkWearNow():{}),KW=s=>typeof kkW==="function"?kkW(W,s):"";
-  return `<span class="kkachi kk-${state||"idle"}${W.skin?" skin-"+W.skin:""}" style="--s:${sz}px" data-act="kk" role="img" aria-label="까치, la pie">
+  const F=W.form||(typeof formNow==="function"?formNow():"adult"),FX=p=>typeof formArt==="function"?formArt(F,p):"";
+  if(F==="egg")return `<span class="kkachi kk-${state||"idle"} form-egg" style="--s:${sz}px" data-act="kk" role="img" aria-label="L'œuf de 까치">
+  <svg viewBox="0 0 120 120" width="${sz}" height="${sz}" aria-hidden="true"><ellipse cx="60" cy="112" rx="26" ry="4" class="kk-sh"/>${KW("seat")}
+   <g class="kk-b"><ellipse cx="60" cy="70" rx="29" ry="38" fill="#dfeee0" stroke="#b9d3bb" stroke-width="2"/>
+    ${[[48,50,5,3],[70,44,4,2.6],[64,88,6,3.4],[44,80,3.6,2.4],[78,70,4.4,2.8],[56,64,2.6,1.8]].map(([x,y,a,b])=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="#8a6a4a" opacity=".55"/>`).join("")}
+    <path d="M38 58 l7 -6 6 7 7 -8 6 7 7 -7 6 6 7 -5" stroke="#6d5a43" stroke-width="2" fill="none" stroke-linejoin="round"/>
+    ${sleep?"":`<g class="kk-eye"><circle cx="52" cy="66" r="4" fill="#141a26"/><circle cx="53.4" cy="64.8" r="1.2" fill="#fff"/><circle cx="68" cy="66" r="4" fill="#141a26"/><circle cx="69.4" cy="64.8" r="1.2" fill="#fff"/></g>`}
+    <circle cx="47" cy="73" r="3" fill="#ff8fa3" opacity=".6"/><circle cx="73" cy="73" r="3" fill="#ff8fa3" opacity=".6"/></g>
+   ${KW("pet")}${KW("aura")}${sleep?`<text x="92" y="24" class="kk-z">z</text>`:""}</svg></span>`;
+  return `<span class="kkachi kk-${state||"idle"}${W.skin?" skin-"+W.skin:""} form-${F}" style="--s:${sz}px" data-act="kk" role="img" aria-label="까치, la pie">
   <svg viewBox="0 0 120 120" width="${sz}" height="${sz}" aria-hidden="true">
    <ellipse cx="60" cy="112" rx="30" ry="4" class="kk-sh"/>
    ${KW("seat")}
    <g class="kk-b">
+    ${FX("back")}
     <path class="kk-tail" d="M36 78 C20 86 8 96 2 112 C14 106 26 100 40 90 Z"/>
     <ellipse cx="60" cy="74" rx="31" ry="28" class="kk-dark"/>
     <ellipse cx="68" cy="82" rx="19" ry="17" fill="#fff"/>
@@ -231,7 +241,7 @@ function kkachi(state,size,wear){const sz=size||96,sleep=state==="sleep",W=wear|
      :`<g class="kk-eye"><circle cx="79" cy="37" r="6.5" fill="#fff"/><circle cx="80.5" cy="37.5" r="3.6" fill="#141a26"/><circle cx="82" cy="35.8" r="1.3" fill="#fff"/></g>`}
     <circle cx="84" cy="48" r="3.6" fill="#ff8fa3" opacity=".7"/>
     <path d="M90 41 L103 45 L90 49 Z" fill="#2b2f3a"/>
-    ${sleep?"":KW("eyes")}${KW("head")}
+    ${FX("front")}${sleep?"":KW("eyes")}${KW("head")}
     <path d="M54 100 v8 M66 100 v8 M51 108 h7 M63 108 h7" stroke="#e9a20f" stroke-width="3" stroke-linecap="round"/>
     ${KW("hand")}
    </g>
