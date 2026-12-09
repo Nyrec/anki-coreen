@@ -39,6 +39,7 @@ document.addEventListener("visibilitychange",()=>{if(!TR)return;
 /* ---- hooks appelés par render() ---- */
 function seanceBefore(){trackFlush();if(BANNER){clearInterval(BANNER.iv);BANNER=null}const o=$("#nxban");if(o)o.remove()}
 function seanceAfter(s){
+  if(!s.keepScroll&&!calm()){const v=$("#view");v.classList.remove("vin");void v.offsetWidth;v.classList.add("vin")}
   if(s.v==="story"||s.v==="pod")trackStart(1);else if(s.v==="speak")trackStart(2);else trackStop();
   pill();celebrate();
 }
@@ -68,7 +69,7 @@ function storyTarget(){const t=today(),nextS=STORIES.find(x=>!isRead(x.id)),next
 // Étape b terminée : petit écran de fête, puis l'étape suivante s'ouvre toute seule.
 function afterBlock(b){const n=firstUndone();stack=[{v:"accueil"},{v:"step",from:b,next:n==null?3:n}];render()}
 function vStep(s){const n=s.next,last=n===3,B=BLK[s.from];
-  $("#view").innerHTML=`<div class="stepscr" style="--c:${B.col}"><div class="bigic pop">${B.ic}</div>
+  $("#view").innerHTML=`<div class="stepscr" style="--c:${B.col}">${kkachi("cheer",130)}
   <h1>${["카드 끝!","잘 읽었어요!","잘 말했어요!"][s.from]}<small>${["Étape cartes terminée","Étape histoire terminée","Étape parler terminée"][s.from]}</small></h1>
   <div class="trail">${[0,1,2].map(i=>`<span class="${blkDone(i)?"on":""}${i===n?" nx":""}" style="--c:${BLK[i].col}">${BLK[i].ic}</span>`).join("<b>›</b>")}</div>
   ${last?`<p class="intro">La séance est presque bouclée…</p>`:`<p class="intro">다음 · À suivre : <b>${BLK[n].ic} ${BLK[n].ko} · ${BLK[n].fr}</b> (${preset()[n]} min)</p>`}
@@ -81,7 +82,7 @@ function vFinale(s){
   FLOW=null;const sk=streak(),best=bestStreak(),mile=MILES.includes(sk)?sk:0;
   const tot=[0,1,2].reduce((x,b)=>x+Math.min(blkMs(b),blkGoal(b)*2),0);
   const t=today(),dow=(new Date(t*DAY).getUTCDay()+6)%7,wk="월화수목금토일".split("").map((d,i)=>{const n=t-dow+i,l=S.log[dstr(n)];return `<span class="wd${activeDay(l)?" on":""}${l&&l[8]?" gold":""}${i===dow?" now":""}${n>t?" fut":""}"><i></i>${d}</span>`}).join("");
-  $("#view").innerHTML=`<div class="finale"><div class="flame">🔥</div><div class="sknum" id="skn">${first&&sk>1?sk-1:sk}</div>
+  $("#view").innerHTML=`<div class="finale">${kkachi("cheer",140)}<div class="skline"><span class="flame">🔥</span><span class="sknum" id="skn">${first&&sk>1?sk-1:sk}</span></div>
   <h1>${sk>1?`${sk}일 연속!`:"오늘 목표 달성!"}<small>${sk>1?`${sk} jours d'affilée`:"Séance du jour bouclée"} · ${Math.round(tot/6e4)} min de coréen</small></h1>
   ${mile?`<div class="badge pop">🏅 ${mile}일 · Palier des ${mile} jours !</div>`:""}
   <div class="week big">${wk}</div>
@@ -162,7 +163,7 @@ document.addEventListener("click",e=>{const t=e.target,s=cur();
 function seanceRings(){const rs=[34,25,16];
   const tot=[0,1,2].reduce((x,b)=>x+Math.min(blkMs(b),blkGoal(b)),0),goal=[0,1,2].reduce((x,b)=>x+blkGoal(b),0);
   return `<svg class="ring rings" viewBox="0 0 80 80" aria-hidden="true">${[0,1,2].map(b=>{const r=rs[b],C=2*Math.PI*r,f=blkDone(b)?1:Math.min(1,blkMs(b)/blkGoal(b));
-    return `<circle cx="40" cy="40" r="${r}" class="rbg"/><circle cx="40" cy="40" r="${r}" class="rfg" style="stroke:${BLK[b].col}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 40 40)"/>`}).join("")}
+    return `<circle cx="40" cy="40" r="${r}" class="rbg"/><circle cx="40" cy="40" r="${r}" class="rfg${cur().keepScroll?"":" grow"}" style="stroke:${BLK[b].col};--C:${C}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 40 40)"/>`}).join("")}
   <text x="40" y="45" text-anchor="middle">${dayDone()?"✓":Math.round(tot/6e4)+"′"}</text></svg>`}
 function seancePath(st){const fu=firstUndone();
   return `<section class="path"><h2><span class="ko">오늘의 세션</span> · Les ${BLK.length} étapes <b>${[0,1,2].filter(blkDone).length} / 3</b></h2>
@@ -171,3 +172,42 @@ function seancePath(st){const fu=firstUndone();
   <p class="count">Un bouton, trois étapes qui s'enchaînent : on consolide, on lit ou on écoute, puis on parle soi-même, ce qui ancre le plus. Chaque jour travaillé allume la flamme 🔥 ; la séance complète dore la journée.</p></section>`}
 document.addEventListener("click",e=>{const g=e.target.closest("[data-blkgo]");if(g){e.stopPropagation();FLOW={on:1};goBlock(+g.dataset.blkgo);return}
   const f=e.target.closest('[data-act="finale-show"]');if(f){e.stopPropagation();go({v:"finale",again:1});return}},true);
+
+/* ---------- 까치 · la pie, mascotte du site ----------
+   En Corée, la pie (까치) annonce une bonne nouvelle. Elle accueille, encourage, fête les étapes et s'endort si on l'oublie. */
+function kkachi(state,size){const sz=size||96,sleep=state==="sleep";
+  return `<span class="kkachi kk-${state||"idle"}" style="--s:${sz}px" data-act="kk" role="img" aria-label="까치, la pie">
+  <svg viewBox="0 0 120 120" width="${sz}" height="${sz}" aria-hidden="true">
+   <ellipse cx="60" cy="112" rx="30" ry="4" class="kk-sh"/>
+   <g class="kk-b">
+    <path class="kk-tail" d="M36 78 C20 86 8 96 2 112 C14 106 26 100 40 90 Z"/>
+    <ellipse cx="60" cy="74" rx="31" ry="28" class="kk-dark"/>
+    <ellipse cx="68" cy="82" rx="19" ry="17" fill="#fff"/>
+    <path class="kk-wing" d="M40 62 C52 54 66 60 66 74 C60 88 46 92 36 84 C32 76 34 68 40 62 Z"/>
+    <circle cx="72" cy="40" r="21" class="kk-dark"/>
+    ${sleep?`<path d="M72 38 q6 5 12 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+     :`<g class="kk-eye"><circle cx="79" cy="37" r="6.5" fill="#fff"/><circle cx="80.5" cy="37.5" r="3.6" fill="#141a26"/><circle cx="82" cy="35.8" r="1.3" fill="#fff"/></g>`}
+    <circle cx="84" cy="48" r="3.6" fill="#ff8fa3" opacity=".7"/>
+    <path d="M90 41 L103 45 L90 49 Z" fill="#2b2f3a"/>
+    <path d="M54 100 v8 M66 100 v8 M51 108 h7 M63 108 h7" stroke="#e9a20f" stroke-width="3" stroke-linecap="round"/>
+   </g>
+   ${sleep?`<text x="96" y="22" class="kk-z">z</text><text x="106" y="10" class="kk-z kk-z2">z</text>`:""}
+   ${state==="cheer"?`<text x="12" y="26" class="kk-spark">✦</text><text x="100" y="70" class="kk-spark kk-s2">✦</text>`:""}
+  </svg></span>`}
+function lastActiveGap(){let d=today()-1,n=0;while(n<60&&!activeDay(S.log[dstr(d)])){d--;n++}return n} // jours sans travail avant aujourd'hui
+function kkMood(){const L=logToday(),sk=streak(),fu=firstUndone(),gap=lastActiveGap();
+  if(dayDone())return ["cheer",sk>1?`${sk}일 연속! 최고예요`:"오늘 최고예요!",sk>1?`${sk} jours d'affilée. Tu gères !`:"Séance faite. À demain !"];
+  if(activeDay(L)||[0,1,2].some(b=>blkMs(b)>0))return ["idle","조금만 더 하면 돼요!",`Il reste ${BLK[fu].ic} ${BLK[fu].fr.toLowerCase()} et la journée est dorée.`];
+  if(gap>=2)return ["sleep","보고 싶었어요…",`${gap} jours sans coréen. ${S.cfg.dur} minutes et on repart.`];
+  if(sk>=2)return ["idle",`${sk}일 불꽃을 지켜요!`,`Ta série de ${sk} jours s'éteint ce soir si tu ne fais rien.`];
+  return ["idle","오늘도 같이 해요!",`${S.cfg.dur} minutes, trois étapes. On commence ?`]}
+const KK_TAP=[["화이팅!","Courage !"],["할 수 있어요!","Tu peux le faire !"],["천천히, 꾸준히!","Doucement, mais tous les jours !"],["한 문장만 더!","Encore une phrase !"],["좋아요!","J'adore !"],["까악!","Croâ ! (c'est « bonjour » chez les pies)"]];
+document.addEventListener("click",e=>{const k=e.target.closest('[data-act="kk"]');if(!k)return;e.stopPropagation();
+  k.classList.remove("kk-hop");void k.offsetWidth;k.classList.add("kk-hop");
+  const b=k.parentElement.querySelector(".kkbub");if(b){const [ko,fr]=KK_TAP[Math.floor(Math.random()*KK_TAP.length)];b.innerHTML=`<b class="ko">${ko}</b><span>${fr}</span>`;b.classList.remove("bubin");void b.offsetWidth;b.classList.add("bubin")}},true);
+function kkHello(){const [st,ko,fr]=kkMood();return `<div class="kkrow">${kkachi(st,92)}<div class="kkbub bubin"><b class="ko">${ko}</b><span>${fr}</span></div></div>`}
+
+/* ---- réaction à chaque réponse en révision : +1 qui s'envole, ou « on la reverra » ---- */
+function fx(ok){if(calm())return;const x=document.createElement("div");x.className="fx "+(ok?"fx-ok":"fx-no");
+  const s=cur(),c=s.combo||0;x.innerHTML=ok?`<b>✓</b> 맞아요${c>=3?` · 🔥${c}`:""}`:`↺ 다시 볼게요 · on la reverra`;document.body.appendChild(x);setTimeout(()=>x.remove(),1100);
+  const f=document.querySelector(".study .flash");if(f){f.classList.remove("hit-ok","hit-no");void f.offsetWidth;f.classList.add(ok?"hit-ok":"hit-no")}}
