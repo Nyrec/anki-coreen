@@ -42,6 +42,8 @@ document.addEventListener("visibilitychange",()=>{if(!TR)return;
 function seanceBefore(){trackFlush();if(BANNER){clearInterval(BANNER.iv);BANNER=null}const o=$("#nxban");if(o)o.remove()}
 function seanceAfter(s){
   if(!s.keepScroll&&!calm()){const v=$("#view");v.classList.remove("vin");void v.offsetWidth;v.classList.add("vin")}
+  // Carte retournée : petite rotation 3D (réponse à ton geste).
+  if(s.v==="study"&&s.rev&&!calm()){const key=(s.curK||"")+"|"+(s.done||0);if(s._flip!==key){s._flip=key;const f=document.querySelector(".study .flash");if(f){f.classList.add("flipin")}}}
   if(s.v==="story"||s.v==="pod")trackStart(1);else if(s.v==="speak")trackStart(2);else trackStop();
   pill();celebrate();
 }
@@ -247,3 +249,32 @@ function kkHello(){const [st,ko,fr]=kkMood();return `<div class="kkrow">${kkachi
 function fx(ok){const c0=cur().combo||0;sfx(ok?(c0>=5&&(c0%5===0)?"combo":"ok"):"no");if(calm())return;const x=document.createElement("div");x.className="fx "+(ok?"fx-ok":"fx-no");
   const s=cur(),c=s.combo||0;x.innerHTML=ok?`<b>✓</b> 맞아요${c>=3?` · 🔥${c}`:""}`:`↺ 다시 볼게요 · on la reverra`;document.body.appendChild(x);setTimeout(()=>x.remove(),1100);
   const f=document.querySelector(".study .flash");if(f){f.classList.remove("hit-ok","hit-no");void f.offsetWidth;f.classList.add(ok?"hit-ok":"hit-no")}}
+
+/* ---------- accueil : la séance comme un chemin (« 오늘의 길 ») ----------
+   Trois étapes + l'arrivée, posées en zigzag sur un sentier. La pie se tient près de l'étape en cours.
+   Les tronçons déjà parcourus se dessinent en plein, l'étape en cours respire, l'arrivée s'allume quand tout est fait. */
+function seanceHero(st){
+  const fu=firstUndone(),done=dayDone(),cur0=done?3:(fu==null?3:fu);
+  const P=[[26,20],[72,43],[28,66],[62,90]]; // positions en % (x, y) des 4 arrêts
+  const W=100,H=100,pt=i=>[P[i][0],P[i][1]];
+  const seg=i=>{const [x1,y1]=pt(i),[x2,y2]=pt(i+1),my=(y1+y2)/2;return `M${x1} ${y1} C${x1} ${my}, ${x2} ${my}, ${x2} ${y2}`};
+  const sub=b=>b===0?(catchingUp()?`${dueAll()} en retard`:`${st.due} à revoir · ${st.newToday} nouv.`):b===1?(()=>{const g=storyTarget();return g.v==="story"?"📖 "+esc(STORIES.find(y=>y.id===g.id).ko):"🎧 "+esc(PODCASTS.find(y=>y.id===g.id).ko)})():`${SP_N} phrases`;
+  const node=b=>{const ok=blkDone(b),f=ok?1:Math.min(1,blkMs(b)/blkGoal(b)),r=40,C=2*Math.PI*r,state=ok?"done":b===cur0?"now":b<cur0?"done":"later";
+    return `<button class="pn pn-${state}" data-blkgo="${b}" style="left:${P[b][0]}%;top:${P[b][1]}%;--c:${BLK[b].col}">
+     <svg viewBox="0 0 96 96" class="pnr"><circle cx="48" cy="48" r="${r}" class="pnbg"/><circle cx="48" cy="48" r="${r}" class="pnfg" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 48 48)"/></svg>
+     <span class="pni">${ok?"✓":BLK[b].ic}</span>
+     <span class="pnl ${P[b][0]>50?"l":"r"}"><b class="ko">${BLK[b].ko}</b><small>${ok?"fait":Math.floor(blkMs(b)/6e4)+" / "+preset()[b]+" min"}</small><em>${sub(b)}</em></span></button>`};
+  const sk=streak(),[mood,ko,fr]=kkMood(),kp=P[Math.min(cur0,3)],kx=kp[0]+9;
+  const t=today(),dow=(new Date(t*DAY).getUTCDay()+6)%7;
+  const wk="월화수목금토일".split("").map((d,i)=>{const n=t-dow+i,l=S.log[dstr(n)];return `<span class="wf${activeDay(l)?" on":""}${l&&l[8]?" gold":""}${i===dow?" now":""}${n>t?" fut":""}"><i>${l&&l[8]?"⭐":activeDay(l)?"🔥":""}</i>${d}</span>`}).join("");
+  return `<section class="hero hero2">
+   <div class="h2head"><div><span class="ko">${done?"오늘 목표 달성":"오늘의 세션"}</span><b>${done?"Séance faite ✓":`Ta séance · ${S.cfg.dur} min`}</b></div><div class="wks">${wk}</div></div>
+   <div class="kkb bubin"><b class="ko">${ko}</b><span>${fr}</span></div>
+   <div class="trail2">
+    <svg class="tpath" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${[0,1,2].map(i=>`<path d="${seg(i)}" class="tp-bg"/>`).join("")}${[0,1,2].map(i=>i<cur0?`<path d="${seg(i)}" class="tp-on${cur().keepScroll?"":" draw"}" pathLength="1" style="animation-delay:${.25+i*.35}s"/>`:"").join("")}</svg>
+    ${[0,1,2].map(node).join("")}
+    <button class="pn pn-goal${done?" lit":""}" data-act="${done?"finale-show":"seance"}" style="left:${P[3][0]}%;top:${P[3][1]}%"><span class="pni">${done?"🏆":"🔥"}</span><span class="pnl l"><b class="ko">${done?"끝!":"도착"}</b><small>${done?`${sk} jour${sk>1?"s":""} d'affilée`:"la journée dorée"}</small></span></button>
+    <div class="kkpos" style="left:${kx}%;top:calc(${kp[1]}% - 44px)">${kkachi(mood,64)}</div>
+   </div>
+   ${done?`<button class="btn big" data-act="cards-more">카드 더 · Encore des cartes</button>`:`<button class="btn big seancebtn" data-act="seance">▶ ${[0,1,2].some(b=>blkMs(b)>0)?"계속하기 · Continuer":"시작하기 · Commencer"}<small>${BLK[cur0]?BLK[cur0].ic+" "+BLK[cur0].fr:""}</small></button>`}
+  </section>`}
