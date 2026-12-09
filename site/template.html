@@ -1262,6 +1262,7 @@ let tsx=null,tsy=null;
 document.addEventListener("touchstart",e=>{const f=e.target.closest&&e.target.closest(".flash");if(f&&cur().v==="study"&&cur().rev){tsx=e.touches[0].clientX;tsy=e.touches[0].clientY}else tsx=null},{passive:true});
 document.addEventListener("touchend",e=>{if(tsx==null)return;const dx=e.changedTouches[0].clientX-tsx,dy=e.changedTouches[0].clientY-tsy;tsx=null;if(Math.abs(dx)>80&&Math.abs(dx)>2*Math.abs(dy)){const b=document.querySelector(dx>0?'[data-grade="3"]':'[data-grade="1"]');if(b)b.click()}},{passive:true});
 /*PRATIQUE*/
+/*SFXDATA*/
 /*SEANCE*/
 /*BRAIN*/
 const start=(location.hash||"").slice(1);

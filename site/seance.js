@@ -127,11 +127,17 @@ const SFX={
   chirp:()=>{tone(2400,0,.07,{v:.08,to:3400});tone(2600,.09,.06,{v:.07,to:3800});tone(2200,.18,.1,{v:.06,to:3200})},
   rec:()=>tone(660,0,.08,{type:"sine",v:.08}),
   next:()=>{tone(523,0,.08,{type:"triangle",v:.07});tone(784,.06,.12,{type:"triangle",v:.07})}};
-function sfx(n){if(!sfxOn()||!SFX[n])return;try{SFX[n]()}catch(e){}}
+// Vrais échantillons (gayageum, marimba, cloches, bois, gazouillis) générés par site/sfx_gen.py ; les bips ci-dessus ne servent que de secours.
+const SFXBUF={};let sfxLoading=null;
+function sfxLoad(){const a=ac();if(!a||sfxLoading||typeof SFXDATA==="undefined")return sfxLoading;
+  sfxLoading=Promise.all(Object.keys(SFXDATA).map(k=>{const bin=atob(SFXDATA[k]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    return new Promise(r=>{try{const pr=a.decodeAudioData(u.buffer,b=>{SFXBUF[k]=b;r()},()=>r());if(pr&&pr.catch)pr.catch(()=>r())}catch(e){r()}})}));return sfxLoading}
+function playBuf(n){const a=ac(),b=SFXBUF[n];if(!a||!b)return false;const s=a.createBufferSource(),g=a.createGain();g.gain.value=(S.cfg.sfxv||1)*.9;s.buffer=b;s.connect(g).connect(a.destination);s.start();return true}
+function sfx(n){if(!sfxOn())return;try{if(playBuf(n))return;sfxLoad();if(n!=="tap"&&SFX[n])SFX[n]()}catch(e){}}
 function chime(big){sfx(big?"fanfare":"step")}
 // Petit « tic » sur les boutons (pas sur les réponses, qui ont leur propre son).
 // iPhone / iPad : Safari n'autorise le son qu'au relâchement du doigt (touchend, click) : on « débloque » l'audio à ce moment-là.
-function unlockAudio(){const a=ac();if(!a||a._ok)return;try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0);if(a.state==="running")a._ok=1}catch(e){}}
+function unlockAudio(){const a=ac();if(a)sfxLoad();if(!a||a._ok)return;try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0);if(a.state==="running")a._ok=1}catch(e){}}
 ["touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
 try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){} // se mélange à ta musique, respecte le mode silencieux
 document.addEventListener("click",e=>{const b=e.target.closest("button,a.btn,.cover,.tile,.rowbtn");if(!b||b.disabled)return;
