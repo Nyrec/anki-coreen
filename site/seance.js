@@ -88,7 +88,7 @@ function vFinale(s){
   <div class="week big">${wk}</div>
   <p class="count">Record : ${best} jour${best>1?"s":""} d'affilée. ${sk>=best&&sk>1?"Tu es en train de le battre !":best>sk?`Encore ${best-sk+1} jour${best-sk+1>1?"s":""} pour le battre.`:""}</p>
   <div class="actions"><button class="btn big" data-act="back">홈으로 · Accueil</button><button class="btn ghost" data-act="cards-more">카드 더 · Encore des cartes</button></div></div>`;
-  if(first||s.again){confetti(mile?160:110);chime(1);if(first&&sk>1)setTimeout(()=>{const e=$("#skn");if(e){e.textContent=sk;e.classList.add("bump")}},900)}
+  if(first||s.again){confetti(mile?160:110);chime(1);if(first&&sk>1)setTimeout(()=>{const e=$("#skn");if(e){e.textContent=sk;e.classList.add("bump");sfx("streak")}},900)}
   s.again=0;markCel(7)}
 
 /* ---- étape finie hors séance (ou pendant une histoire) : bandeau avec passage automatique ---- */
@@ -109,7 +109,29 @@ const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function confetti(n){if(calm())return;const box=document.createElement("div");box.className="confetti";const cols=["#c8102e","#003478","#f2b33d","#2e8b57","#7e57c2","#fff"];
   for(let i=0;i<n;i++){const p=document.createElement("i");p.style.left=Math.random()*100+"%";p.style.background=cols[i%cols.length];p.style.setProperty("--dx",(Math.random()*240-120)+"px");p.style.setProperty("--r",(Math.random()*900-450)+"deg");p.style.animationDelay=Math.random()*.35+"s";p.style.animationDuration=1.6+Math.random()*1.2+"s";if(i%3===0)p.style.borderRadius="50%";box.appendChild(p)}
   document.body.appendChild(box);setTimeout(()=>box.remove(),3400)}
-let AC=null;function chime(big){if(sndMode()==="off")return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;(big?[523,659,784,1047]:[659,988]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t+i*.11);g.gain.linearRampToValueAtTime(.12,t+i*.11+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.11+.35);o.connect(g).connect(AC.destination);o.start(t+i*.11);o.stop(t+i*.11+.4)})}catch(e){}}
+/* ---- effets sonores (synthétisés, sans fichier) : indépendants de la voix des cartes, réglables dans 설정 ---- */
+let AC=null;const sfxOn=()=>S.cfg.sfx!==false;
+function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+function tone(f,t0,dur,o){const a=ac();if(!a)return;o=o||{};const t=a.currentTime+t0,osc=a.createOscillator(),g=a.createGain();
+  osc.type=o.type||"sine";osc.frequency.setValueAtTime(f,t);if(o.to)osc.frequency.exponentialRampToValueAtTime(o.to,t+dur);
+  const v=(o.v||.12)*(S.cfg.sfxv||1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(o.a||.008));g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  osc.connect(g).connect(a.destination);osc.start(t);osc.stop(t+dur+.02)}
+const SFX={
+  tap:()=>tone(1200,0,.045,{type:"triangle",v:.05,to:900}),
+  ok:()=>{tone(880,0,.12,{type:"triangle",v:.11});tone(1318,.075,.22,{type:"triangle",v:.11})},
+  no:()=>{tone(220,0,.16,{type:"sine",v:.12,to:170});tone(196,.09,.2,{type:"sine",v:.08,to:150})},
+  combo:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,i*.06,.16,{type:"triangle",v:.09})),
+  step:()=>{[523,659,784].forEach((f,i)=>tone(f,i*.09,.25,{type:"triangle",v:.11}));tone(1046,.27,.45,{type:"sine",v:.1})},
+  fanfare:()=>{[[523,0],[523,.12],[523,.24],[659,.36],[784,.6],[659,.78],[784,.9],[1046,1.08]].forEach(([f,d],i)=>tone(f,d,i===7?.7:.16,{type:"square",v:.045}));[262,392,523].forEach(f=>tone(f,1.08,.8,{type:"triangle",v:.07}))},
+  streak:()=>{tone(300,0,.35,{type:"sawtooth",v:.035,to:1400});tone(1568,.3,.4,{type:"triangle",v:.1})},
+  chirp:()=>{tone(2400,0,.07,{v:.08,to:3400});tone(2600,.09,.06,{v:.07,to:3800});tone(2200,.18,.1,{v:.06,to:3200})},
+  rec:()=>tone(660,0,.08,{type:"sine",v:.08}),
+  next:()=>{tone(523,0,.08,{type:"triangle",v:.07});tone(784,.06,.12,{type:"triangle",v:.07})}};
+function sfx(n){if(!sfxOn()||!SFX[n])return;try{SFX[n]()}catch(e){}}
+function chime(big){sfx(big?"fanfare":"step")}
+// Petit « tic » sur les boutons (pas sur les réponses, qui ont leur propre son).
+document.addEventListener("pointerdown",e=>{const b=e.target.closest("button,a.btn,.cover,.tile,.rowbtn");if(!b||b.disabled)return;
+  if(b.closest("[data-grade],[data-mq],[data-act=kk],[data-act=sfx],.kkachi"))return;sfx("tap")},true);
 
 /* ---- 말하기 · Parler ----
    6 phrases : 4 phrases d'exemple de cartes révisées récemment (à dire en coréen depuis le français, avec le mot clé en indice),
@@ -139,10 +161,12 @@ function vSpeak(s){s.id="sp";if(!s.items){s.items=spPool();s.i=0;s.show=false}
   <p class="count keys">${canRec?"Enregistre-toi, puis « Comparer » : le modèle puis ta voix, à la suite. ":"Dis la phrase deux fois à voix haute. "}Imite la mélodie de la phrase, pas seulement les sons.</p>`;
   if(shown&&!s.said&&sndMode()!=="off"){s.said=s.i+"";spSay(it)}}
 document.addEventListener("click",e=>{const t=e.target,s=cur();
-  const rc=t.closest("[data-rec]");if(rc&&s.v==="speak"){e.stopPropagation();recToggle(+rc.dataset.rec,rc);return}
+  const rc=t.closest("[data-rec]");if(rc&&s.v==="speak"){e.stopPropagation();sfx("rec");recToggle(+rc.dataset.rec,rc);return}
   const ac=t.closest("[data-act]");if(!ac)return;const a=ac.dataset.act;
-  const mine=["seance","blk-next","step-go","step-stop","ban-stay","ban-go","cards-more","next-block","sp-play","sp-show","sp-next","sp-mine","sp-cmp","sp-again","dur","speak"];if(!mine.includes(a))return;e.stopPropagation();
-  if(a==="seance"){startSeance();return}
+  const mine=["sfx","sfxv","seance","blk-next","step-go","step-stop","ban-stay","ban-go","cards-more","next-block","sp-play","sp-show","sp-next","sp-mine","sp-cmp","sp-again","dur","speak"];if(!mine.includes(a))return;e.stopPropagation();
+  if(a==="sfx"){S.cfg.sfx=!sfxOn();save();if(sfxOn())sfx("ok");s.keepScroll=true;render();s.keepScroll=false;return}
+  if(a==="sfxv"){S.cfg.sfxv=+ac.dataset.v;save();sfx("step");s.keepScroll=true;render();s.keepScroll=false;return}
+  if(a==="seance"){sfx("next");startSeance();return}
   if(a==="speak"){go({v:"speak"});return}
   if(a==="blk-next"||a==="next-block"){const b=blkOfView(s.v);if(b>=0&&blkDone(b)){FLOW=FLOW||{on:1};afterBlock(b)}else{const n=firstUndone();FLOW=FLOW||{on:1};goBlock(n==null?3:n)}return}
   if(a==="step-go"){clearTimeout(s.to);goBlock(s.next);return}
@@ -155,7 +179,7 @@ document.addEventListener("click",e=>{const t=e.target,s=cur();
   if(a==="sp-show"){s.show=true;s.said=null;render();return}
   if(a==="sp-mine"){const u=RECS["sp:"+s.i];if(u)playMine(u);return}
   if(a==="sp-cmp"){const u=RECS["sp:"+s.i];if(u)spSay(s.items[s.i],()=>setTimeout(()=>playMine(u),300));return}
-  if(a==="sp-next"){addLog(7,1);s.i++;s.show=false;s.said=null;render();return}
+  if(a==="sp-next"){sfx("next");addLog(7,1);s.i++;s.show=false;s.said=null;render();return}
   if(a==="sp-again"){s.items=null;render();return}
 },true);
 
@@ -203,11 +227,11 @@ function kkMood(){const L=logToday(),sk=streak(),fu=firstUndone(),gap=lastActive
   return ["idle","오늘도 같이 해요!",`${S.cfg.dur} minutes, trois étapes. On commence ?`]}
 const KK_TAP=[["화이팅!","Courage !"],["할 수 있어요!","Tu peux le faire !"],["천천히, 꾸준히!","Doucement, mais tous les jours !"],["한 문장만 더!","Encore une phrase !"],["좋아요!","J'adore !"],["까악!","Croâ ! (c'est « bonjour » chez les pies)"]];
 document.addEventListener("click",e=>{const k=e.target.closest('[data-act="kk"]');if(!k)return;e.stopPropagation();
-  k.classList.remove("kk-hop");void k.offsetWidth;k.classList.add("kk-hop");
+  sfx("chirp");k.classList.remove("kk-hop");void k.offsetWidth;k.classList.add("kk-hop");
   const b=k.parentElement.querySelector(".kkbub");if(b){const [ko,fr]=KK_TAP[Math.floor(Math.random()*KK_TAP.length)];b.innerHTML=`<b class="ko">${ko}</b><span>${fr}</span>`;b.classList.remove("bubin");void b.offsetWidth;b.classList.add("bubin")}},true);
 function kkHello(){const [st,ko,fr]=kkMood();return `<div class="kkrow">${kkachi(st,92)}<div class="kkbub bubin"><b class="ko">${ko}</b><span>${fr}</span></div></div>`}
 
 /* ---- réaction à chaque réponse en révision : +1 qui s'envole, ou « on la reverra » ---- */
-function fx(ok){if(calm())return;const x=document.createElement("div");x.className="fx "+(ok?"fx-ok":"fx-no");
+function fx(ok){const c0=cur().combo||0;sfx(ok?(c0>=5&&(c0%5===0)?"combo":"ok"):"no");if(calm())return;const x=document.createElement("div");x.className="fx "+(ok?"fx-ok":"fx-no");
   const s=cur(),c=s.combo||0;x.innerHTML=ok?`<b>✓</b> 맞아요${c>=3?` · 🔥${c}`:""}`:`↺ 다시 볼게요 · on la reverra`;document.body.appendChild(x);setTimeout(()=>x.remove(),1100);
   const f=document.querySelector(".study .flash");if(f){f.classList.remove("hit-ok","hit-no");void f.offsetWidth;f.classList.add(ok?"hit-ok":"hit-no")}}
