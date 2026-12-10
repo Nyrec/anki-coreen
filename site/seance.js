@@ -2,13 +2,14 @@
    Une seule séance courte (10, 15 ou 20 min) en trois étapes qui s'enchaînent toutes seules :
    카드 cartes → 읽기·듣기 histoire ou émission → 말하기 parler. Chaque étape finie est fêtée, puis la suivante s'ouvre.
    Temps du jour dans S.log[date] : [2] cartes, [5] histoire/écoute, [6] parler (ms), [7] phrases dites, [8] = 1 séance complète. */
-const PRESETS={10:[6,2,2,4],15:[9,4,2,5],20:[12,5,3,7]}; // minutes : cartes, histoire, parler ; nouvelles cartes par jour
+const PRESETS={10:[5,2,3,4],15:[7,3,5,5],20:[8,5,7,7]}; // 10 déc. : plus de 말하기 (shadowing) // minutes : cartes, histoire, parler ; nouvelles cartes par jour
 const preset=()=>PRESETS[S.cfg.dur]||PRESETS[15];
-if(!S.cfg.dur){S.cfg.dur=15;S.cfg.nw=PRESETS[15][3];save()}
+if(!S.cfg.dur){S.cfg.dur=20;S.cfg.nw=PRESETS[20][3];save()}
+// 10 déc. : Maxence passe à 20 min par jour par défaut (une seule fois ; il peut revenir à 15 dans 설정).
+if(!S.cfg.v10){S.cfg.v10=1;S.cfg.dur=20;S.cfg.nw=PRESETS[20][3];save()}
 // 9 déc. : les voix de l'appareil (Brave sur Mac) étaient robotiques → histoires lues par défaut avec les fichiers InJoon / SunHi.
 if(!S.cfg.v9){delete S.cfg.sv;S.cfg.v9=1;save()}
 const BLK=[{ko:"카드",fr:"Cartes",ic:"🃏",i:2,col:"var(--chija)"},{ko:"읽기 · 듣기",fr:"Histoire ou écoute",ic:"📖",i:5,col:"var(--a1)"},{ko:"말하기",fr:"Parler",ic:"🗣️",i:6,col:"var(--red)"}];
-const SP_N=6; // phrases pour l'étape « parler »
 let TR=null,FLOW=null,BANNER=null;
 const blkGoal=b=>preset()[b]*60000;
 function addLog(i,v){const k=dstr(today()),L=S.log[k]||(S.log[k]=[0,0,0,0]);L[i]=(L[i]||0)+v;save()}
@@ -20,7 +21,7 @@ function nothingLeft(){const st=stats(CARDS);return st.due===0&&st.newToday===0}
 function blkDone(b){const L=logToday();
   if(blkMs(b)>=blkGoal(b))return true;
   if(b===0)return (L[0]||0)>0&&nothingLeft();
-  if(b===2)return (L[7]||0)>=SP_N;
+  if(b===2)return (L[7]||0)>=spGoal();
   return false}
 const dayDone=()=>!!logToday()[8]||[0,1,2].every(blkDone);
 const firstUndone=()=>[0,1,2].find(b=>!blkDone(b));
@@ -45,6 +46,8 @@ function seanceAfter(s){
   if(!s.keepScroll&&!calm()){const v=$("#view");v.classList.remove("vin");void v.offsetWidth;v.classList.add("vin")}
   // Carte retournée : petite rotation 3D (réponse à ton geste).
   if(s.v==="study"&&s.rev&&!calm()){const key=(s.curK||"")+"|"+(s.done||0);if(s._flip!==key){s._flip=key;const f=document.querySelector(".study .flash");if(f){f.classList.add("flipin")}}}
+  if(s.v!=="speak"&&seanceAfter.lv==="speak")SPSEQ++; // on quitte 말하기 : arrête l'enchaînement du shadowing
+  seanceAfter.lv=s.v;
   if(s.v==="story"||s.v==="pod")trackStart(1);else if(s.v==="speak")trackStart(2);else trackStop();
   pill();celebrate();
 }
@@ -150,37 +153,105 @@ try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){} /
 document.addEventListener("click",e=>{const b=e.target.closest("button,a.btn,.cover,.tile,.rowbtn");if(!b||b.disabled)return;
   if(b.closest("[data-grade],[data-mq],[data-act=kk],[data-act=sfx],.kkachi"))return;if(S.cfg.sfxtap!==false)sfx("tap")},true);
 
-/* ---- 말하기 · Parler ----
-   6 phrases : 4 phrases d'exemple de cartes révisées récemment (à dire en coréen depuis le français, avec le mot clé en indice),
-   puis 2 répliques de ton histoire (à répéter). On écoute le modèle, on s'enregistre, on compare. */
-function spPool(){const t=today(),recent=[];
-  for(const k in S.c){const c=CARDIDX[k],s=S.c[k];if(!c||!c.x||c.p==="gram"||!(c.z||c.y))continue;const last=s[8]||(s[0]-s[1]);recent.push([c,t-last,s[1]])}
-  recent.sort((a,b)=>a[1]-b[1]||b[2]-a[2]);
-  const cards=shuffle(recent.slice(0,25)).slice(0,4).map(([c])=>({ko:c.x,fr:c.z||c.y,kw:c.k,kwf:c.f||c.e,mode:"prod",card:c.k}));
-  const readIds=Object.keys(S.read||{}).sort((a,b)=>S.read[b]-S.read[a]),st=STORIES.find(x=>x.id===readIds[0])||STORIES.find(x=>!isRead(x.id))||STORIES[0];
-  const lines=st.lines.map(lineOf).filter(l=>l[0]!=="N"&&l[1].length>=6&&l[1].length<=40);
-  const story=shuffle(lines).slice(0,SP_N-cards.length).map(l=>({ko:l[1],fr:l[2]||l[3],mode:"rep",role:SPK[l[0]]||"injoon",src:st.ko}));
-  return cards.concat(story)}
-function spSay(it,then){if(it.role)sayStory(it.ko,it.role,then);else speak(it.ko,null,then)}
+/* ---- 말하기 · Parler (10 déc. : plus long, avec du vrai shadowing) ----
+   Quatre exercices qui se mélangent :
+   · prod   : une phrase d'exemple d'une carte révisée, à dire en coréen depuis le français (mot clé en indice) ;
+   · chain  : 2 ou 3 phrases du même cours à enchaîner d'un trait ;
+   · shadow : un passage de 4 répliques d'une histoire, en trois passages (réplique par réplique → en même temps avec le texte → sans le texte) ;
+   · ask    : une question en coréen, réponse libre à voix haute (enregistrement jusqu'à 60 s), puis un exemple de réponse.
+   Poids (S.log[date][7]) : prod 1, chain 2, shadow 3, ask 2. L'étape est finie au temps ou quand le programme du jour est fait. */
+const SP_W={prod:1,chain:2,shadow:3,ask:2};
+const SP_PLAN={10:["prod","shadow","prod"],15:["prod","chain","shadow","ask","prod"],20:["prod","chain","shadow","prod","chain","ask"]};
+const spPlan=()=>SP_PLAN[S.cfg.dur]||SP_PLAN[20];
+const spGoal=()=>spPlan().reduce((n,t)=>n+SP_W[t],0);
+const SP_ASK=[
+ ["주말에 뭐 했어요?","Qu'as-tu fait ce week-end ?","주말에 친구하고 리옹에서 산책했어요. 날씨가 좀 추웠지만 재미있었어요.","Ce week-end, je me suis promené à Lyon avec un ami. Il faisait un peu froid, mais c'était sympa."],
+ ["요즘 어떻게 지내요?","Comment ça va ces temps-ci ?","요즘 좀 바빠요. 회사 일도 많고 학교 과제도 있어서 정신이 없어요.","Je suis un peu occupé. Entre le travail et les devoirs, je suis débordé."],
+ ["오늘 아침에 뭐 먹었어요?","Qu'as-tu mangé ce matin ?","빵하고 커피를 먹었어요. 시간이 없어서 빨리 먹었어요.","Du pain et un café. Je n'avais pas le temps, j'ai mangé vite."],
+ ["왜 한국어를 배워요?","Pourquoi apprends-tu le coréen ?","아버지가 한국 사람이라서 한국 문화에 관심이 많아요. 그리고 나중에 한국에서 일하고 싶어요.","Mon père est coréen, donc la culture coréenne m'intéresse beaucoup. Et plus tard, j'aimerais travailler en Corée."],
+ ["리옹은 어떤 도시예요?","Lyon, c'est quel genre de ville ?","리옹은 파리보다 조용하고 깨끗해요. 음식도 맛있고 강이 두 개 있어요.","Lyon est plus calme et plus propre que Paris. On y mange bien, et il y a deux fleuves."],
+ ["무슨 일을 해요?","Que fais-tu dans la vie ?","저는 엔지니어 공부를 하면서 회사에서 일해요. 시뮬레이션을 많이 해요.","J'étudie pour être ingénieur tout en travaillant dans une entreprise. Je fais beaucoup de simulations."],
+ ["한국에서 제일 좋았던 게 뭐예요?","Qu'est-ce qui t'a le plus plu en Corée ?","포차 분위기가 제일 좋았어요. 사람들이랑 같이 술을 마시면서 이야기했어요.","L'ambiance des pocha. On buvait et on discutait avec les gens."],
+ ["스트레스를 받으면 뭐 해요?","Que fais-tu quand tu es stressé ?","스트레스를 받으면 달리기를 해요. 뛰고 나면 기분이 상쾌해져요.","Quand je suis stressé, je cours. Après, je me sens revigoré."],
+ ["이번 주말에 뭐 할 거예요?","Que vas-tu faire ce week-end ?","아직 잘 모르겠어요. 아마 집에서 쉬거나 드라마를 볼 것 같아요.","Je ne sais pas encore. Je vais sans doute me reposer ou regarder un drama."],
+ ["어떤 음식을 좋아해요?","Quelle cuisine aimes-tu ?","저는 매운 음식을 좋아해요. 특히 김치찌개하고 떡볶이를 자주 먹어요.","J'aime la cuisine épicée. Je mange souvent du kimchi-jjigae et des tteokbokki."],
+ ["어렸을 때 꿈이 뭐였어요?","Quel était ton rêve quand tu étais petit ?","어렸을 때 비행기 조종사가 되고 싶었어요. 하늘을 나는 게 멋있어 보였어요.","Petit, je voulais être pilote. Voler, ça avait l'air génial."],
+ ["프랑스하고 한국은 뭐가 달라요?","Qu'est-ce qui diffère entre la France et la Corée ?","한국은 모든 게 빨라요. 프랑스 사람들은 더 여유롭지만 더 직설적이에요.","En Corée, tout va vite. Les Français sont plus détendus, mais plus directs."],
+ ["어제 몇 시에 잤어요?","À quelle heure t'es-tu couché hier ?","열두 시쯤 잤어요. 드라마를 보다가 늦게 잤어요.","Vers minuit. J'ai regardé un drama et je me suis couché tard."],
+ ["요즘 제일 재미있는 게 뭐예요?","Qu'est-ce qui t'amuse le plus en ce moment ?","요즘은 한국어 공부가 제일 재미있어요. 조금씩 알아듣는 게 많아져서 뿌듯해요.","En ce moment, c'est le coréen. Je comprends de plus en plus de choses, je suis fier."],
+ ["여행 가고 싶은 곳이 있어요?","Y a-t-il un endroit où tu veux voyager ?","부산에 다시 가고 싶어요. 바다도 보고 해산물도 먹고 싶어요.","J'aimerais retourner à Busan. Voir la mer et manger des fruits de mer."],
+ ["가족을 소개해 주세요.","Présente ta famille.","부모님은 낭트 근처에 사세요. 아버지는 한국에서 태어나셨어요.","Mes parents habitent près de Nantes. Mon père est né en Corée."]];
+function spRecent(){const t=today(),r=[];
+  for(const k in S.c){const c=CARDIDX[k],s=S.c[k];if(!c||!c.x||c.p==="gram"||!(c.z||c.y))continue;r.push([c,t-(s[8]||(s[0]-s[1])),s[1]])}
+  return r.sort((a,b)=>a[1]-b[1]||b[2]-a[2]).map(x=>x[0])}
+function spStory(){const ids=Object.keys(S.read||{}).sort((a,b)=>S.read[b]-S.read[a]);
+  return STORIES.find(x=>x.id===ids[0])||STORIES.find(x=>!isRead(x.id))||STORIES[0]}
+function spPool(){const rec=spRecent(),used=new Set(),st=spStory(),day=today();
+  const pickProd=()=>{const c=shuffle(rec.slice(0,30)).find(c=>!used.has(c.k));if(!c)return null;used.add(c.k);return {t:"prod",ko:c.x,fr:c.z||c.y,kw:c.k,kwf:c.f||c.e}};
+  const pickChain=()=>{for(const c0 of shuffle(rec.slice(0,40))){if(used.has(c0.k))continue;
+      const sib=shuffle(CARDS.filter(c=>c.c===c0.c&&c!==c0&&c.x&&(c.z||c.y)&&c.p!=="gram"&&!used.has(c.k)&&c.x.length<=30&&(S.c[c.k]||c.c===c0.c))).slice(0,c0.x.length>22?1:2);
+      if(!sib.length)continue;const ps=[c0].concat(sib);ps.forEach(c=>used.add(c.k));
+      return {t:"chain",parts:ps.map(c=>({ko:c.x,fr:c.z||c.y,kw:c.k}))}}return pickProd()};
+  const pickShadow=()=>{const ls=st.lines.map(lineOf).filter(l=>l[0]!=="N"&&l[1].length>=4&&l[1].length<=48);if(ls.length<2)return pickProd();
+      const n=Math.min(4,ls.length),o=(day*3)%Math.max(1,ls.length-n+1);
+      return {t:"shadow",ph:0,li:0,src:st.ko,lines:ls.slice(o,o+n).map(l=>({ko:l[1],fr:l[2]||l[3],role:SPK[l[0]]||"injoon",who:l[0]}))}};
+  const pickAsk=()=>{const qs=(st.q||[]).map(q=>{const [qk,qf]=kf(q[0]),[ak,af]=kf(q[1]);return [qk,qf,ak,af]});
+      const bank=(day%2&&qs.length?qs:[]).concat([SP_ASK[day%SP_ASK.length]]);const q=bank[0];return {t:"ask",q:q[0],qfr:q[1],ex:q[2],exfr:q[3],src:qs.includes(q)?st.ko:""}};
+  const mk={prod:pickProd,chain:pickChain,shadow:pickShadow,ask:pickAsk};
+  return spPlan().map(t=>mk[t]()).filter(Boolean)}
+const spW=it=>SP_W[it.t]||1;
+let SPSEQ=0;
+function spStop(){SPSEQ++;try{stopAudio()}catch(e){}}
+// Lit une suite de répliques, avec la voix de chaque personnage ; onIdx(i) à chaque réplique.
+function spSeq(lines,onIdx,done,gap){const tok=++SPSEQ;let i=0;
+  const nx=()=>{if(tok!==SPSEQ)return;if(i>=lines.length){onIdx(-1);if(done)done();return}onIdx(i);const l=lines[i++];sayStory(l.ko,l.role,()=>setTimeout(nx,gap==null?350:gap))};nx()}
+function spSayIt(it,then){
+  if(it.t==="chain"){spSeq(it.parts.map(p=>({ko:p.ko,role:"injoon"})),()=>{},then,500);return}
+  if(it.t==="shadow"){spSeq(it.lines,()=>{},then);return}
+  if(it.t==="ask"){spStop();speak(it.show?it.ex:it.q,null,then);return}
+  spStop();speak(it.ko,null,then)}
+function spHL(i){document.querySelectorAll(".shl").forEach((x,k)=>x.classList.toggle("now",k===i))}
+const SH_PH=[["① 한 줄씩","Réplique par réplique, avec le texte : écoute, puis répète."],["② 같이 말하기","En même temps que la voix, avec le texte : colle à son rythme."],["③ 텍스트 없이","En même temps, sans le texte : seulement le sens en français."]];
 function vSpeak(s){s.id="sp";if(!s.items){s.items=spPool();s.i=0;s.show=false}
   if(s.i>=s.items.length){
     if(FLOW&&blkDone(2)){afterBlock(2);return}
-    $("#view").innerHTML=`${backBtn()}<h1 class="fin">잘 말했어요! · Bien parlé !<small>${s.items.length} phrases dites à voix haute.</small></h1><div class="actions"><button class="btn" data-act="sp-again">6 autres phrases</button><button class="btn ghost" data-act="back">Revenir</button></div>`;confetti(40);return}
-  const it=s.items[s.i],shown=it.mode==="rep"||s.show,u=RECS["sp:"+s.i];
-  $("#view").innerHTML=`${backBtn()}<h1>말하기 · Parler<small>Phrase ${s.i+1} / ${s.items.length} · ${it.mode==="prod"?"dis-la en coréen, puis compare":"écoute, répète, compare"}</small></h1>
-  <div class="spbar">${s.items.map((x,i)=>`<i class="${i<s.i?"on":i===s.i?"cur":""}"></i>`).join("")}</div>
-  <div class="flash spk"><span class="tag">${it.mode==="prod"?"한국어로 말하기 · Dis-le en coréen":"따라 말하기 · Répète"}${it.src?" · "+esc(it.src):""}</span>
-   ${it.mode==="prod"&&!s.show?`<div class="big small">${esc(it.fr)}</div><div class="hint">💡 ${esc(it.kw)} · ${esc(it.kwf)}</div><p class="count">Dis la phrase à voix haute${canRec?" (ou enregistre-toi)":""}, puis regarde la réponse.</p>`
-    :`<div class="ko big2">${esc(it.ko)}</div><div class="hint">${esc(it.fr)}</div>`}</div>
-  <div class="actions spact">${shown?`<button class="btn" data-act="sp-play">🔊 듣기 · Écouter</button><button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">천천히 · Lent</button>`:`<button class="btn" data-act="sp-show">정답 보기 · Voir la phrase</button>`}
-   ${canRec?`<button class="btn ghost" data-rec="${s.i}">🎙 녹음 · M'enregistrer</button>${u?`<button class="btn ghost" data-act="sp-mine">▶ 내 목소리 · Ma voix</button>${shown?`<button class="btn ghost" data-act="sp-cmp">⇄ 비교 · Comparer</button>`:""}`:""}`:""}</div>
-  ${shown?`<button class="btn big" data-act="sp-next">${s.i+1<s.items.length?"다음 · Phrase suivante":"끝 · Terminer"}</button>`:""}
-  <p class="count keys">${canRec?"Enregistre-toi, puis « Comparer » : le modèle puis ta voix, à la suite. ":"Dis la phrase deux fois à voix haute. "}Imite la mélodie de la phrase, pas seulement les sons.</p>`;
-  if(shown&&!s.said&&sndMode()!=="off"){s.said=s.i+"";spSay(it)}}
+    $("#view").innerHTML=`${backBtn()}<h1 class="fin">잘 말했어요! · Bien parlé !<small>${s.items.length} exercices faits à voix haute.</small></h1><div class="actions"><button class="btn" data-act="sp-again">Encore une série</button><button class="btn ghost" data-act="back">Revenir</button></div>`;confetti(40);return}
+  const it=s.items[s.i],u=RECS["sp:"+s.i],n=s.items.length;
+  const head=`${backBtn()}<h1>말하기 · Parler<small>Exercice ${s.i+1} / ${n}</small></h1><div class="spbar">${s.items.map((x,i)=>`<i class="${i<s.i?"on":i===s.i?"cur":""}${x.t==="shadow"?" sh":""}"></i>`).join("")}</div>`;
+  const recB=(max,lab)=>canRec?`<button class="btn ghost" data-rec="${s.i}" data-max="${max||15000}">🎙 ${lab||"녹음 · M'enregistrer"}</button>${u?`<button class="btn ghost" data-act="sp-mine">▶ 내 목소리 · Ma voix</button>`:""}`:"";
+  const cmpB=u&&canRec?`<button class="btn ghost" data-act="sp-cmp">⇄ 비교 · Comparer</button>`:"";
+  const slowB=`<button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">천천히 · Lent</button>`;
+  const nextB=lab=>`<button class="btn big" data-act="sp-next">${lab||(s.i+1<n?"다음 · Exercice suivant":"끝 · Terminer")}</button>`;
+  let body="";
+  if(it.t==="prod"){const shown=s.show;
+    body=`<div class="flash spk"><span class="tag">한국어로 말하기 · Dis-le en coréen</span>
+     ${shown?`<div class="ko big2">${esc(it.ko)}</div><div class="hint">${esc(it.fr)}</div>`:`<div class="big small">${esc(it.fr)}</div><div class="hint">💡 ${esc(it.kw)} · ${esc(it.kwf)}</div><p class="count">Dis la phrase à voix haute${canRec?" (ou enregistre-toi)":""}, puis regarde la réponse.</p>`}</div>
+     <div class="actions spact">${shown?`<button class="btn" data-act="sp-play">🔊 듣기 · Écouter</button>${slowB}`:`<button class="btn" data-act="sp-show">정답 보기 · Voir la phrase</button>`}${recB()}${shown?cmpB:""}</div>${shown?nextB():""}`}
+  else if(it.t==="chain"){const shown=s.show;
+    body=`<div class="flash spk"><span class="tag">이어 말하기 · Enchaîne ${it.parts.length} phrases d'un trait</span>
+     ${shown?it.parts.map(p=>`<div class="ko big3">${esc(p.ko)}</div><div class="hint">${esc(p.fr)}</div>`).join(""):it.parts.map((p,k)=>`<div class="big small">${k+1}. ${esc(p.fr)}</div>`).join("")+`<div class="hint">💡 ${it.parts.map(p=>esc(p.kw)).join(" · ")}</div><p class="count">Dis les ${it.parts.length} phrases à la suite, sans t'arrêter, comme si tu racontais quelque chose.</p>`}</div>
+     <div class="actions spact">${shown?`<button class="btn" data-act="sp-play">🔊 듣기 · Écouter</button>${slowB}`:`<button class="btn" data-act="sp-show">정답 보기 · Voir les phrases</button>`}${recB(30000)}${shown?cmpB:""}</div>${shown?nextB():""}`}
+  else if(it.t==="ask"){const shown=s.show;
+    body=`<div class="flash spk"><span class="tag">대답하기 · Réponds à voix haute${it.src?" · "+esc(it.src):""}</span>
+     <div class="ko big2">${esc(it.q)}</div><div class="hint">${esc(it.qfr)}</div>
+     ${shown?`<hr><div class="count">예시 · Exemple de réponse</div><div class="ko big3">${esc(it.ex)}</div><div class="hint">${esc(it.exfr)}</div>`:`<p class="count">Réponds en 2 ou 3 phrases (30 s à 1 min). Pas besoin d'être parfait : parle, avec les mots que tu as.</p>`}</div>
+     <div class="actions spact"><button class="btn" data-act="sp-play">🔊 ${shown?"Écouter l'exemple":"Réécouter la question"}</button>${recB(60000,"녹음 · Enregistrer ma réponse (60 s)")}${shown?"":`<button class="btn ghost" data-act="sp-show">예시 보기 · Voir un exemple</button>`}</div>${shown?nextB():""}`}
+  else if(it.t==="shadow"){const [pk,pf]=SH_PH[it.ph];
+    const lines=it.lines.map((l,k)=>`<div class="shl${it.ph===0&&k===it.li?" now":""}${it.ph===0&&k>it.li?" dim":""}"><span class="who">${esc(l.who)}</span><span class="${it.ph<2?"ko":"fr"}">${esc(it.ph<2?l.ko:l.fr)}</span>${it.ph<2?`<small>${esc(l.fr)}</small>`:""}</div>`).join("");
+    const ctr=it.ph===0?`<button class="btn" data-act="sh-line">🔊 Réécouter</button>${slowB}<button class="btn big" data-act="sh-nextline">${it.li+1<it.lines.length?"J'ai répété · Réplique suivante":"J'ai répété · Passage ②"}</button>`
+      :`<button class="btn" data-act="sh-run">▶ ${it.runs?"Encore une fois":"Lancer"}</button>${slowB}${it.ph===2?recB(45000,"녹음 · M'enregistrer en même temps")+cmpB:""}${it.runs?`<button class="btn big" data-act="sh-ph">${it.ph===1?"Passage ③ · Sans le texte":"끝 · Passage terminé"}</button>`:""}`;
+    body=`<div class="flash spk shadow"><span class="tag">쉐도잉 · Shadowing · ${esc(it.src)} · ${pk}</span>
+     <div class="shph">${SH_PH.map((p,k)=>`<i class="${k<it.ph?"on":k===it.ph?"cur":""}">${p[0]}</i>`).join("")}</div>
+     <p class="count">${pf}${it.ph===2&&canRec?" Avec des écouteurs, tu peux t'enregistrer pendant que la voix parle.":""}</p><div class="shlines">${lines}</div></div>
+     <div class="actions spact">${ctr}</div>`}
+  $("#view").innerHTML=head+body+`<p class="count keys">Imite la mélodie et le rythme, pas seulement les sons.</p>`;
+  if(it.t==="shadow"&&it.ph===0&&s.said!==s.i+":"+it.li&&sndMode()!=="off"){s.said=s.i+":"+it.li;const l=it.lines[it.li];sayStory(l.ko,l.role)}
+  else if(it.t==="ask"&&!s.show&&s.said!==s.i+"q"&&sndMode()!=="off"){s.said=s.i+"q";spSayIt(it)}
+  else if((it.t==="prod"||it.t==="chain")&&s.show&&s.said!==s.i+"s"&&sndMode()!=="off"){s.said=s.i+"s";spSayIt(it)}}
 document.addEventListener("click",e=>{const t=e.target,s=cur();
-  const rc=t.closest("[data-rec]");if(rc&&s.v==="speak"){e.stopPropagation();sfx("rec");recToggle(+rc.dataset.rec,rc);return}
+  const rc=t.closest("[data-rec]");if(rc&&s.v==="speak"){e.stopPropagation();sfx("rec");const it=s.items&&s.items[s.i];if(it&&it.t==="shadow"&&it.ph===2&&!REC){recToggle(+rc.dataset.rec,rc,+rc.dataset.max);setTimeout(()=>spSeq(it.lines,spHL,()=>{it.runs=(it.runs||0)+1}),700);return}spStop();recToggle(+rc.dataset.rec,rc,+rc.dataset.max);return}
   const ac=t.closest("[data-act]");if(!ac)return;const a=ac.dataset.act;
-  const mine=["sfxtap","sfx","sfxv","seance","blk-next","step-go","step-stop","ban-stay","ban-go","cards-more","next-block","sp-play","sp-show","sp-next","sp-mine","sp-cmp","sp-again","dur","speak"];if(!mine.includes(a))return;e.stopPropagation();
+  const mine=["sfxtap","sfx","sfxv","seance","blk-next","step-go","step-stop","ban-stay","ban-go","cards-more","next-block","sp-play","sp-show","sp-next","sp-mine","sp-cmp","sp-again","dur","speak","sh-line","sh-nextline","sh-run","sh-ph"];if(!mine.includes(a))return;e.stopPropagation();
   if(a==="sfxtap"){const st=ac.dataset.st;if(st==="off")S.cfg.sfxtap=false;else{S.cfg.sfxtap=true;S.cfg.tapst=st;sfxLoad();setTimeout(()=>sfx("tap"),30)}save();s.keepScroll=true;render();s.keepScroll=false;return}
   if(a==="sfx"){S.cfg.sfx=!sfxOn();save();if(sfxOn())sfx("ok");s.keepScroll=true;render();s.keepScroll=false;return}
   if(a==="sfxv"){S.cfg.sfxv=+ac.dataset.v;save();sfx("step");s.keepScroll=true;render();s.keepScroll=false;return}
@@ -193,11 +264,15 @@ document.addEventListener("click",e=>{const t=e.target,s=cur();
   if(a==="ban-go"){const b=blkOfView(s.v);if(BANNER){clearInterval(BANNER.iv);BANNER=null}const o=$("#nxban");if(o)o.remove();afterBlock(b);return}
   if(a==="cards-more"){FLOW=null;stack=[{v:"accueil"},{v:"study",cards:CARDS,recent:true,more:1,extra:10}];render();return}
   if(a==="dur"){const d=+ac.dataset.d;S.cfg.dur=d;S.cfg.nw=PRESETS[d][3];save();s.keepScroll=true;render();s.keepScroll=false;return}
-  if(a==="sp-play"){spSay(s.items[s.i]);return}
-  if(a==="sp-show"){s.show=true;s.said=null;render();return}
-  if(a==="sp-mine"){const u=RECS["sp:"+s.i];if(u)playMine(u);return}
-  if(a==="sp-cmp"){const u=RECS["sp:"+s.i];if(u)spSay(s.items[s.i],()=>setTimeout(()=>playMine(u),300));return}
-  if(a==="sp-next"){sfx("next");addLog(7,1);s.i++;s.show=false;s.said=null;render();return}
+  if(a==="sp-play"){spSayIt(s.items[s.i]);return}
+  if(a==="sp-show"){spStop();s.show=true;s.said=null;s.items[s.i].show=true;render();return}
+  if(a==="sp-mine"){const u=RECS["sp:"+s.i];if(u){spStop();playMine(u)}return}
+  if(a==="sp-cmp"){const u=RECS["sp:"+s.i],it=s.items[s.i];if(!u)return;if(it.t==="shadow")spSeq(it.lines,spHL,()=>setTimeout(()=>playMine(u),300));else spSayIt(it,()=>setTimeout(()=>playMine(u),300));return}
+  if(a==="sh-line"){const it=s.items[s.i],l=it.lines[it.li];spStop();sayStory(l.ko,l.role);return}
+  if(a==="sh-nextline"){const it=s.items[s.i];spStop();sfx("tap");if(it.li+1<it.lines.length){it.li++}else{it.ph=1;it.runs=0}s.said=null;s.keepScroll=true;render();s.keepScroll=false;return}
+  if(a==="sh-run"){const it=s.items[s.i];spStop();spSeq(it.lines,spHL,()=>{it.runs=(it.runs||0)+1;s.keepScroll=true;render();s.keepScroll=false});return}
+  if(a==="sh-ph"){const it=s.items[s.i];spStop();if(it.ph<2){it.ph++;it.runs=0;sfx("step");s.keepScroll=true;render();s.keepScroll=false}else{sfx("next");addLog(7,spW(it));s.i++;s.show=false;s.said=null;render()}return}
+  if(a==="sp-next"){spStop();sfx("next");addLog(7,spW(s.items[s.i]));s.i++;s.show=false;s.said=null;render();return}
   if(a==="sp-again"){s.items=null;render();return}
 },true);
 
@@ -209,7 +284,7 @@ function seanceRings(){const rs=[34,25,16];
   <text x="40" y="45" text-anchor="middle">${dayDone()?"✓":Math.round(tot/6e4)+"′"}</text></svg>`}
 function seancePath(st){const fu=firstUndone();
   return `<section class="path"><h2><span class="ko">오늘의 세션</span> · Les ${BLK.length} étapes <b>${[0,1,2].filter(blkDone).length} / 3</b></h2>
-  <div class="steps">${BLK.map((x,b)=>{const ok=blkDone(b),sub=b===0?(catchingUp()?`${dueAll()} révisions en retard : nouvelles cartes en pause`:`${st.due} à revoir · ${st.newToday} nouvelles`):b===1?(()=>{const g=storyTarget();return g.v==="story"?"📖 "+esc(STORIES.find(y=>y.id===g.id).ko):"🎧 "+esc(PODCASTS.find(y=>y.id===g.id).ko)})():`${SP_N} phrases à dire à voix haute`;
+  <div class="steps">${BLK.map((x,b)=>{const ok=blkDone(b),sub=b===0?(catchingUp()?`${dueAll()} révisions en retard : nouvelles cartes en pause`:`${st.due} à revoir · ${st.newToday} nouvelles`):b===1?(()=>{const g=storyTarget();return g.v==="story"?"📖 "+esc(STORIES.find(y=>y.id===g.id).ko):"🎧 "+esc(PODCASTS.find(y=>y.id===g.id).ko)})():`${spPlan().length} exercices, dont du shadowing`;
     return `<button class="step${ok?" ok":""}${b===fu?" next":""}" data-blkgo="${b}" style="--c:${x.col}"><i>${ok?"✓":x.ic}</i><span><b class="ko">${x.ko}</b> ${x.fr} · ${preset()[b]} min<small>${sub}</small></span><span class="pb"><i style="width:${ok?100:Math.min(100,100*blkMs(b)/blkGoal(b))}%"></i></span></button>`}).join("")}</div>
   <p class="count">Un bouton, trois étapes qui s'enchaînent : on consolide, on lit ou on écoute, puis on parle soi-même, ce qui ancre le plus. Chaque jour travaillé allume la flamme 🔥 ; la séance complète dore la journée.</p></section>`}
 document.addEventListener("click",e=>{const g=e.target.closest("[data-blkgo]");if(g){e.stopPropagation();FLOW={on:1};goBlock(+g.dataset.blkgo);return}
@@ -278,7 +353,7 @@ function seanceHero(st){
   const P=[[26,20],[72,43],[28,66],[62,90]]; // positions en % (x, y) des 4 arrêts
   const W=100,H=100,pt=i=>[P[i][0],P[i][1]];
   const seg=i=>{const [x1,y1]=pt(i),[x2,y2]=pt(i+1),my=(y1+y2)/2;return `M${x1} ${y1} C${x1} ${my}, ${x2} ${my}, ${x2} ${y2}`};
-  const sub=b=>b===0?(catchingUp()?`${dueAll()} en retard`:`${st.due} à revoir · ${st.newToday} nouv.`):b===1?(()=>{const g=storyTarget();return g.v==="story"?"📖 "+esc(STORIES.find(y=>y.id===g.id).ko):"🎧 "+esc(PODCASTS.find(y=>y.id===g.id).ko)})():`${SP_N} phrases`;
+  const sub=b=>b===0?(catchingUp()?`${dueAll()} en retard`:`${st.due} à revoir · ${st.newToday} nouv.`):b===1?(()=>{const g=storyTarget();return g.v==="story"?"📖 "+esc(STORIES.find(y=>y.id===g.id).ko):"🎧 "+esc(PODCASTS.find(y=>y.id===g.id).ko)})():`${spPlan().length} exercices`;
   const node=b=>{const ok=blkDone(b),f=ok?1:Math.min(1,blkMs(b)/blkGoal(b)),r=40,C=2*Math.PI*r,state=ok?"done":b===cur0?"now":b<cur0?"done":"later";
     return `<button class="pn pn-${state}" data-blkgo="${b}" style="left:${P[b][0]}%;top:${P[b][1]}%;--c:${BLK[b].col}">
      <svg viewBox="0 0 96 96" class="pnr"><circle cx="48" cy="48" r="${r}" class="pnbg"/><circle cx="48" cy="48" r="${r}" class="pnfg" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" transform="rotate(-90 48 48)"/></svg>

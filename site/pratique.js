@@ -17,7 +17,7 @@ function vPratique(){
   const EH=S.exam||[],eavg=EH.length?Math.round(10*EH.slice(-5).reduce((x,y)=>x+y.n/y.of,0)/Math.min(5,EH.length)*10)/10:null;
   const tiles=[
    ["topik","모의 TOPIK","Test de niveau",`Des questions façon TOPIK (écoute et lecture) du 1급 au 6급 : découvre ton niveau et débloque des objets pour 까치.`,tkBest()?`Ton niveau : ${tkBest()}급`:"12 ou 30 questions","var(--chija)"],
-   ["speak","말하기","Parler","Dis à voix haute des phrases de tes cartes et de tes histoires, enregistre-toi, compare avec le modèle.",`${SP_N} phrases · ≈ 2 min`,"var(--red)"],
+   ["speak","말하기","Parler","Shadowing d'un passage d'histoire, phrases à enchaîner, questions auxquelles répondre à voix haute. Enregistre-toi et compare avec le modèle.",`${spPlan().length} exercices · ≈ ${preset()[2]} min`,"var(--red)"],
    ["exam","모의고사","Test blanc","10 cartes déjà apprises : écrire le mot, retrouver le sens, reconnaître à l'oreille. Les erreurs reviennent en révision.",EH.length?`Dernier : ${EH[EH.length-1].n}/${EH[EH.length-1].of} · moyenne ${String(eavg).replace(".",",")}/10`:"10 questions · ≈ 3 min","var(--a1)"],
    ["journal","일기","Journal de cours","Écris tes phrases avant le cours, reporte les corrections : elles deviennent des cartes.",jr?`${jr} jour${jr>1?"s":""} · ${my} carte${my>1?"s":""}`:"À commencer","var(--red)"],
    ["dictee","받아쓰기","Dictée","Écoute une phrase de tes cartes et écris-la en hangeul.",S.dict&&S.dict.n?`${S.dict.n} phrases · ${Math.round(S.dict.sum/S.dict.n)} % en moyenne`:"10 phrases par série","var(--blu)"],
@@ -164,13 +164,13 @@ function vHanja(s){
 /* ---------- 따라 하기 · shadowing dans les histoires ---------- */
 const canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 let REC=null;const RECS={};
-async function recToggle(i,btn){
+async function recToggle(i,btn,max){
   if(REC){try{REC.mr.stop()}catch(e){}return}
   const s=cur();try{stopStory()}catch(e){}
   try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const mr=new MediaRecorder(st),ch=[];
     mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
     mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearTimeout(REC&&REC.to);RECS[s.id+":"+i]=URL.createObjectURL(new Blob(ch,{type:mr.mimeType||"audio/mp4"}));REC=null;if(cur()===s){s.keepScroll=true;render();s.keepScroll=false}};
-    REC={mr,i,to:setTimeout(()=>{try{mr.stop()}catch(e){}},15000)};mr.start();btn.textContent="■ 녹음 중 · Arrêter";btn.classList.add("rec");
+    REC={mr,i,to:setTimeout(()=>{try{mr.stop()}catch(e){}},max||15000)};mr.start();btn.textContent="■ 녹음 중 · Arrêter";btn.classList.add("rec");
   }catch(e){btn.textContent="Micro refusé ou indisponible"}
 }
 function playMine(url,then){stopAudio();const a=new Audio(url);a.onended=()=>{if(then)then()};a.play().catch(()=>{})}

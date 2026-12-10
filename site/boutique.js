@@ -320,7 +320,7 @@ let ECACHE=null;function earned(){if(ECACHE&&Date.now()-ECACHE.t<700)return ECAC
 function earnedRaw(){let n=0;const g=preset();
   const dbl=(S.shop&&S.shop.dbl)||{};
   for(const d in S.log){const L=S.log[d];let m=Math.max(0,(L[0]||0)-(L[1]||0))+2*(L[7]||0);
-    if((L[2]||0)>=g[0]*6e4)m+=5;if((L[5]||0)>=g[1]*6e4)m+=5;if((L[6]||0)>=g[2]*6e4||(L[7]||0)>=SP_N)m+=5;if(L[8])m+=15;
+    if((L[2]||0)>=g[0]*6e4)m+=5;if((L[5]||0)>=g[1]*6e4)m+=5;if((L[6]||0)>=g[2]*6e4||(L[7]||0)>=6)m+=5;if(L[8])m+=15;
     const rrd=(S.shop&&S.shop.rr&&S.shop.rr[d])||0,gotQ={};
     for(let k=0;k<=rrd;k++)for(const q of questsFor(d,k))if(qVal(q,d)>=q.goal)gotQ[q.id]=Math.max(gotQ[q.id]||0,q.r);
     m+=Object.values(gotQ).reduce((x,r)=>x+r,0);
