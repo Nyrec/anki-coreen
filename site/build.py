@@ -178,6 +178,12 @@ for c in cards:
     if not c.get('f'):
         if c['k'] in FR: c['f']=FR[c['k']]
         elif re.search(r'[a-zA-Z]',c['e']): nofr+=1
+NIV={}
+for l in open(os.path.join(HERE,'niveaux.tsv'),encoding='utf-8'):
+    if '\t' in l and not l.startswith('#'):
+        k,v=l.rstrip('\n').split('\t',1); NIV[k]=v.strip()
+for c in cards:
+    if c['k'] in NIV: c['l']=NIV[c['k']]
 FRX={}
 for l in open(os.path.join(HERE,'frx.tsv'),encoding='utf-8'):
     if '\t' in l and not l.startswith('#'):

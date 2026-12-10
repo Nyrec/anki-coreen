@@ -1,7 +1,7 @@
 /* ---------- 뇌 · Cerveau : tout ce que j'apprends, relié comme des neurones ---------- */
 const GR=/*GRAPH*/;
 const GT={h:["한자","Hanja"],m:["단어","Mot"],c:["수업","Cours"],t:["주제","Thème"],f:["정리","Synthèse"],s:["이야기","Histoire"],p:["방송","Émission"],u:["메모","Ma note"]};
-const GCOL={h:"#ffd166",c:"#ffc53d",t:"#ff667e",f:"#c193ff",s:"#4fd8e0",p:"#ff9a3c",u:"#ffffff",A1:"#3fd29a",A2:"#79a9ff",B1:"#c193ff"};
+const GCOL={h:"#ffd166",c:"#ffc53d",t:"#ff667e",f:"#c193ff",s:"#4fd8e0",p:"#ff9a3c",u:"#ffffff",A1:"#3fd29a",A2:"#79a9ff",B1:"#c193ff",B2:"#ff9a5a",C1:"#ff6b8b"};
 const THNAME={};for(const g of THEMES)for(const [k,fr,ko] of g.items)THNAME[k]=[ko,fr];
 let GN=null;// {key,type,x,y,adj:Set}
 const GI={};// clé → indice

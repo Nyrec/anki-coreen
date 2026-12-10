@@ -3,7 +3,7 @@
    + questions tirées des cartes (vocabulaire en contexte, écoute de phrases) pour varier les tests 1급–4급.
    Le niveau estimé débloque des 엽전 et des objets exclusifs dans la boutique de 까치. */
 const TOPIK_BANK=/*TOPIKDATA*/;
-const TK_LV={A1:1,A2:2,B1:3,B2:4};
+const TK_LV={A1:1,A2:2,B1:3,B2:4,C1:5};
 const TK_COINS=[0,100,250,450,750,1150,1650]; // cumul gagné en atteignant chaque 급
 const TK_NAME=l=>l<=0?"1급 pas encore atteint":l+"급 · TOPIK "+(l<=2?"I":"II");
 const TK_DESC=["","Survie : se présenter, acheter, demander son chemin.","Vie courante : téléphone, services publics, sujets familiers.","Vie sociale de base : relations, travail simple, textes courts.","Actualités simples, travail, sujets abstraits courants.","Domaines professionnels et universitaires, sujets complexes.","Niveau quasi natif dans la plupart des domaines."];

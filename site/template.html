@@ -12,17 +12,17 @@
 :root{
   --paper:#f7f7f5; --card:#ffffff; --ink:#1b1c20; --muted:#646770; --line:#e3e4e8;
   --jjok:#0047a0; --jjok-soft:#e3ecf8; --chija:#e9a20f;
-  --a1:#16936a; --a2:#2d6ce0; --b1:#8a4fd6;
+  --a1:#16936a; --a2:#2d6ce0; --b1:#8a4fd6; --b2:#c2410c; --c1:#be123c;
   --sd:linear-gradient(90deg,#cd2e3a 0 50%,#0047a0 50%); --tg:#cd2e3a; --tb:#0047a0;
   --ko:"Gowun Batang","Apple SD Gothic Neo","Noto Serif KR",serif;
   --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --paper:#16171b; --card:#202228; --ink:#f1f2f5; --muted:#a3a7b2; --line:#33363f;
-  --jjok:#6f9dff; --jjok-soft:#1f2b45; --chija:#ffc53d; --a1:#3fd29a; --a2:#79a9ff; --b1:#c193ff; color-scheme:dark}}
+  --jjok:#6f9dff; --jjok-soft:#1f2b45; --chija:#ffc53d; --a1:#3fd29a; --a2:#79a9ff; --b1:#c193ff; --b2:#ff9a5a; --c1:#ff6b8b; color-scheme:dark}}
 :root[data-theme="dark"]{
   --paper:#16171b; --card:#202228; --ink:#f1f2f5; --muted:#a3a7b2; --line:#33363f;
-  --jjok:#6f9dff; --jjok-soft:#1f2b45; --chija:#ffc53d; --a1:#3fd29a; --a2:#79a9ff; --b1:#c193ff; color-scheme:dark}
+  --jjok:#6f9dff; --jjok-soft:#1f2b45; --chija:#ffc53d; --a1:#3fd29a; --a2:#79a9ff; --b1:#c193ff; --b2:#ff9a5a; --c1:#ff6b8b; color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
@@ -63,7 +63,7 @@ section{display:flex;flex-direction:column;gap:10px}
 .rowbtn .tx small{color:var(--muted);font-size:13px}
 .rowbtn .n{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .lvl{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;border:1px solid currentColor;line-height:1.5}
-.lvl.A1{color:var(--a1)} .lvl.A2{color:var(--a2)} .lvl.B1,.lvl.B2{color:var(--b1)}
+.lvl.A1{color:var(--a1)} .lvl.A2{color:var(--a2)} .lvl.B1{color:var(--b1)} .lvl.B2{color:var(--b2)} .lvl.C1{color:var(--c1)}
 .level{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-left:5px solid var(--c);background:var(--card);border-radius:12px;text-align:left}
 .level strong{font-size:17px}
 .level span{font-size:13px;color:var(--muted)}
@@ -138,7 +138,7 @@ h2::before{content:"";display:inline-block;width:13px;height:13px;border-radius:
 .cover .n{margin-top:auto;font-size:12px;color:#fff;opacity:.92}.cover .n b.due{color:#fff;background:rgba(255,255,255,.22);padding:2px 8px;border-radius:99px;font-weight:600}
 @media (prefers-reduced-motion:no-preference){.cover:active{transform:scale(.97)}}
 .flash .tag.lvband{align-self:center;padding:3px 12px;border-radius:99px;background:color-mix(in srgb,var(--lc) 14%,transparent);color:var(--lc)}
-.lvband.A1{--lc:var(--a1)}.lvband.A2{--lc:var(--a2)}.lvband.B1,.lvband.B2{--lc:var(--b1)}
+.lvband.A1{--lc:var(--a1)}.lvband.A2{--lc:var(--a2)}.lvband.B1{--lc:var(--b1)}.lvband.B2{--lc:var(--b2)}.lvband.C1{--lc:var(--c1)}
 .flash{border:0;background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--jjok) 5%,var(--card)))}
 .wod{box-shadow:0 12px 24px -20px rgba(0,0,0,.5)}
 nav.tabs{box-shadow:0 -8px 20px -18px rgba(0,0,0,.5)}
@@ -803,8 +803,8 @@ const THEMES=[
  {g:"품사별 · Par type de mot",items:[["p:v","Verbes","동사"],["p:adv","Adverbes","부사"],["p:n","Noms","명사"],["p:expr","Expressions","표현"],["p:gram","Grammaire","문법"],["particules","Particules","조사"],["hangeul","Hangeul","한글"],["homonymes","Homonymes","동음이의어"],["emprunts","Mots empruntés","외래어"]]}
 ];
 const POSN={n:"명사 · Noms",v:"동사 · Verbes",adj:"형용사 · Adjectifs",adv:"부사 · Adverbes",expr:"표현 · Expressions",gram:"문법 · Grammaire"};
-const LV=[["A1","초급 · Débutant","A1","var(--a1)"],["A2","초중급 · Débutant avancé","A2","var(--a2)"],["B1","중급 · Intermédiaire","B1+","var(--b1)"]];
-const lvKey=c=>c.l==="B2"?"B1":c.l;
+const LV=[["A1","초급 · Débutant","A1","var(--a1)"],["A2","초중급 · Débutant avancé","A2","var(--a2)"],["B1","중급 · Intermédiaire","B1","var(--b1)"],["B2","중고급 · Intermédiaire avancé","B2","var(--b2)"],["C1","고급 · Avancé","C1","var(--c1)"]];
+const lvKey=c=>c.l;
 const $=s=>document.querySelector(s);
 const biT=c=>c.f&&c.e&&c.f!==c.e?c.f+" · "+c.e:(c.f||c.e||"");
 const biH=c=>c.f&&c.e&&c.f!==c.e?`${esc(c.f)}<span class="en">${esc(c.e)}</span>`:esc(c.f||c.e||"");
@@ -1166,7 +1166,7 @@ function deckCards(s){
 function deckTitle(s){
   if(s.kind==="theme"){for(const g of THEMES)for(const it of g.items)if(it[0]===s.key)return [it[2],it[1]];}
   if(s.kind==="course"){const c=courseOf(s.id);return [s.id==="jour"?"매일 단어":s.id==="moi"?"내 일기 · Mon journal":s.id,c.t+(c.s?" · "+c.s:"")]}
-  if(s.kind==="level"){const l=LV.find(x=>x[0]===s.key);return [l[2],l[1]+" · niveau estimé d'après le manuel du cours"]}
+  if(s.kind==="level"){const l=LV.find(x=>x[0]===s.key);return [l[2],l[1]+" · niveau estimé d'après le mot lui-même"]}
   if(s.kind==="review")return ["새 단어","Cartes pas encore apprises"];
   if(s.kind==="search")return ["« "+s.q+" »","Résultats de la recherche"];
   return ["전체","Toutes les cartes"];

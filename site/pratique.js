@@ -63,7 +63,7 @@ function vDictee(s){
   s.mode=s.mode||"phrase";
   if(!s.items){
     $("#view").innerHTML=`${backBtn()}<h1>받아쓰기 · Dictée<small>Tu entends une ${s.mode==="mot"?"expression":"phrase"} de tes cartes, tu l'écris en hangeul, puis tu vois syllabe par syllabe ce qui manque. Les cartes déjà vues passent en premier.</small></h1>
-    <div class="chips">${[["","전체 · Tout"],["A1","A1"],["A2","A2"],["B1","B1+"]].map(([k,l])=>`<button class="chip" aria-pressed="${(s.lv||"")===k}" data-dlv="${k}">${l}</button>`).join("")}</div>
+    <div class="chips">${[["","전체 · Tout"],["A1","A1"],["A2","A2"],["B1","B1"],["B2","B2"],["C1","C1"]].map(([k,l])=>`<button class="chip" aria-pressed="${(s.lv||"")===k}" data-dlv="${k}">${l}</button>`).join("")}</div>
     <div class="chips"><button class="chip" aria-pressed="${s.mode==="phrase"}" data-dmode="phrase">문장 · Phrases</button><button class="chip" aria-pressed="${s.mode==="mot"}" data-dmode="mot">단어 · Mots et expressions</button></div>
     ${canPlay?`<div class="actions"><button class="btn big" data-act="dstart">시작 · Commencer (10)</button></div>`:`<p class="count">Le son n'est pas disponible sur ce navigateur.</p>`}`;return}
   if(s.i>=s.items.length){const avg=Math.round(s.res.reduce((a,b)=>a+b,0)/s.res.length);
