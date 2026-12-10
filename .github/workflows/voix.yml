@@ -7,20 +7,15 @@ jobs:
   voix:
     runs-on: ubuntu-latest
     steps:
-      - run: pip install -q edge-tts
-      - name: Enregistrer la même phrase avec chaque voix coréenne
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: sudo apt-get -qq install -y ffmpeg >/dev/null; pip install -q edge-tts supertonic
+      - name: Comparer les voix sur un extrait d'émission
+        run: python site/voix_test.py
+      - name: Déposer le comparatif sur la branche « voix »
         run: |
-          mkdir -p voix
-          edge-tts --list-voices | tee liste.txt
-          T="안녕하세요! 오늘은 날씨가 정말 좋네요. 퇴근하고 같이 한강에서 산책할까요?"
-          for v in $(grep -oE '^[a-z]{2}-[A-Z]{2}-[A-Za-z]+Neural' liste.txt | grep -E '^ko-KR|Multilingual' | sort -u); do
-            edge-tts --voice "$v" --text "$T" --write-media "voix/$v.mp3" || true
-            edge-tts --voice "$v" --rate=-8% --text "$T" --write-media "voix/$v-lent.mp3" || true
-          done
-          ls -la voix
-      - name: Déposer les échantillons sur la branche « voix »
-        run: |
-          cd voix && cp ../liste.txt . && git init -q && git checkout -q -b voix
+          cd voix && mkdir -p ../pub && cp Comparatif-voix-2.mp3 voix.txt ../pub/ && cd ../pub && git init -q && git checkout -q -b voix
           git config user.name "github-actions" && git config user.email "actions@github.com"
-          git add -A && git commit -q -m "Échantillons de voix"
+          git add -A && git commit -q -m "Comparatif de voix"
           git push -f -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" voix
