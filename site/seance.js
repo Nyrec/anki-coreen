@@ -34,9 +34,9 @@ const MILES=[3,7,14,30,50,100,150,200,365,500,1000];
 
 /* ---- suivi du temps passé (histoire, émission, parler) : seulement quand la page est visible ---- */
 // 10 déc. : le temps ne compte plus quand on reste sans rien faire. Sans toucher l'écran ni le clavier pendant
-// IDLE[b] ms, le chrono s'arrête à ce moment-là et repart au geste suivant. Un son qui joue (émission, histoire,
+// IDLE[b] ms (20 s cartes, 45 s lecture, 40 s parler), le chrono s'arrête à ce moment-là et repart au geste suivant. Un son qui joue (émission, histoire,
 // voix du modèle) ou un enregistrement en cours compte comme de l'activité.
-const IDLE=[25000,90000,60000];let LASTACT=Date.now();
+const IDLE=[20000,45000,40000];let LASTACT=Date.now();
 function busyAudio(){try{return podPlaying()||(typeof player!=="undefined"&&player&&!player.paused)||(window.speechSynthesis&&speechSynthesis.speaking)||(typeof REC!=="undefined"&&!!REC)}catch(e){return false}}
 function trEnd(){const now=Date.now();if(!TR)return now;if(busyAudio()){LASTACT=now;return now}return Math.min(now,LASTACT+IDLE[TR.b])}
 function trIdle(){return TR&&TR.t0&&!busyAudio()&&Date.now()-LASTACT>IDLE[TR.b]}
