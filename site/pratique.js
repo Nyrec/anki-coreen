@@ -167,12 +167,16 @@ let REC=null;const RECS={};
 // 10 déc. : sur iPhone, le micro était « refusé ou indisponible ». On garde le micro ouvert pendant les exercices
 // (une seule autorisation par visite, iOS redemande sinon à chaque fois), et on explique la vraie cause si ça échoue.
 let MIC=null,MICTO=null;
-function micRelease(){clearTimeout(MICTO);if(MIC){MIC.getTracks().forEach(t=>t.stop());MIC=null}}
+function micRelease(){clearTimeout(MICTO);if(MIC){MIC.getTracks().forEach(t=>t.stop());MIC=null;sessRec(false)}}
 function micKeep(){clearTimeout(MICTO);MICTO=setTimeout(micRelease,120000)}
 // iPhone : si un son du site joue (clic, voix, WebAudio) au moment d'ouvrir le micro, iOS peut répondre « occupé ».
 // 1er essai normal ; sinon on coupe tous les sons du site, on ferme le WebAudio, et on réessaie avec {audio:true}.
 let MICERR1="";
+// 10 déc. : cause réelle sur iPhone (« AudioSession category is not compatible with audio capture ») : le site met la
+// session audio d'iOS en « ambient » pour ses petits sons ; il faut la passer en « play-and-record » avant d'ouvrir le micro.
+function sessRec(on){try{if(navigator.audioSession)navigator.audioSession.type=on?"play-and-record":"ambient"}catch(e){}}
 async function micGet(){if(MIC&&MIC.getTracks().some(t=>t.readyState==="live"))return MIC;
+  sessRec(true);
   try{MIC=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});return MIC}
   catch(e1){if(e1&&e1.name==="NotAllowedError")throw e1;MICERR1=(e1&&e1.name)||"?";
     try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}try{stopAudio()}catch(e){}
@@ -199,7 +203,7 @@ function micMsg(btn,m){const host=btn.closest(".actions")||btn.parentNode;let bo
 async function recToggle(i,btn,max){
   if(REC){try{REC.mr.stop()}catch(e){}return}
   const s=cur();try{stopStory()}catch(e){}
-  let st;try{st=await micGet()}catch(e){btn.textContent="🎙 Micro bloqué · voir ci-dessous";micMsg(btn,micHelp(e));return}
+  let st;try{st=await micGet()}catch(e){sessRec(false);btn.textContent="🎙 Micro bloqué · voir ci-dessous";micMsg(btn,micHelp(e));return}
   try{let mt="";for(const t of ["audio/mp4","audio/webm;codecs=opus","audio/webm"])if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)){mt=t;break}
     const mr=mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st),ch=[];
     mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
