@@ -21,7 +21,7 @@ function tkCardItems(lv,n){const out=[],cs=shuffle(CARDS.filter(c=>TK_LV[c.l]===
       const txt=z.pre.slice(0,a)+"( )"+z.post.slice(bm.length);
       const ds=shuffle(CARDS.filter(x=>x!==c&&x.p===c.p&&TK_LV[x.l]&&Math.abs(TK_LV[x.l]-lv)<=1&&sp(x)&&!/[,(]/.test(sp(x)))).map(x=>sp(x)).filter((v,i,arr)=>v!==w&&arr.indexOf(v)===i).slice(0,3);
       if(ds.length<3)continue;
-      out.push({lv,sec:"읽기",q:"( )에 들어갈 말의 기본형을 고르십시오.",text:txt,o:[w,...ds],ex:`${word} → ${w} : ${c.f||c.e}. Phrase : ${c.z||c.y||""}`,src:"card"})}
+      out.push({lv,sec:"읽기",q:"( )에 들어갈 말의 기본형을 고르십시오.",text:txt,o:[w,...ds],ex:`${word} → ${w} : ${biT(c)}. Phrase : ${c.z||c.y||""}${c.z&&c.y&&c.z!==c.y?" ("+c.y+")":""}`,src:"card"})}
     else{const tr=c.z||c.y;if(!tr)continue;
       const ds=shuffle(CARDS.filter(x=>x!==c&&x.x&&(x.z||x.y)&&TK_LV[x.l]===lv)).map(x=>x.z||x.y).filter(v=>v!==tr).slice(0,3);if(ds.length<3)continue;
       out.push({lv,sec:"듣기",q:"들은 문장의 뜻으로 알맞은 것을 고르십시오.",lines:[["남",c.x]],o:[tr,...ds],ex:`${c.x} = ${tr}`,src:"card"})}}

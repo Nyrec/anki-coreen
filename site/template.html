@@ -779,6 +779,7 @@ body.th-royal{--jjok:#5b2a86;--jjok-soft:#efe5f7;--chija:#d4a72c;--a1:#b3122f}
 .shl .who{grid-row:span 2;font-size:12px;color:var(--muted);align-self:center;min-width:3em}.shl .ko{font-size:20px;font-weight:600;line-height:1.4}.shl .fr{font-size:16px}.shl small{color:var(--muted);font-size:13px}
 .shl.now{background:color-mix(in srgb,var(--red) 16%,transparent);transform:scale(1.015)}.shl.dim{opacity:.35}
 @media (prefers-reduced-motion:reduce){.shl{transition:none}.shl.now{transform:none}}
+.micerr{margin:10px auto 0;max-width:34em;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--ink);font-size:14px;line-height:1.5;text-align:left}
 </style>
 </head>
 <body>
@@ -816,6 +817,7 @@ const LV=[["A1","초급 · Débutant","A1","var(--a1)"],["A2","초중급 · Déb
 const lvKey=c=>c.l;
 const $=s=>document.querySelector(s);
 const biT=c=>c.f&&c.e&&c.f!==c.e?c.f+" · "+c.e:(c.f||c.e||"");
+const biS=c=>{const z=c.z||"",y=c.y||"";return z&&y&&z!==y?`${esc(z)}<span class="en">${esc(y)}</span>`:esc(z||y)};
 const biH=c=>c.f&&c.e&&c.f!==c.e?`${esc(c.f)}<span class="en">${esc(c.e)}</span>`:esc(c.f||c.e||"");
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 /* ---------- progression : répétition espacée, comme Anki ---------- */
@@ -1229,6 +1231,8 @@ function vStudy(s){
     <p class="intro">${left.nw?`Il reste ${left.nw} nouvelles cartes dans cette liste. ${catchingUp()?`Mode rattrapage : nouvelles cartes en pause tant que plus de ${CATCHUP} révisions t'attendent (${dueAll()} maintenant).`:`La limite du jour est de ${S.cfg.nw}.`}`:"Toutes les cartes de cette liste ont déjà été vues."}</p>
     <div class="actions">${left.nw?`<button class="btn" data-act="more-new">Apprendre 10 nouvelles cartes de plus</button>`:""}<button class="btn ghost" data-act="back">Revenir</button></div>`;return}
   const c=CARDIDX[s.queue[0]],cs=S.c[c.k];
+  // 10 déc. : passer à la carte suivante coupe le son de la précédente.
+  if(s.audK!==c.k){if(s.audK)stopAudio();s.audK=c.k}
   // Sens automatique : reconnaissance d'abord, puis production (traduction → coréen) une fois sur deux quand la carte est acquise.
   // Sens automatique : reconnaissance, puis production (traduction → coréen) et écoute seule quand la carte est acquise.
   // Rappel libre, cartes acquises (intervalle ≥ 3 j) : on fait tourner les formes de rappel pour que le mot soit utilisable,
@@ -1244,7 +1248,7 @@ function vStudy(s){
   const head=`${backBtn()}<div class="study"><div class="meta">${s.combo>=3?`<span class="combo${s.comboNew?" pop":""}">🔥 ${s.combo} 연속 · d'affilée</span>`:""}<span class="qc"><b style="color:var(--jjok)">${qn}</b> 새 카드 · <b style="color:var(--chija)">${ql}</b> 배우는 중 · <b style="color:var(--a1)">${qr}</b> 복습<br>nouvelles · en apprentissage · révisions</span><button class="mini" data-act="dir">${s.dir==="fr"?"번역 → 한국어 · Traduction → coréen":s.dir==="ko"?"한국어 → 번역 · Coréen → traduction":s.dir==="ear"?"듣기 → 뜻 · Écoute → sens":s.dir==="ctx"?"빈칸 · Phrase à trou":"방향 : 자동 · Sens : automatique"}</button><button class="mini${s.calm?" on":""}" data-act="calm" aria-pressed="${!!s.calm}">${s.calm?"✍️ 조용히 · Au calme : écouter et écrire":"✍️ 조용히 · Au calme"}</button>${canPlay?`<button class="mini snd ${sndMode()}" data-act="snd">${SND[sndMode()]}</button>`:""}${s.last?`<button class="mini" data-act="undo">되돌리기 · Annuler</button>`:""}</div>
   <div class="bar sess" style="--c:var(--a1)"><i style="width:${s.done+s.queue.length?Math.round(100*s.done/(s.done+s.queue.length)):0}%"></i></div>`;
   const listen=(word,ex)=>canPlay?`<div class="actions center">${word&&sp(c)?`<button class="mini" data-say="${esc(sp(c))}">단어 듣기 · Écouter le mot</button>`:""}${ex&&c.x?`<button class="mini" data-say="${esc(c.x)}">문장 듣기 · Écouter la phrase</button>`:""}</div>`:"";
-  const backSide=()=>`<div class="ans">${esc(c.f||c.e)}${c.f&&c.e&&c.f!==c.e?`<small>${esc(c.e)}</small>`:""}</div>${c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${esc(c.z||c.y||"")}</div>`:""}${c.n?`<div class="hint">${esc(c.n)}</div>`:""}`;
+  const backSide=()=>`<div class="ans">${biH(c)}</div>${c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${biS(c)}</div>`:""}${c.n?`<div class="hint">${esc(c.n)}</div>`:""}`;
   const stg=stage(c.k);
   // 1) Découverte : un mot jamais vu n'est pas un test. On montre tout, on écoute, on répète à voix haute.
   if(stg<0){
@@ -1261,7 +1265,7 @@ function vStudy(s){
     const q=s.mq;
     if(!q.none){const picked=q.pick!=null,good=picked&&q.opts[q.pick].k===c.k;
       $("#view").innerHTML=`${head}<div class="flash" style="min-height:170px"><span class="tag lvband ${c.l}">퀴즈 · QCM ${stg+1} / 2 · ${courseLabel(c.c)} · ${c.l}</span><div class="big${q.fr?"":" ko"}${q.fr||c.k.length>9?" small":""}">${q.fr?biH(c):esc(c.k)}</div>
-      ${picked?`<hr><div class="hint" style="font-weight:600;color:${good?"var(--a1)":"#c0443a"}">${good?"맞아요! · Bonne réponse":"아쉬워요 · Ce n'était pas ça, il revient dans cette série"}</div>${q.fr?`<div class="big ko small">${esc(c.k)}</div>`:""}${c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${esc(c.z||c.y||"")}</div>`:""}`:`<div class="hint">${q.fr?"Choisis le mot coréen":"Choisis la bonne traduction"}</div>`}</div>
+      ${picked?`<hr><div class="hint" style="font-weight:600;color:${good?"var(--a1)":"#c0443a"}">${good?"맞아요! · Bonne réponse":"아쉬워요 · Ce n'était pas ça, il revient dans cette série"}</div>${q.fr?`<div class="big ko small">${esc(c.k)}</div>`:""}${c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${biS(c)}</div>`:""}`:`<div class="hint">${q.fr?"Choisis le mot coréen":"Choisis la bonne traduction"}</div>`}</div>
       ${q.opts.map((o,j)=>`<button class="opt${picked?(o.k===c.k?" good":j===q.pick?" bad":""):""}" data-mq="${j}" ${picked?"disabled":""}><span class="count" style="margin-right:6px">${j+1}</span>${q.fr?`<span class="ko">${esc(o.k)}</span>`:biH(o)}</button>`).join("")}
       ${picked?listen(true,true)+`<button class="btn big" data-act="mcq-next">다음 · Suivant</button>`:""}
       <p class="count keys">Au clavier : 1 à 4 pour choisir, puis Espace. R pour réécouter, Z pour annuler.</p></div>`;
@@ -1279,7 +1283,7 @@ function vStudy(s){
     if(!s.tw||s.tw.k!==c.k){s.tw={k:c.k,ans:"",ok:null};s.rev=false;s.t0=Date.now()}
     const w=s.tw,done=w.ok!=null,alt=exAlts(c)[0];
     $("#view").innerHTML=`${head}<div class="flash">${tagR}${ear?(done?`<div class="big small">${biH(c)}</div>`:`<button class="earbtn" data-say="${esc(sp(c))}" aria-label="Réécouter">🔊</button><div class="actions center"><button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">천천히 · Lent</button></div>`):`<div class="big small">${biH(c)}</div>`}
-    ${done?`<div class="hint" style="font-weight:600;color:${w.ok?"var(--a1)":"var(--red)"}">${w.ok?"맞아요 · Juste":w.sim>=70?"거의 · Presque":"틀렸어요 · Faux"}</div>${w.ok?`<div class="big ko small">${esc(c.k)}</div>`:`<div class="dres" style="margin-top:6px"><small>정답 · La bonne réponse</small><p class="ko big2">${markText(alt,lcs(hang(alt),hang(w.ans)).ma)}</p><small>내 답 · Ta réponse</small><p class="ko">${w.ans.trim()?markText(w.ans,lcs(hang(alt),hang(w.ans)).mb):"—"}</p></div>`}${c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${esc(c.z||c.y||"")}</div>`:""}`:`<div class="hint">${ear?"듣고 쓰세요 · Écoute et écris le mot que tu entends":"한국어로 쓰세요 · Écris le mot en coréen"}</div>`}</div>
+    ${done?`<div class="hint" style="font-weight:600;color:${w.ok?"var(--a1)":"var(--red)"}">${w.ok?"맞아요 · Juste":w.sim>=70?"거의 · Presque":"틀렸어요 · Faux"}</div>${w.ok?`<div class="big ko small">${esc(c.k)}</div>`:`<div class="dres" style="margin-top:6px"><small>정답 · La bonne réponse</small><p class="ko big2">${markText(alt,lcs(hang(alt),hang(w.ans)).ma)}</p><small>내 답 · Ta réponse</small><p class="ko">${w.ans.trim()?markText(w.ans,lcs(hang(alt),hang(w.ans)).mb):"—"}</p></div>`}${c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${biS(c)}</div>`:""}`:`<div class="hint">${ear?"듣고 쓰세요 · Écoute et écris le mot que tu entends":"한국어로 쓰세요 · Écris le mot en coréen"}</div>`}</div>
     <input id="twq" data-ko-ime class="ko dq" placeholder="한국어로 쓰세요" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(w.ans)}" ${done?"disabled":""}>${done?"":imeHelp()}
     ${done?listen(true,true)+gradesHTML(w.ok?3:1)+`<p class="count keys">${w.ok?"":"Faute de frappe ou autre forme correcte ? Choisis « J'avais juste ». "}Espace pour valider le choix en surbrillance.</p>`:`<div class="actions"><button class="btn big" data-act="twcheck">확인 · Vérifier</button><button class="btn ghost" data-act="twskip">모르겠어요 · Je ne sais pas</button></div><p class="count keys">Entrée pour vérifier.${ear?" Touche 🔊 pour réécouter autant de fois que tu veux.":""}${IME_DESK?"":" Il te faut le clavier coréen."}</p>`}</div>`;
     if(ear&&!done&&s.spoken!==c.k+"|d"){s.spoken=c.k+"|d";speak(sp(c))}
@@ -1293,7 +1297,7 @@ function vStudy(s){
     const z=s.cz,done=z.ok!=null,hm=czHintMax(clz),h=z.h||0;
     $("#view").innerHTML=`${head}<div class="flash">${tagR}
     <div class="ko cz">${esc(clz.pre)}${done?`<mark>${esc(clz.mid)}</mark>`:`<span class="blank${h>=2?" hinted":""}">${czBlank(clz.mid,h)}</span>`}${esc(clz.post)}</div>
-    <div class="hint">${esc(c.z||c.y||"")}</div>
+    <div class="hint">${biS(c)}</div>
     ${!done&&h>=1?`<div class="czhints"><div><b>💡 뜻</b> · Sens du mot : ${esc(c.f||c.e)}${c.f&&c.e?` <small>(${esc(c.e)})</small>`:""}</div>${h>=2?`<div><b>💡 초성</b> · Premières consonnes : <span class="ko">${esc(czCho(clz.mid))}</span></div>`:""}${h>=3?`<div><b>💡 첫 글자</b> · Première syllabe : <span class="ko">${esc([...clz.mid][0])}</span></div>`:""}</div>`:""}
     ${done?`<div class="hint" style="font-weight:600;color:${z.ok?"var(--a1)":"var(--red)"}">${z.ok?"맞아요 · Juste":"틀렸어요 · Faux"}</div>${z.ok?"":`<div class="dres" style="margin-top:6px"><small>정답 · La bonne réponse</small><p class="ko big2">${markText(clz.mid,lcs(hang(clz.mid),hang(z.ans)).ma)}</p><small>내 답 · Ta réponse</small><p class="ko">${z.ans.trim()?markText(z.ans,lcs(hang(clz.mid),hang(z.ans)).mb):"—"}</p></div>`}<hr><div class="big ko small">${esc(c.k)}</div><div class="ans">${biH(c)}</div>${c.n?`<div class="hint">${esc(c.n)}</div>`:""}`:`<div class="hint">빈칸에 들어갈 말을 쓰세요 · Écris le mot qui manque</div>`}</div>
     <input id="czq" data-ko-ime class="ko dq" placeholder="빈칸에 쓰세요" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(z.ans)}" ${done?"disabled":""}>${done?"":imeHelp()}
@@ -1304,7 +1308,7 @@ function vStudy(s){
   if(!s.rev){s.t0=Date.now()}
   $("#view").innerHTML=`${head}
   <div class="flash" data-act="flip" role="button" tabindex="0"><span class="tag lvband ${c.l}">${!cs?"새 카드 · Nouvelle carte":cs[1]===0?"배우는 중 · En apprentissage":"복습 · Révision"} · ${courseLabel(c.c)} · ${c.l}</span>${dir==="ear"&&!s.rev?`<button class="earbtn" data-say="${esc(c.k)}" aria-label="Réécouter">🔊</button><div class="hint">듣고 뜻을 떠올려 보세요 · Écoute et retrouve le sens</div>`:`<div class="big${dir==="fr"||c.k.length>9?" small":""}${dir==="fr"?"":" ko"}">${dir==="ear"?esc(c.k):front}</div>`}
-  ${s.rev?`${dir==="ear"?"":"<hr>"}${dir==="fr"?`<div class="big ko small">${esc(c.k)}</div>`:`<div class="ans">${esc(c.f||c.e)}${c.f?`<small>${esc(c.e)}</small>`:""}</div>`}${c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${esc(c.z||c.y||"")}</div>`:""}${c.n?`<div class="hint">${esc(c.n)}</div>`:""}`:`<div class="hint">Touche la carte pour voir la réponse</div>`}</div>
+  ${s.rev?`${dir==="ear"?"":"<hr>"}${dir==="fr"?`<div class="big ko small">${esc(c.k)}</div>`:`<div class="ans">${biH(c)}</div>`}${c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${biS(c)}</div>`:""}${c.n?`<div class="hint">${esc(c.n)}</div>`:""}`:`<div class="hint">Touche la carte pour voir la réponse</div>`}</div>
   ${canPlay?`<div class="actions center">${sp(c)&&(s.rev||dir!=="fr")?`<button class="mini" data-say="${esc(sp(c))}">단어 듣기 · Écouter le mot</button>`:""}${s.rev&&c.x?`<button class="mini" data-say="${esc(c.x)}">문장 듣기 · Écouter la phrase</button>`:""}</div>`:""}
   ${s.rev?`<div class="grades two"><button class="grade g1" data-grade="1"><small>revient dans cette série</small><span class="ko">몰랐어요</span>Je ne savais pas</button><button class="grade g3" data-grade="3"><small>revient dans ${fmtIvl(nextIvl(cs,3))}</small><span class="ko">알았어요</span>Je savais</button></div>`:`<button class="btn big" data-act="flip">답 보기 · Voir la réponse</button>`}
   <p class="count keys">${s.rev?"Glisse la carte à droite si tu savais, à gauche sinon. Au clavier : → ou Espace, ←, Z pour annuler, R pour réécouter.":"Au clavier : Espace pour voir la réponse."}</p></div>`;
@@ -1319,7 +1323,7 @@ function vQuiz(s){
   $("#view").innerHTML=`${backBtn()}<div class="study"><span class="count">Question ${s.i+1} sur ${s.qs.length} · score ${s.score}</span>
   <div class="flash" style="min-height:150px"><div class="big ko${q.c.k.length>9?" small":""}">${esc(q.c.k)}</div></div>
   ${q.opts.map((o,j)=>`<button class="opt${s.pick!=null?(o.k===q.c.k?" good":j===s.pick?" bad":""):""}" data-opt="${j}" ${s.pick!=null?"disabled":""}>${biH(o)}</button>`).join("")}
-  ${s.pick!=null?`${q.c.x?`<p class="count"><span class="ko" style="font-size:17px;color:var(--ink)">${esc(q.c.x)}</span><br>${esc(q.c.z||q.c.y||"")}</p>`:""}<button class="btn" data-act="next">다음 문제 · Question suivante</button>`:""}</div>`;
+  ${s.pick!=null?`${q.c.x?`<p class="count"><span class="ko" style="font-size:17px;color:var(--ink)">${esc(q.c.x)}</span><br>${biS(q.c)}</p>`:""}<button class="btn" data-act="next">다음 문제 · Question suivante</button>`:""}</div>`;
 }
 
 /* ---------- fiches ---------- */

@@ -41,7 +41,11 @@ document.addEventListener("visibilitychange",()=>{if(!TR)return;
   if(document.hidden){if(cur().v==="pod"&&podPlaying())return;trackFlush();TR.t0=0}else if(!TR.t0)TR.t0=Date.now()});
 
 /* ---- hooks appelés par render() ---- */
-function seanceBefore(){trackFlush();if(BANNER){clearInterval(BANNER.iv);BANNER=null}const o=$("#nxban");if(o)o.remove()}
+// 10 déc. : dans les révisions, quiz, test blanc et dictée, passer à l'élément suivant coupe le son en cours.
+let AUDPOS="";
+function audGuard(){const s=cur();if(!["quiz","exam","dictee"].includes(s.v)){AUDPOS="";return}
+  const k=s.v+"|"+(s.i==null?"":s.i)+"|"+(s.ix==null?"":s.ix);if(AUDPOS&&AUDPOS!==k&&AUDPOS.split("|")[0]===s.v)stopAudio();AUDPOS=k}
+function seanceBefore(){trackFlush();audGuard();if(BANNER){clearInterval(BANNER.iv);BANNER=null}const o=$("#nxban");if(o)o.remove()}
 function seanceAfter(s){
   if(!s.keepScroll&&!calm()){const v=$("#view");v.classList.remove("vin");void v.offsetWidth;v.classList.add("vin")}
   // Carte retournée : petite rotation 3D (réponse à ton geste).

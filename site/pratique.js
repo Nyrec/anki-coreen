@@ -164,15 +164,39 @@ function vHanja(s){
 /* ---------- 따라 하기 · shadowing dans les histoires ---------- */
 const canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 let REC=null;const RECS={};
+// 10 déc. : sur iPhone, le micro était « refusé ou indisponible ». On garde le micro ouvert pendant les exercices
+// (une seule autorisation par visite, iOS redemande sinon à chaque fois), et on explique la vraie cause si ça échoue.
+let MIC=null,MICTO=null;
+function micRelease(){clearTimeout(MICTO);if(MIC){MIC.getTracks().forEach(t=>t.stop());MIC=null}}
+function micKeep(){clearTimeout(MICTO);MICTO=setTimeout(micRelease,120000)}
+async function micGet(){if(MIC&&MIC.getTracks().some(t=>t.readyState==="live"))return MIC;
+  MIC=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});return MIC}
+function micHelp(e){const n=e&&e.name||"",ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),
+    brave=!!navigator.brave,app=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
+  if(!window.isSecureContext)return "Le micro ne marche que sur le site en https (nyrec.github.io), pas dans une copie.";
+  if(window.self!==window.top)return "Le micro est bloqué dans la copie intégrée à Claude : ouvre le site nyrec.github.io/anki-coreen.";
+  if(n==="NotAllowedError"||n==="SecurityError"){
+    if(ios&&brave)return "Brave sur iPhone bloque le micro des sites. Ouvre le site dans Safari (et ajoute-le à l'écran d'accueil depuis Safari).";
+    if(ios)return "Le micro a été refusé pour ce site. Sur iPhone : Réglages › Apps › Safari › Micro › « Demander » (ou, dans Safari, bouton « aA » de la barre d'adresse › Réglages du site web › Micro › Autoriser). Puis ferme et rouvre "+(app?"l'appli depuis l'écran d'accueil.":"la page.");
+    if(brave)return "Le micro a été refusé. Dans Brave : clique sur le cadenas à gauche de l'adresse › Micro › Autoriser, puis recharge la page. Sur Mac, vérifie aussi Réglages Système › Confidentialité › Micro › Brave.";
+    return "Le micro a été refusé. Clique sur le cadenas à gauche de l'adresse › Micro › Autoriser, puis recharge la page."}
+  if(n==="NotFoundError"||n==="OverconstrainedError")return "Aucun micro trouvé sur cet appareil.";
+  if(n==="NotReadableError"||n==="AbortError")return "Le micro est déjà utilisé (appel en cours, dictée, autre appli ?). Ferme l'autre appli et réessaie.";
+  return "Micro indisponible ("+(n||"erreur inconnue")+"). Tu peux quand même faire l'exercice à voix haute, sans t'enregistrer."}
+function micMsg(btn,m){const host=btn.closest(".actions")||btn.parentNode;let box=host.parentNode.querySelector(".micerr");
+  if(!box){box=document.createElement("p");box.className="micerr";host.after(box)}box.textContent="🎙 "+m}
 async function recToggle(i,btn,max){
   if(REC){try{REC.mr.stop()}catch(e){}return}
   const s=cur();try{stopStory()}catch(e){}
-  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const mr=new MediaRecorder(st),ch=[];
+  let st;try{st=await micGet()}catch(e){btn.textContent="🎙 Micro bloqué · voir ci-dessous";micMsg(btn,micHelp(e));return}
+  try{let mt="";for(const t of ["audio/mp4","audio/webm;codecs=opus","audio/webm"])if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)){mt=t;break}
+    const mr=mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st),ch=[];
     mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
-    mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearTimeout(REC&&REC.to);RECS[s.id+":"+i]=URL.createObjectURL(new Blob(ch,{type:mr.mimeType||"audio/mp4"}));REC=null;if(cur()===s){s.keepScroll=true;render();s.keepScroll=false}};
-    REC={mr,i,to:setTimeout(()=>{try{mr.stop()}catch(e){}},max||15000)};mr.start();btn.textContent="■ 녹음 중 · Arrêter";btn.classList.add("rec");
-  }catch(e){btn.textContent="Micro refusé ou indisponible"}
+    mr.onstop=()=>{clearTimeout(REC&&REC.to);micKeep();RECS[s.id+":"+i]=URL.createObjectURL(new Blob(ch,{type:mr.mimeType||mt||"audio/mp4"}));REC=null;if(cur()===s){s.keepScroll=true;render();s.keepScroll=false}};
+    REC={mr,i,to:setTimeout(()=>{try{mr.stop()}catch(e){}},max||15000)};mr.start(250);clearTimeout(MICTO);btn.textContent="■ 녹음 중 · Arrêter";btn.classList.add("rec");
+  }catch(e){REC=null;micRelease();btn.textContent="🎙 Enregistrement impossible";micMsg(btn,micHelp(e))}
 }
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&!REC)micRelease()});
 function playMine(url,then){stopAudio();const a=new Audio(url);a.onended=()=>{if(then)then()};a.play().catch(()=>{})}
 function recButtons(id,i){if(!canRec)return "";const u=RECS[id+":"+i];
   return `<button class="mini" data-rec="${i}">🎙 따라 하기</button>${u?`<button class="mini" data-mine="${i}">▶ 내 목소리 · Ma voix</button><button class="mini" data-cmp="${i}">⇄ 비교 · Comparer</button>`:""}`}
@@ -250,20 +274,20 @@ function vExam(s){
   const q=s.qs[s.i],c=q.c,done=q.ok!=null,[tko,tfr]=EXT[q.ty];
   const top=`${backBtn()}<div class="study"><div class="meta"><span class="qc">${s.i+1} / ${s.qs.length} · ${s.qs.filter(x=>x.ok).length} juste${s.qs.filter(x=>x.ok).length>1?"s":""}</span><button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">천천히 · Lent</button></div>
   <div class="bar sess" style="--c:var(--a1)"><i style="width:${100*s.i/s.qs.length}%"></i></div>`;
-  const reveal=`<hr><div class="big ko small">${esc(c.k)}</div><div class="ans">${biH(c)}</div>${c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${esc(c.z||c.y||"")}</div>`:""}`;
+  const reveal=`<hr><div class="big ko small">${esc(c.k)}</div><div class="ans">${biH(c)}</div>${c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${biS(c)}</div>`:""}`;
   const verdict=done?`<div class="hint" style="font-weight:600;color:${q.ok?"var(--a1)":"var(--red)"}">${q.ok?"맞아요 · Juste":q.sim!=null&&q.sim>=70?"거의 · Presque":"틀렸어요 · Faux"}</div>`:"";
   const next=`<div class="actions"><button class="btn big" data-act="exnext">${s.i+1<s.qs.length?"다음 · Suivant":"결과 · Résultat"}</button></div>`;
   let body="";
   if(q.ty==="write"){
-    body=`<div class="flash" style="min-height:150px"><span class="tag">${tko} · ${tfr}</span><div class="big small">${biH(c)}</div>${done?verdict+(q.ok?"":`<div class="dres" style="margin-top:6px"><small>정답 · La bonne réponse</small><p class="ko big2">${markText(exAlts(c)[0],lcs(hang(exAlts(c)[0]),hang(q.ans)).ma)}</p><small>내 답 · Ta réponse</small><p class="ko">${q.ans.trim()?markText(q.ans,lcs(hang(exAlts(c)[0]),hang(q.ans)).mb):"—"}</p></div>`)+(c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${esc(c.z||c.y||"")}</div>`:""):`<div class="hint">Écris le mot en coréen</div>`}</div>
+    body=`<div class="flash" style="min-height:150px"><span class="tag">${tko} · ${tfr}</span><div class="big small">${biH(c)}</div>${done?verdict+(q.ok?"":`<div class="dres" style="margin-top:6px"><small>정답 · La bonne réponse</small><p class="ko big2">${markText(exAlts(c)[0],lcs(hang(exAlts(c)[0]),hang(q.ans)).ma)}</p><small>내 답 · Ta réponse</small><p class="ko">${q.ans.trim()?markText(q.ans,lcs(hang(exAlts(c)[0]),hang(q.ans)).mb):"—"}</p></div>`)+(c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${biS(c)}</div>`:""):`<div class="hint">Écris le mot en coréen</div>`}</div>
     <input id="exq" data-ko-ime class="ko dq" placeholder="한국어로 쓰세요" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(q.ans)}" ${done?"disabled":""}>${done?"":imeHelp()}
     ${done?(q.ok?"":`<div class="actions center"><button class="mini" data-act="exfix">J'avais juste (faute de frappe, autre forme correcte)</button></div>`)+next:`<div class="actions"><button class="btn big" data-act="excheck">확인 · Vérifier</button><button class="btn ghost" data-act="exskip">모르겠어요 · Je ne sais pas</button></div><p class="count keys">Entrée pour vérifier.${IME_DESK?"":" Clavier coréen : ajoute-le dans les réglages de ton téléphone."}</p>`}`;
   }else if(q.ty==="recall"){
-    body=`<div class="flash" style="min-height:150px"><span class="tag">${tko} · ${tfr}</span><div class="big ko${c.k.length>9?" small":""}">${esc(c.k)}</div>${s.rev||done?`<hr><div class="ans">${biH(c)}</div>${c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${esc(c.z||c.y||"")}</div>`:""}${verdict}`:`<div class="hint">Dis le sens à voix haute avant de regarder</div>`}</div>
+    body=`<div class="flash" style="min-height:150px"><span class="tag">${tko} · ${tfr}</span><div class="big ko${c.k.length>9?" small":""}">${esc(c.k)}</div>${s.rev||done?`<hr><div class="ans">${biH(c)}</div>${c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${biS(c)}</div>`:""}${verdict}`:`<div class="hint">Dis le sens à voix haute avant de regarder</div>`}</div>
     ${done?next:s.rev?`<div class="grades two"><button class="grade g1" data-act="exno"><span class="ko">몰랐어요</span>Je ne savais pas</button><button class="grade g3" data-act="exyes"><span class="ko">알았어요</span>Je savais</button></div>`:`<button class="btn big" data-act="exflip">답 보기 · Voir la réponse</button>`}`;
   }else{
     const ear=q.ty==="ear";
-    body=`<div class="flash" style="min-height:150px"><span class="tag">${tko} · ${tfr}</span>${ear&&!done?`<button class="earbtn" data-act="explay" aria-label="Réécouter">🔊</button><div class="hint">Écoute et choisis le sens</div>`:`<div class="big ko${c.k.length>9?" small":""}">${esc(c.k)}</div>`}${done?verdict+(c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${esc(c.z||c.y||"")}</div>`:""):""}</div>
+    body=`<div class="flash" style="min-height:150px"><span class="tag">${tko} · ${tfr}</span>${ear&&!done?`<button class="earbtn" data-act="explay" aria-label="Réécouter">🔊</button><div class="hint">Écoute et choisis le sens</div>`:`<div class="big ko${c.k.length>9?" small":""}">${esc(c.k)}</div>`}${done?verdict+(c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${biS(c)}</div>`:""):""}</div>
     ${q.opts.map((o,j)=>`<button class="opt${done?(o.k===c.k?" good":j===q.pick?" bad":""):""}" data-exo="${j}" ${done?"disabled":""}>${biH(o)}</button>`).join("")}
     ${done?next:""}`;
   }
