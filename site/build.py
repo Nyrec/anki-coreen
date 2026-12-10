@@ -178,6 +178,16 @@ for c in cards:
     if not c.get('f'):
         if c['k'] in FR: c['f']=FR[c['k']]
         elif re.search(r'[a-zA-Z]',c['e']): nofr+=1
+FRX={}
+for l in open(os.path.join(HERE,'frx.tsv'),encoding='utf-8'):
+    if '\t' in l and not l.startswith('#'):
+        k,v=l.rstrip('\n').split('\t',1); FRX[k.strip()]=v
+noz=0
+for c in cards:
+    if c.get('x') and not c.get('z'):
+        if c['x'].strip() in FRX: c['z']=FRX[c['x'].strip()]
+        else: noz+=1
+print('phrases sans FR :',noz,'· mots sans FR :',nofr)
 data=json.dumps(dict(cards=cards,courses=cl),ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
 content=open(os.path.join(HERE,'content.js'),encoding='utf-8').read().replace('</','<\\/')
 MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre']
