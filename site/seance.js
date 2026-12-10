@@ -137,8 +137,10 @@ const SFXBUF={};let sfxLoading=null;
 function sfxLoad(){const a=ac();if(!a||sfxLoading||typeof SFXDATA==="undefined")return sfxLoading;
   sfxLoading=Promise.all(Object.keys(SFXDATA).map(k=>{const bin=atob(SFXDATA[k]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
     return new Promise(r=>{try{const pr=a.decodeAudioData(u.buffer,b=>{SFXBUF[k]=b;r()},()=>r());if(pr&&pr.catch)pr.catch(()=>r())}catch(e){r()}})}));return sfxLoading}
-function playBuf(n){const a=ac(),b=SFXBUF[n];if(!a||!b)return false;const s=a.createBufferSource(),g=a.createGain();g.gain.value=(S.cfg.sfxv||1)*.9;s.buffer=b;s.connect(g).connect(a.destination);s.start();return true}
-function sfx(n){if(!sfxOn())return;try{if(playBuf(n))return;sfxLoad();if(n!=="tap"&&SFX[n])SFX[n]()}catch(e){}}
+function playBuf(n,rate){const a=ac(),b=SFXBUF[n];if(!a||!b)return false;const s=a.createBufferSource(),g=a.createGain();g.gain.value=(S.cfg.sfxv||1)*.9;s.buffer=b;if(rate)s.playbackRate.value=rate;s.connect(g).connect(a.destination);s.start();return true}
+// Clic : son doux au choix (S.cfg.tapst), hauteur légèrement différente à chaque fois pour ne pas sonner « machine ».
+const TAPS={drop:["물방울","Goutte"],wood:["나무","Bois doux"],bell:["종","Clochette"],pop:["뽁","Pop"]};
+function sfx(n){if(!sfxOn())return;try{if(n==="tap"){playBuf("tap_"+(TAPS[S.cfg.tapst]?S.cfg.tapst:"drop"),.93+Math.random()*.14);return}if(playBuf(n))return;sfxLoad();if(n!=="tap"&&SFX[n])SFX[n]()}catch(e){}}
 function chime(big){sfx(big?"fanfare":"step")}
 // Petit « tic » sur les boutons (pas sur les réponses, qui ont leur propre son).
 // iPhone / iPad : Safari n'autorise le son qu'au relâchement du doigt (touchend, click) : on « débloque » l'audio à ce moment-là.
@@ -146,7 +148,7 @@ function unlockAudio(){const a=ac();if(a)sfxLoad();if(!a||a._ok)return;try{const
 ["touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
 try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){} // se mélange à ta musique, respecte le mode silencieux
 document.addEventListener("click",e=>{const b=e.target.closest("button,a.btn,.cover,.tile,.rowbtn");if(!b||b.disabled)return;
-  if(b.closest("[data-grade],[data-mq],[data-act=kk],[data-act=sfx],.kkachi"))return;if(S.cfg.sfxtap)sfx("tap")},true);
+  if(b.closest("[data-grade],[data-mq],[data-act=kk],[data-act=sfx],.kkachi"))return;if(S.cfg.sfxtap!==false)sfx("tap")},true);
 
 /* ---- 말하기 · Parler ----
    6 phrases : 4 phrases d'exemple de cartes révisées récemment (à dire en coréen depuis le français, avec le mot clé en indice),
@@ -179,7 +181,7 @@ document.addEventListener("click",e=>{const t=e.target,s=cur();
   const rc=t.closest("[data-rec]");if(rc&&s.v==="speak"){e.stopPropagation();sfx("rec");recToggle(+rc.dataset.rec,rc);return}
   const ac=t.closest("[data-act]");if(!ac)return;const a=ac.dataset.act;
   const mine=["sfxtap","sfx","sfxv","seance","blk-next","step-go","step-stop","ban-stay","ban-go","cards-more","next-block","sp-play","sp-show","sp-next","sp-mine","sp-cmp","sp-again","dur","speak"];if(!mine.includes(a))return;e.stopPropagation();
-  if(a==="sfxtap"){S.cfg.sfxtap=!S.cfg.sfxtap;save();s.keepScroll=true;render();s.keepScroll=false;return}
+  if(a==="sfxtap"){const st=ac.dataset.st;if(st==="off")S.cfg.sfxtap=false;else{S.cfg.sfxtap=true;S.cfg.tapst=st;sfxLoad();setTimeout(()=>sfx("tap"),30)}save();s.keepScroll=true;render();s.keepScroll=false;return}
   if(a==="sfx"){S.cfg.sfx=!sfxOn();save();if(sfxOn())sfx("ok");s.keepScroll=true;render();s.keepScroll=false;return}
   if(a==="sfxv"){S.cfg.sfxv=+ac.dataset.v;save();sfx("step");s.keepScroll=true;render();s.keepScroll=false;return}
   if(a==="seance"){sfx("next");startSeance();return}

@@ -114,6 +114,30 @@ S['fanfare'] = (song(fan, 3.2), .8, .25)
 S['streak'] = (song([(0, whoosh(.5, .5)), (.42, bell(hz('E6'), 1.4, .8)), (.42, marimba(hz('E6'), .5, .5))], 1.9), .62, .2)
 S['coin'] = (song([(0, bell(hz('E6'), .7, .7)), (.07, bell(hz('B6'), .9, .9)), (.07, marimba(hz('B6'), .3, .3))], 1.1), .5, .14)
 S['buy'] = (song([(i * .06, marimba(hz(n), .45, .8)) for i, n in enumerate(['G5','C6','E6'])] + [(.2, bell(hz('E6'), 1.0, .7)), (.27, bell(hz('B6'), 1.2, .8)), (.2, pluck(hz('C4'), 1.2, .7, .4, bend=False))], 1.7), .66, .2)
+# Sons de clic doux (10 déc. : le « tic » d'avant faisait robotique)
+def drop(f0=1250, f1=430, dur=.09, v=1.):
+    t = np.arange(N(dur)) / SR
+    f = f1 + (f0 - f1) * np.exp(-t / .012)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    env = np.minimum(1, t / .002) * np.exp(-t / .028)
+    return (np.sin(ph) + .18 * np.sin(2 * ph)) * env * v
+def softwood(f, v=1.):
+    t = np.arange(N(.12)) / SR
+    s = np.sin(2*np.pi*f*t) * np.exp(-t/.035) + .25*np.sin(2*np.pi*f*2.76*t) * np.exp(-t/.012)
+    return lp(s * np.minimum(1, t/.0015), 3500) * v
+def tinybell(f, v=1.):
+    t = np.arange(N(.35)) / SR
+    s = np.sin(2*np.pi*f*t)*np.exp(-t/.09) + .3*np.sin(2*np.pi*f*2.0*t)*np.exp(-t/.05) + .12*np.sin(2*np.pi*f*3.1*t)*np.exp(-t/.03)
+    return s * np.minimum(1, t/.002) * v
+def pop(v=1.):
+    t = np.arange(N(.07)) / SR
+    f = 300 + 900 * np.exp(-t / .006)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    return np.sin(ph) * np.minimum(1, t/.001) * np.exp(-t/.018) * v
+S['tap_drop'] = (drop(), .26, .06)
+S['tap_wood'] = (softwood(hz('E6')), .24, .05)
+S['tap_bell'] = (tinybell(hz('A6')), .2, .08)
+S['tap_pop'] = (pop(), .24, .03)
 ch = [(0, chirp_note(2600, 3900, .075)), (.1, chirp_note(2900, 4300, .07)), (.21, chirp_note(4200, 2700, .12, .9)), (.38, chirp_note(3000, 3600, .06, .6))]
 S['chirp'] = (song(ch, .55), .42, .06)
 
