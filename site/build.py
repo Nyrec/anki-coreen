@@ -263,6 +263,7 @@ t=t.replace('/*SFXDATA*/',open(os.path.join(HERE,'sfx_data.js'),encoding='utf-8'
 TOPIK=json.load(open(os.path.join(HERE,'topik.json'),encoding='utf-8'))
 _tk=open(os.path.join(HERE,'topik.js'),encoding='utf-8').read().replace('/*TOPIKDATA*/',json.dumps(TOPIK,ensure_ascii=False,separators=(',',':')))
 t=t.replace('/*TOPIK*/',_tk.replace('</','<\\/'))
+t=t.replace('/*VILLAGE*/',open(os.path.join(HERE,'village.js'),encoding='utf-8').read().replace('</','<\\/'))
 t=t.replace('/*BOUTIQUE*/',open(os.path.join(HERE,'boutique.js'),encoding='utf-8').read().replace('</','<\\/'))
 t=t.replace('/*SEANCE*/',open(os.path.join(HERE,'seance.js'),encoding='utf-8').read().replace('</','<\\/'))
 t=t.replace('/*BRAIN*/',open(os.path.join(HERE,'brain.js'),encoding='utf-8').read().replace('</','<\\/'))

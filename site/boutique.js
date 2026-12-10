@@ -2,12 +2,12 @@
    Les 엽전 (pièces anciennes) gagnés sont recalculés à partir du journal S.log, des lectures et des succès :
    rien à synchroniser en plus, et impossible d'en perdre en changeant d'appareil. Les achats sont dans S.shop. */
 const COIN="🪙";
-function shop(){S.shop=S.shop||{};const o=S.shop;o.own=o.own||{};o.wear=o.wear||{};o.fz=o.fz||{};o.fzb=o.fzb||0;o.dbl=o.dbl||{};o.boxed=o.boxed||{};o.box=o.box||0;o.deco=o.deco||{};o.rr=o.rr||{};o.paid=o.paid||{};o.gift=o.gift||{};return o}
-function mergeShop(a,b){a=a||{};b=b||{};const o={own:Object.assign({},b.own||{},a.own||{}),fz:Object.assign({},b.fz||{},a.fz||{}),fzb:Math.max(a.fzb||0,b.fzb||0),dbl:Object.assign({},b.dbl||{},a.dbl||{}),boxed:Object.assign({},b.boxed||{},a.boxed||{}),box:Math.max(a.box||0,b.box||0),rr:Object.assign({},b.rr||{},a.rr||{}),paid:Object.assign({},b.paid||{},a.paid||{}),gift:Object.assign({},b.gift||{},a.gift||{})};for(const k in (b.rr||{}))o.rr[k]=Math.max(o.rr[k]||0,b.rr[k]);
+function shop(){S.shop=S.shop||{};const o=S.shop;o.own=o.own||{};o.wear=o.wear||{};o.fz=o.fz||{};o.fzb=o.fzb||0;o.dbl=o.dbl||{};o.boxed=o.boxed||{};o.box=o.box||0;o.deco=o.deco||{};o.rr=o.rr||{};o.paid=o.paid||{};o.gift=o.gift||{};o.offb=o.offb||{};return o}
+function mergeShop(a,b){a=a||{};b=b||{};const o={own:Object.assign({},b.own||{},a.own||{}),fz:Object.assign({},b.fz||{},a.fz||{}),fzb:Math.max(a.fzb||0,b.fzb||0),dbl:Object.assign({},b.dbl||{},a.dbl||{}),boxed:Object.assign({},b.boxed||{},a.boxed||{}),box:Math.max(a.box||0,b.box||0),rr:Object.assign({},b.rr||{},a.rr||{}),offb:Object.assign({},b.offb||{},a.offb||{}),paid:Object.assign({},b.paid||{},a.paid||{}),gift:Object.assign({},b.gift||{},a.gift||{})};for(const k in (b.rr||{}))o.rr[k]=Math.max(o.rr[k]||0,b.rr[k]);
   const A=(a.wu||0)>=(b.wu||0)?a:b;o.wear=Object.assign({},A.wear||{});if(A.form)o.form=A.form;o.lvb=Object.assign({},b.lvb||{},a.lvb||{});if(a.seenLv!=null||b.seenLv!=null)o.seenLv=Math.max(a.seenLv||0,b.seenLv||0);if(a.seenSt!=null||b.seenSt!=null)o.seenSt=Math.max(a.seenSt||0,b.seenSt||0);o.deco=Object.assign({},A.deco||{});o.wu=A.wu||0;return o}
 
 /* ---- catalogue : [id, emplacement, coréen, français, prix, condition] ---- */
-const SLOTS={head:["머리","Tête"],eyes:["눈","Yeux"],neck:["목","Cou"],body:["몸","Tenue"],hand:["손","Dans la main"],pet:["친구","Compagnon"],seat:["자리","Sous les pattes"],aura:["효과","Effet magique"],skin:["깃털","Plumage"],bg:["배경","Décor de l'accueil"],title:["칭호","Titre affiché"],theme:["테마","Couleurs du site"],deco:["가구","Meubles de la chambre"],dance:["춤","Danse de 까치"],item:["아이템","Objets utiles"]};
+const SLOTS={head:["머리","Tête"],eyes:["눈","Yeux"],neck:["목","Cou"],body:["몸","Tenue"],hand:["손","Dans la main"],pet:["친구","Compagnon"],seat:["자리","Sous les pattes"],aura:["효과","Effet magique"],skin:["깃털","Plumage"],bg:["배경","Décor de l'accueil"],suit:["스킨","Skins complets"],vscene:["마을","Décor du village"],title:["칭호","Titre affiché"],theme:["테마","Couleurs du site"],deco:["가구","Meubles de la chambre"],dance:["춤","Danse de 까치"],item:["아이템","Objets utiles"]};
 const SHOP=[
  ["meori","head","머리띠","Bandeau rouge",100,{sk:7}],
  ["beanie","head","비니","Bonnet d'hiver",150,null],
@@ -139,6 +139,17 @@ const SHOP=[
  ["cherrybranch","hand","벚꽃 가지","Branche de cerisier",180,{season:"spring"},1],
  ["songpyeon","hand","송편","Songpyeon de Chuseok",130,{season:"chuseok"},1],
  ["d-fullmoon","deco","보름달","Pleine lune de Chuseok",400,{season:"chuseok"},1],
+ ["sk-astro","suit","우주비행사","Skin astronaute",1200,{lv:8},1],
+ ["sk-ninja","suit","닌자","Skin ninja",900,null,1],
+ ["sk-pirate","suit","해적","Skin pirate",900,null,1],
+ ["sk-idol","suit","아이돌","Skin idole de K-pop",1000,{sk:7},1],
+ ["sk-knight","suit","기사","Skin chevalier",1100,{topik:2},1],
+ ["sk-robot","suit","로봇","Skin robot",1300,{lv:10},1],
+ ["sk-hwarang","suit","화랑","Skin hwarang, jeune guerrier de Silla",1500,{lv:13},1],
+ ["vs-winter","vscene","겨울 마을","Village sous la neige",500,null,1],
+ ["vs-autumn","vscene","가을 마을","Village d'automne",500,null,1],
+ ["vs-night","vscene","밤 마을","Village de nuit aux lanternes",700,{sk:7},1],
+ ["vs-cherry","vscene","벚꽃 마을","Village aux cerisiers",800,null,1],
  ["reroll","item","주사위","Relancer les quêtes du jour (3 fois par jour au plus)",75,null,1],
  ["freeze","item","얼음","Joker de série",150,null],
  ["double","item","두 배","Journée double : tous les 엽전 du jour × 2",250,null,1],
@@ -228,6 +239,13 @@ const ART={
  saekdong:`<path d="M37 60 Q60 49 88 57 Q95 72 90 90 Q70 100 48 94 Q35 80 37 60Z" fill="#fff4f6"/>${["#e0242f","#f2a33a","#f6d84c","#3f9b5a","#2c62b0","#7e57c2"].map((c,i)=>`<path d="M${38+i*0} ${64+i*5} q4 2 8 0" stroke="${c}" stroke-width="5" fill="none"/>`).join("")}<path d="M60 55 L73 80 L87 58" stroke="#d23a55" stroke-width="4" fill="none"/><path d="M73 80 q-6 10 -2 18" stroke="#d23a55" stroke-width="3" fill="none"/>`,
  cherrybranch:`<path d="M40 88 Q28 70 14 56" stroke="#6b4226" stroke-width="2.5" fill="none" stroke-linecap="round"/>${[[16,56],[22,62],[28,70],[18,66],[30,62]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="#ffb3cb"/><circle cx="${x}" cy="${y}" r="1.2" fill="#e55a86"/>`).join("")}`,
  songpyeon:`${[[24,86,"#fff"],[33,84,"#a8d58a"],[29,92,"#ffb3cb"]].map(([x,y,c])=>`<path d="M${x-6} ${y} q6 -9 12 0 q-6 4 -12 0z" fill="${c}" stroke="#ddd" stroke-width=".8"/>`).join("")}`,
+ "sk-astro":`<path d="M30 60 Q60 46 92 58 Q98 76 92 94 Q70 104 46 98 Q30 84 30 60Z" fill="#f4f6fa" stroke="#c9ced8" stroke-width="1.5"/><rect x="58" y="70" width="18" height="12" rx="2" fill="#2c4f9e"/><circle cx="62" cy="76" r="1.6" fill="#e0242f"/><circle cx="67" cy="76" r="1.6" fill="#f6c84c"/><circle cx="72" cy="76" r="1.6" fill="#3fd29a"/><rect x="22" y="62" width="12" height="26" rx="4" fill="#c9ced8"/><circle cx="72" cy="40" r="28" fill="rgba(170,215,255,.28)" stroke="#e4e8ef" stroke-width="3.5"/><path d="M56 24 q8 -6 18 -4" stroke="#fff" stroke-width="3" opacity=".8" fill="none"/>`,
+ "sk-ninja":`<path d="M32 60 Q60 48 90 57 Q96 74 91 92 Q70 102 47 96 Q32 82 32 60Z" fill="#2b2f3a"/><path d="M34 80 Q62 92 92 80" stroke="#d23a55" stroke-width="5" fill="none"/><path d="M51 32 Q72 26 93 32 L93 43 Q72 37 51 43Z" fill="#2b2f3a"/><path d="M51 34 l-12 -6 M51 37 l-13 2" stroke="#d23a55" stroke-width="3.5" stroke-linecap="round"/><path d="M28 86 l6 -6 2 6 6 2 -6 2 -2 6 -2 -6 -6 -2z" fill="#9aa3b2"/>`,
+ "sk-pirate":`<path d="M32 60 Q60 48 90 57 Q96 74 91 92 Q70 102 47 96 Q32 82 32 60Z" fill="#b3122f"/><path d="M60 56 L72 76 L86 58" stroke="#f6c84c" stroke-width="2.5" fill="none"/><circle cx="66" cy="84" r="2" fill="#f6c84c"/><circle cx="66" cy="92" r="2" fill="#f6c84c"/><path d="M46 24 Q72 0 98 24 Q72 18 46 24Z" fill="#1b1b1b"/><path d="M50 24 Q72 30 94 24" stroke="#1b1b1b" stroke-width="5" fill="none"/><text x="72" y="17" font-size="8" text-anchor="middle" fill="#fff">☠</text><circle cx="79" cy="37" r="7" fill="#111"/><path d="M58 30 L86 42" stroke="#111" stroke-width="1.6"/>`,
+ "sk-idol":`<path d="M32 60 Q60 48 90 57 Q96 74 91 92 Q70 102 47 96 Q32 82 32 60Z" fill="#7e57c2"/>${Array.from({length:14},(_,i)=>`<circle cx="${40+(i*7)%46}" cy="${62+(i*11)%32}" r="1.3" fill="#fff" opacity=".85" class="kw-tw" style="animation-delay:${(i%5)*.3}s"/>`).join("")}<path d="M60 56 L72 76 L86 58" stroke="#ffd6f0" stroke-width="3" fill="none"/><path d="M52 40 Q52 16 72 16 Q92 16 92 40" stroke="#e0e0e0" stroke-width="3" fill="none"/><rect x="88" y="34" width="7" height="12" rx="3" fill="#e0e0e0"/><path d="M92 46 Q94 54 100 52" stroke="#e0e0e0" stroke-width="2" fill="none"/><circle cx="101" cy="51" r="2.6" fill="#333"/><text x="10" y="30" class="kk-spark">✦</text><text x="104" y="84" class="kk-spark kk-s2">✦</text>`,
+ "sk-knight":`<path d="M30 60 Q60 46 92 57 Q98 74 92 93 Q70 104 46 98 Q30 84 30 60Z" fill="#c9ced8" stroke="#8a919e" stroke-width="1.5"/><path d="M40 70 Q62 78 90 70 M38 82 Q62 92 92 82" stroke="#8a919e" stroke-width="2" fill="none"/><path d="M50 40 Q50 15 72 15 Q94 15 94 40 L94 46 L50 46Z" fill="#d7dbe2" stroke="#8a919e" stroke-width="1.5"/><rect x="66" y="33" width="28" height="5" rx="2" fill="#2b2f3a"/><path d="M72 15 q-4 -12 8 -14 q-6 6 2 12" fill="#d23a55"/><path d="M14 70 h20 v18 q-10 10 -20 0z" fill="#2c4f9e" stroke="#c9ced8" stroke-width="2"/><path d="M24 72 v20 M16 80 h16" stroke="#f6c84c" stroke-width="2"/>`,
+ "sk-robot":`<rect x="34" y="56" width="58" height="42" rx="10" fill="#9aa3b2" stroke="#6d7585" stroke-width="1.5"/><rect x="46" y="66" width="30" height="18" rx="3" fill="#2b2f3a"/><path d="M50 72 h6 M58 72 h4 M64 72 h8 M50 78 h12" stroke="#3fd29a" stroke-width="2"/>${[[38,60],[88,60],[38,94],[88,94]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="#6d7585"/>`).join("")}<rect x="52" y="20" width="42" height="38" rx="10" fill="#b4bcc9" stroke="#6d7585" stroke-width="1.5"/><rect x="66" y="32" width="24" height="8" rx="4" fill="#111"/><rect x="70" y="34" width="16" height="4" rx="2" fill="#7fd1ff" class="kw-tw"/><path d="M73 20 v-10" stroke="#6d7585" stroke-width="2"/><circle cx="73" cy="8" r="3.2" fill="#e0242f" class="kw-tw"/>`,
+ "sk-hwarang":`<path d="M32 60 Q60 48 90 57 Q96 74 91 92 Q70 102 47 96 Q32 82 32 60Z" fill="#2e8b6e"/><path d="M60 56 L72 78 L86 58" stroke="#f6c84c" stroke-width="3" fill="none"/><path d="M36 82 Q62 94 92 82" stroke="#b3122f" stroke-width="4.5" fill="none"/><path d="M52 30 Q72 22 92 30 L90 36 Q72 29 54 36Z" fill="#f6c84c"/><path d="M60 26 q-4 -16 6 -20 q-2 10 2 14 q2 -12 10 -14 q-4 10 -2 18" fill="#b3122f"/><path d="M98 98 L110 40" stroke="#c9ced8" stroke-width="3" stroke-linecap="round"/><path d="M96 100 h6" stroke="#7a4a24" stroke-width="4"/>`,
  mic:`<rect x="96.5" y="58" width="6" height="18" rx="2.5" fill="#2b2f3a"/><circle cx="99.5" cy="55" r="6.5" fill="#9aa3b2"/><path d="M95 53 h9 M95 56 h9" stroke="#6d7585" stroke-width="1"/>`};
 function kkWearNow(){return (S.shop&&S.shop.wear)||{}}
 function titleHTML(){const id=kkWearNow().title;return id&&ITEM[id]?` <span class="ktitle">🏷 ${ITEM[id][2]} · ${ITEM[id][3]}</span>`:""}
@@ -243,7 +261,7 @@ const DECO_ART={"d-tree":`<svg viewBox="0 0 60 80" width="58"><path d="M30 4 L52
  "d-screen":`<svg viewBox="0 0 200 90" width="230">${[0,1,2,3,4].map(i=>`<rect x="${i*40+2}" y="2" width="36" height="86" fill="#fff8ec" stroke="#7a4a24" stroke-width="3"/>`).join("")}<path d="M10 70 q30 -40 60 -10 q30 -30 60 0 q30 -40 60 -5" stroke="#3a6b4f" stroke-width="2" fill="none"/><circle cx="160" cy="20" r="9" fill="#d23a55" opacity=".8"/></svg>`,
  "d-rug":`<svg viewBox="0 0 200 30" width="230"><ellipse cx="100" cy="15" rx="98" ry="13" fill="#b3122f"/><ellipse cx="100" cy="15" rx="84" ry="9" fill="none" stroke="#f6c84c" stroke-width="2" stroke-dasharray="6 4"/><ellipse cx="100" cy="15" rx="30" ry="5" fill="#2c4f9e"/></svg>`};
 function decoHTML(over){const o=shop(),ids=Object.keys(o.deco||{}).filter(k=>o.deco[k]);if(over&&!ids.includes(over))ids.push(over);return ids.map(id=>DECO_ART[id]?`<span class="deco" style="${DECO_POS[id]}">${DECO_ART[id]}</span>`:"").join("")}
-function kkW(W,slot){const id=W&&W[slot];return id&&ART[id]?`<g class="kw kw-${id}">${ART[id]}</g>`:""}
+function kkW(W,slot){if(slot==="suit"){const s=W&&W.suit;return s&&ART[s]?`<g class="kw kw-${s}">${ART[s]}</g>`:""}if(W&&W.suit&&["head","eyes","body"].includes(slot))return "";const id=W&&W[slot];return id&&ART[id]?`<g class="kw kw-${id}">${ART[id]}</g>`:""}
 
 /* ---- décors animés de la carte d'accueil ---- */
 function heroBg(){const id=(kkWearNow().bg||"").replace("bg-","");if(!id)return "";let h="";const n=id==="stars"||id==="palace"?26:18;
@@ -308,9 +326,10 @@ function earnedRaw(){let n=0;const g=preset();
     m+=Object.values(gotQ).reduce((x,r)=>x+r,0);
     n+=dbl[d]?2*m:m}
   n+=5*(Object.keys(S.read||{}).length+Object.keys(S.heard||{}).length);
+  if(typeof vilCollected==="function")n+=vilCollected();
   const so=shop();n+=Object.keys(so.gift).reduce((x,d)=>x+giftAmt(d),0);n+=SETS.filter(setDone).reduce((x,st)=>x+st[4],0);
   n+=25*ACH.filter(achDone).length;n+=TK_COINS[typeof tkBest==="function"?tkBest():0]||0;const b=bestStreak();n+=MILES.filter(m=>b>=m).reduce((x,m)=>x+3*m,0);return n}
-function spent(){const o=shop();return Object.keys(o.own).reduce((x,id)=>x+(ITEM[id]?(o.boxed&&o.boxed[id]?0:(o.paid[id]!=null?o.paid[id]:ITEM[id][4])):0),0)+o.fzb*ITEM.freeze[4]+Object.keys(o.dbl).length*ITEM.double[4]+(o.box||0)*ITEM.mystery[4]+Object.values(o.rr).reduce((x,n)=>x+n,0)*ITEM.reroll[4]}
+function spent(){const o=shop();return Object.keys(o.own).reduce((x,id)=>x+(ITEM[id]?(o.boxed&&o.boxed[id]?0:(o.paid[id]!=null?o.paid[id]:ITEM[id][4])):0),0)+o.fzb*ITEM.freeze[4]+Object.keys(o.dbl).length*ITEM.double[4]+(o.box||0)*ITEM.mystery[4]+Object.values(o.rr).reduce((x,n)=>x+n,0)*ITEM.reroll[4]+(typeof vilSpent==="function"?vilSpent():0)+offSpent()}
 const balance=()=>Math.max(0,earned()-spent());
 function level(){const xp=earned(),lv=Math.floor(Math.sqrt(xp/50))+1,a=50*(lv-1)**2,b=50*lv**2;return {lv,xp,p:(xp-a)/(b-a),next:b-xp}}
 
@@ -321,6 +340,20 @@ function applyFreeze(){const o=shop();let left=fzLeft();if(left<=0)return;const 
   if(!gap.length||gap.length>left)return;if(!activeDay(S.log[dstr(d)])&&!o.fz[dstr(d)])return; // rien à sauver avant le trou
   gap.forEach(x=>o.fz[x]=1);save();setTimeout(()=>{syToast(`🧊 Joker utilisé : ta série est sauvée (${gap.length} jour${gap.length>1?"s":""})`);sfx("streak")},800)}
 
+/* ---- offres groupées, comme les packs des jeux mobiles : plusieurs objets moins chers ensemble ---- */
+const OFFERS=[
+ ["starter","🎁 시작 패키지","Pack de départ",["cap","bananamilk","d-plant","t-newbie"],200],
+ ["winterpack","❄️ 겨울 패키지","Pack hiver",["beanie","scarf","puffer","a-snow","vs-winter"],900],
+ ["kfood","🍢 분식 패키지","Pack street food",["tteok","kimbap","hotteok","bungeo","bananamilk"],450],
+ ["seoulpack","🌃 서울 패키지","Pack Séoul by night",["bg-hangang","duckboat","coffee","phone","vs-night"],1600],
+ ["builder","👷 건설 패키지","Pack bâtisseur",["hardhat","pencil","d-lamp"],350]];
+function offState(of){const o=shop(),miss=of[3].filter(id=>ITEM[id]&&!o.own[id]),full=of[3].reduce((x,id)=>x+(ITEM[id]?ITEM[id][4]:0),0);
+  const lk=of[3].map(id=>ITEM[id]&&!o.own[id]?lockOf(ITEM[id]):null).find(Boolean);return {miss,full,lk,bought:!!(o.offb&&o.offb[of[0]])}}
+const offSpent=()=>{const o=shop();return OFFERS.reduce((x,of)=>x+(o.offb&&o.offb[of[0]]?of[4]:0),0)};
+function offersHTML(s){const bal=balance();const cards=OFFERS.map(of=>{const st=offState(of);if(st.bought||!st.miss.length)return "";const save=Math.round(100*(1-of[4]/st.full));
+  return `<div class="offer"><div class="offh"><b>${of[1]}</b><span>${of[2]}</span><em>−${save} %</em></div><div class="offi">${of[3].map(id=>ITEM[id]?`<span class="${shop().own[id]?"got":""}">${pvOf(ITEM[id],52)}</span>`:"").join("")}</div>
+   ${st.lk?`<span class="lock">${st.lk}</span>`:`<button class="btn${bal>=of[4]?"":" ghost"}" data-offer="${of[0]}" ${bal>=of[4]?"":"disabled"}><s>${st.full}</s> ${s.confirm==="of:"+of[0]?"Confirmer ? ":""}${of[4]} ${COIN}</button>`}</div>`}).join("");
+  return cards?`<section><h2><span class="ko">패키지</span> · Offres groupées (une seule fois chacune)</h2><div class="offers">${cards}</div></section>`:""}
 /* ---- saisons coréennes : objets en vente seulement pendant la fête (ceux achetés restent à toi) ---- */
 const SEASONS={xmas:["크리스마스","Noël","12-01","01-06"],seollal:["설날","Nouvel an lunaire","01-20","02-25"],spring:["벚꽃 축제","Fête des cerisiers","03-25","04-30"],chuseok:["추석","Chuseok","09-01","10-15"]};
 function inSeason(k){const s=SEASONS[k];if(!s)return true;const md=dstr(today()).slice(5);return s[2]<=s[3]?(md>=s[2]&&md<=s[3]):(md>=s[2]||md<=s[3])}
@@ -348,6 +381,7 @@ const boxPool=()=>{const o=shop();return SHOP.filter(x=>x[1]!=="item"&&!o.own[x[
 /* ---- condition d'achat ---- */
 function lockOf(it){const c=it[5];if(!c)return null;
   if(c.season&&!inSeason(c.season)){const s=SEASONS[c.season];return `⏳ ${s[0]} · en vente du ${fmtMD(s[2])} au ${fmtMD(s[3])}`}
+  if(c.lv&&level().lv<c.lv)return `🔒 niveau ${c.lv} (toi : niveau ${level().lv})`;
   if(c.topik&&tkBest()<c.topik)return `🔒 TOPIK ${c.topik}급 au test de niveau (toi : ${tkBest()?tkBest()+"급":"pas encore testé"})`;
   if(c.sk&&bestStreak()<c.sk)return `🔒 série de ${c.sk} jours (record : ${bestStreak()})`;
   if(c.ach){const a=ACH.find(x=>x.id===c.ach);if(a&&!achDone(a))return `🔒 succès « ${a.fr} » (${Math.min(a.cur(),a.goal)} / ${a.goal})`}
@@ -356,7 +390,7 @@ function lockOf(it){const c=it[5];if(!c)return null;
 /* ---- accueil : pastilles pièces + niveau, quêtes ---- */
 function coinChip(){const L=level();return `<button class="coinchip" data-act="room" id="coinchip"><span class="cn">${COIN}</span><b>${balance()}</b><small>Nv ${L.lv}</small></button>`}
 function questsHTML(){const d=dstr(today()),qs=questsFor(d);
-  return `<section class="quests">${shop().gift[d]?"":`<button class="giftbtn" data-act="gift"><span class="gbox">🎁</span><span><b class="ko">까치의 선물</b><small>Le cadeau du jour de 까치 : touche pour l'ouvrir</small></span></button>`}<h2><span class="ko">오늘의 퀘스트</span> · Quêtes du jour <button class="mini" data-act="room" data-tabr="shop">🛍️ 상점 · Boutique</button></h2>
+  return `<section class="quests">${shop().gift[d]?"":`<button class="giftbtn" data-act="gift"><span class="gbox">🎁</span><span><b class="ko">까치의 선물</b><small>Le cadeau du jour de 까치 : touche pour l'ouvrir</small></span></button>`}<h2><span class="ko">오늘의 퀘스트</span> · Quêtes du jour <span class="qlinks"><button class="mini" data-act="village">🏯 마을</button><button class="mini" data-act="room" data-tabr="shop">🛍️ 상점</button></span></h2>
   ${qs.map(q=>{const v=Math.min(qVal(q,d),q.goal),ok=v>=q.goal;return `<div class="qrow${ok?" ok":""}"><span class="qi">${ok?"✓":q.ic}</span><span class="qt">${q.txt}<span class="pb"><i style="width:${100*v/q.goal}%"></i></span></span><span class="qr">${ok?"":v+"/"+q.goal+" · "}+${q.r} ${COIN}</span></div>`}).join("")}</section>`}
 
 /* ---- 까치의 방 ---- */
@@ -367,11 +401,11 @@ function vRoom(s){s.tabr=s.tabr||"shop";const o=shop(),L=level(),bal=balance(),W
     const sls=Object.keys(SLOTS);
     const dl=ITEM[dealFor(dstr(today()))],dOwn=o.own[dl[0]],left=Math.max(0,Math.ceil(((today()+1)*DAY+new Date().getTimezoneOffset()*6e4-Date.now())/36e5));
     const sOn=Object.keys(SEASONS).filter(inSeason);
-    body=`<section class="dealbox"><div class="dealpv">${pvOf(dl,84)}</div><div><span class="ko">🔥 오늘의 특가 · Promo du jour</span><b>${dl[2]} · ${dl[3]}</b><p>${dOwn?"✓ déjà à toi":`<s>${dl[4]} ${COIN}</s> <b class="dp">${priceOf(dl)} ${COIN}</b>`} · encore ${left} h</p>${dOwn||lockOf(dl)?(lockOf(dl)&&!dOwn?`<span class="lock">${lockOf(dl)}</span>`:""):`<button class="btn" data-buy="${dl[0]}">${s.confirm===dl[0]?`Confirmer ? ${priceOf(dl)} ${COIN}`:"Profiter de la promo"}</button>`}</div></section>
+    body=offersHTML(s)+`<section class="dealbox"><div class="dealpv">${pvOf(dl,84)}</div><div><span class="ko">🔥 오늘의 특가 · Promo du jour</span><b>${dl[2]} · ${dl[3]}</b><p>${dOwn?"✓ déjà à toi":`<s>${dl[4]} ${COIN}</s> <b class="dp">${priceOf(dl)} ${COIN}</b>`} · encore ${left} h</p>${dOwn||lockOf(dl)?(lockOf(dl)&&!dOwn?`<span class="lock">${lockOf(dl)}</span>`:""):`<button class="btn" data-buy="${dl[0]}">${s.confirm===dl[0]?`Confirmer ? ${priceOf(dl)} ${COIN}`:"Profiter de la promo"}</button>`}</div></section>
     ${sOn.length?`<p class="seasonbar">${sOn.map(k=>`🎄 ${SEASONS[k][0]} · ${SEASONS[k][1]} : objets en vente jusqu'au ${fmtMD(SEASONS[k][3])}`).join(" · ").replace("🎄 설날","🧧 설날").replace("🎄 벚꽃","🌸 벚꽃").replace("🎄 추석","🌕 추석")}</p>`:""}
     <div class="chips slotf">${["all",...sls].map(k=>`<button class="chip" aria-pressed="${(s.slot||"all")===k}" data-slotf="${k}">${k==="all"?"전체 · Tout":SLOTS[k][0]+" · "+SLOTS[k][1]}</button>`).join("")}</div>`+sls.filter(sl=>!s.slot||s.slot==="all"||s.slot===sl).map(sl=>{const its=SHOP.filter(x=>x[1]===sl);return `<section><h2><span class="ko">${SLOTS[sl][0]}</span> · ${SLOTS[sl][1]}</h2><div class="shopg">${its.map(it=>{
       const [id,,ko,fr,price,,isNew]=it,own=!!o.own[id],lk=lockOf(it),fz=id==="freeze",fzl=fzLeft(),dblT=id==="double"&&!!o.dbl[dstr(today())],box=id==="mystery",boxEmpty=box&&!boxPool().length,rrT=id==="reroll"&&((o.rr[dstr(today())]||0)>=3),full=(fz&&fzl>=FZ_MAX)||dblT||boxEmpty||rrT,pr=priceOf(it),deal=pr<price,afford=bal>=pr,conf=s.confirm===id;
-      const pv=pvOf(it,76),on=sl==="deco"?!!o.deco[id]:W[sl]===id;
+      const pv=pvOf(it,76),on=sl==="deco"?!!o.deco[id]:sl==="vscene"?vScene()===id.slice(3):W[sl]===id;
       const btn=sl==="item"?(full?`<span class="tagok">${fz?`${fzl} / ${FZ_MAX} en réserve`:dblT?"× 2 actif aujourd'hui !":rrT?"3 relances déjà utilisées aujourd'hui":"tu as déjà tout ce que la boîte contient"}</span>`:`<button class="btn${afford?"":" ghost"}" data-buy="${id}" ${afford?"":"disabled"}>${conf?`Confirmer ? ${pr} ${COIN}`:`${deal?`<s>${price}</s> `:""}${pr} ${COIN}`}</button>`)
         :own?`<button class="btn ghost" data-wear="${id}">${on?"✓ "+USE[sl][1]:USE[sl][0]}</button>`
         :lk?`<span class="lock">${lk}</span>`:`<button class="btn${afford?"":" ghost"}" data-buy="${id}" ${afford?"":"disabled"}>${conf?`Confirmer ? ${pr} ${COIN}`:`${deal?`<s>${price}</s> `:""}${pr} ${COIN}`}</button>${afford?"":`<small class="miss">il manque ${pr-bal} ${COIN}</small>`}`;
@@ -397,10 +431,10 @@ function vRoom(s){s.tabr=s.tabr||"shop";const o=shop(),L=level(),bal=balance(),W
    <div class="stage">${heroBgFor(prev.bg)}${decoHTML(s.try&&ITEM[s.try][1]==="deco"?s.try:null)}${kkachi(s.cheer?"cheer":"idle",170,prev)}${s.try?`<p class="trying">Essai : ${ITEM[s.try][2]} · <button class="mini" data-try="">Enlever</button></p>`:""}</div>
    <h1 style="word-break:keep-all">까치의 방<small>La chambre de 까치 · Tes ${COIN} 엽전 (pièces anciennes) s'achètent en révisant. Touche un objet pour l'essayer.</small></h1>
    <div class="roomstats"><div><b>${COIN} ${bal}</b><span>엽전 · pièces</span></div><div><b>Nv ${L.lv}</b><span class="pb"><i style="width:${Math.round(L.p*100)}%"></i></span><small>encore ${L.next} ${COIN} gagnés pour le niveau ${L.lv+1}</small></div><div><b>🔥 ${streak()}</b><span>série · record ${bestStreak()}${fzLeft()>0?` · 🧊 ${fzLeft()}`:""}</span></div></div>
-   <div class="chips rtabs">${tab("shop","상점","Boutique")}${tab("wear","옷장","Garde-robe")}${tab("evo","진화","Évolution")}${tab("col","도감","Collection")}${tab("quests","퀘스트","Quêtes")}${tab("ach","업적","Succès")}</div>
+   <div class="chips rtabs">${tab("shop","상점","Boutique")}${tab("wear","옷장","Garde-robe")}<button class="chip vlink" data-act="village">🏯 마을 · Village</button>${tab("evo","진화","Évolution")}${tab("col","도감","Collection")}${tab("quests","퀘스트","Quêtes")}${tab("ach","업적","Succès")}</div>
    ${body}</div>`;
   s.cheer=0}
-const USE={title:["Afficher","Affiché"],theme:["Appliquer","Appliqué"],deco:["Placer","Placé"],dance:["Choisir","Choisie"],bg:["Mettre","En place"]};
+const USE={suit:["Enfiler","Porté"],vscene:["Mettre","En place"],title:["Afficher","Affiché"],theme:["Appliquer","Appliqué"],deco:["Placer","Placé"],dance:["Choisir","Choisie"],bg:["Mettre","En place"]};
 ["head","eyes","neck","body","hand","pet","seat","aura","skin"].forEach(k=>USE[k]=["입기 · Porter","착용 중 · Porté"]);
 function pvOf(it,sz){const [id,sl]=it;
   if(sl==="bg")return `<span class="bgprev">${heroBgFor(id)}</span>`;
@@ -408,6 +442,7 @@ function pvOf(it,sz){const [id,sl]=it;
   if(sl==="title")return `<span class="tprev">🏷 ${it[2]}</span>`;
   if(sl==="theme")return `<span class="thprev ${id}"><i></i><i></i><i></i></span>`;
   if(sl==="deco")return `<span class="dprev">${DECO_ART[id]||""}</span>`;
+  if(sl==="vscene"){const k=id.slice(3),c=SCENES[k];return `<span class="vsprev"><svg viewBox="0 0 120 80"><rect width="120" height="80" fill="${k==="night"?"#13285a":"#bfe3fb"}"/><path d="M60 12 L116 44 L60 78 L4 44Z" fill="${c[2]}" stroke="${c[3]}" stroke-width="2"/><g transform="translate(60 52) scale(.5)">${bldArt("hanok",2)}</g></svg></span>`}
   if(sl==="dance")return kkachi("idle",sz).replace('class="kkachi ','class="kkachi loop kk-'+id.slice(3)+' ');
   return kkachi("idle",sz,{[sl]:id})}
 function heroBgFor(id){if(!id)return "";const W0=S.shop.wear;S.shop.wear=Object.assign({},W0,{bg:id});const h=heroBg();S.shop.wear=W0;return h}
@@ -420,6 +455,10 @@ document.addEventListener("click",e=>{const t=e.target,s=cur();
   const rm=t.closest('[data-act="room"]');if(rm){e.stopPropagation();go({v:"room",tabr:rm.dataset.tabr||"shop"});return}
   if(s.v!=="room")return;
   const sf=t.closest("[data-slotf]");if(sf){e.stopPropagation();s.slot=sf.dataset.slotf;s.keepScroll=true;render();s.keepScroll=false;return}
+  const of=t.closest("[data-offer]");if(of){e.stopPropagation();const O=OFFERS.find(x=>x[0]===of.dataset.offer),o=shop(),st=offState(O);if(st.bought||st.lk||balance()<O[4])return;
+    if(s.confirm!=="of:"+O[0]){s.confirm="of:"+O[0];s.keepScroll=true;render();s.keepScroll=false;return}
+    o.offb=o.offb||{};o.offb[O[0]]=Date.now();for(const id of st.miss){o.own[id]=Date.now();o.boxed[id]=1;if(ITEM[id][1]==="vscene"){const v=vil();v.sc=id.slice(3);v.scu=Date.now()}}o.wu=Date.now();
+    save();s.confirm=null;s.cheer=1;sfx("buy");confetti(120);syToast(`${O[1]} · ${O[2]} : ${st.miss.length} objets à toi !`);s.keepScroll=true;render();s.keepScroll=false;return}
   const tb=t.closest("[data-tabr]");if(tb){e.stopPropagation();s.tabr=tb.dataset.tabr;s.confirm=null;render();return}
   const tr=t.closest("[data-try]");if(tr){e.stopPropagation();s.try=tr.dataset.try||null;s.keepScroll=true;render();s.keepScroll=false;$("#main").scrollTo({top:0,behavior:"smooth"});return}
   const by=t.closest("[data-buy]");if(by){e.stopPropagation();const id=by.dataset.buy,it=ITEM[id],o=shop();
@@ -430,10 +469,10 @@ document.addEventListener("click",e=>{const t=e.target,s=cur();
     else if(id==="double"){const d=dstr(today());if(o.dbl[d])return;o.dbl[d]=1;msg="✨ Journée double : tous tes 엽전 d'aujourd'hui comptent deux fois !"}
     else if(id==="mystery"){const pool=boxPool();if(!pool.length)return;const w=pool[Math.floor(Math.random()*pool.length)];o.box++;o.own[w[0]]=Date.now();o.boxed[w[0]]=1;o.wear[w[1]]=w[0];o.wu=Date.now();msg=`🎁 Boîte surprise : ${w[2]} · ${w[3]} (valeur ${w[4]} ${COIN}) !`;s.slot="all"}
     else if(id==="reroll"){const d=dstr(today());if((o.rr[d]||0)>=3)return;o.rr[d]=(o.rr[d]||0)+1;msg="🎲 Nouvelles quêtes du jour : va voir l'onglet 퀘스트 !";s.tabr="quests"}
-    else{o.own[id]=Date.now();if(pr!==it[4])o.paid[id]=pr;if(it[1]==="deco")o.deco[id]=1;else o.wear[it[1]]=id;o.wu=Date.now();applyTheme()}
+    else{o.own[id]=Date.now();if(pr!==it[4])o.paid[id]=pr;if(it[1]==="deco")o.deco[id]=1;else if(it[1]==="vscene"){const v=vil();v.sc=id.slice(3);v.scu=Date.now()}else o.wear[it[1]]=id;o.wu=Date.now();applyTheme()}
     save();s.confirm=null;s.try=null;s.cheer=1;sfx("buy");confetti(id==="mystery"?140:70);LASTB=balance();s.keepScroll=true;render();s.keepScroll=false;
     syToast(msg);$("#main").scrollTo({top:0,behavior:"smooth"});return}
-  const wr=t.closest("[data-wear]");if(wr){e.stopPropagation();const id=wr.dataset.wear,sl=ITEM[id][1],o=shop();if(sl==="deco"){if(o.deco[id])delete o.deco[id];else o.deco[id]=1}else if(o.wear[sl]===id)delete o.wear[sl];else o.wear[sl]=id;o.wu=Date.now();applyTheme();save();sfx("next");s.cheer=1;s.keepScroll=true;render();s.keepScroll=false;return}
+  const wr=t.closest("[data-wear]");if(wr){e.stopPropagation();const id=wr.dataset.wear,sl=ITEM[id][1],o=shop();if(sl==="vscene"){const v=vil();v.sc=v.sc===id.slice(3)?"spring":id.slice(3);v.scu=Date.now()}else if(sl==="deco"){if(o.deco[id])delete o.deco[id];else o.deco[id]=1}else if(o.wear[sl]===id)delete o.wear[sl];else o.wear[sl]=id;o.wu=Date.now();applyTheme();save();sfx("next");s.cheer=1;s.keepScroll=true;render();s.keepScroll=false;return}
 },true);
 
 /* ---- pièces gagnées en direct : +N 🪙 qui s'envole, quête accomplie ---- */

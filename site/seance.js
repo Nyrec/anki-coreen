@@ -244,7 +244,7 @@ function kkachi(state,size,wear){const sz=size||96,sleep=state==="sleep",W=wear|
     <path d="M90 41 L103 45 L90 49 Z" fill="#2b2f3a"/>
     ${FX("front")}${sleep?"":KW("eyes")}${KW("head")}
     <path d="M54 100 v8 M66 100 v8 M51 108 h7 M63 108 h7" stroke="#e9a20f" stroke-width="3" stroke-linecap="round"/>
-    ${KW("hand")}
+    ${KW("suit")}${KW("hand")}
    </g>
    ${KW("pet")}${KW("aura")}
    ${sleep?`<text x="96" y="22" class="kk-z">z</text><text x="106" y="10" class="kk-z kk-z2">z</text>`:""}

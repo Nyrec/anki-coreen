@@ -748,6 +748,28 @@ body.th-royal{--jjok:#5b2a86;--jjok-soft:#efe5f7;--chija:#d4a72c;--a1:#b3122f}
  .lvup .lvnum{animation:popin .8s cubic-bezier(.2,1.8,.4,1) both}
 }
 .room section.lvcard{display:flex!important;flex-direction:row}.room .lvcard .lvnum{width:74px!important;height:74px!important;margin:0!important}
+
+/* ---- 까치 마을, skins, offres ---- */
+.vstats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.vstats span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-weight:600;font-size:14px}
+.vwrap{border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:0 14px 30px -22px rgba(0,0,0,.6)}.vmap{display:block;width:100%;height:auto}
+.vb.sel{filter:drop-shadow(0 0 6px rgba(255,255,255,.9))}
+.vpanel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:12px}.vph{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.vph b{font-size:20px}.vph span{color:var(--muted);font-size:13.5px}
+.vpanel .btn{width:100%}.mkbox{display:grid;gap:4px;background:color-mix(in srgb,#f6c84c 14%,var(--card));border:1px solid #e0b93f;border-radius:14px;padding:10px;margin:8px 0}.mkbox small{color:var(--muted)}
+.vsprev{display:block;width:100%}.vsprev svg{display:block;width:100%;height:84px;border-radius:12px}
+.qlinks{margin-left:auto;display:flex;gap:6px}.chip.vlink{border-color:#7a4a24;color:#7a4a24}
+.offers{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:12px}
+.offer{background:linear-gradient(160deg,color-mix(in srgb,#7e57c2 14%,var(--card)),var(--card));border:2px solid #7e57c2;border-radius:18px;padding:10px 12px;display:grid;gap:8px}
+.offh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.offh b{font-size:16px}.offh span{font-size:13px;color:var(--muted)}.offh em{margin-left:auto;font-style:normal;font-weight:800;color:#fff;background:#7e57c2;border-radius:99px;padding:2px 9px;font-size:12.5px}
+.offi{display:flex;gap:4px;flex-wrap:wrap}.offi>span{width:56px;height:56px;border-radius:10px;background:var(--jjok-soft);display:grid;place-items:center;overflow:hidden}.offi>span.got{opacity:.35}
+.offi .bgprev,.offi .dprev,.offi .vsprev svg{height:56px}.offi .tprev{padding:0;font-size:9px}.offi .bigemo{font-size:26px;line-height:56px}
+.offer s{opacity:.6;margin-right:4px}
+@media (prefers-reduced-motion:no-preference){
+ .scaf .hammer{animation:hammer .6s ease-in-out infinite;transform-box:fill-box;transform-origin:20% 80%}@keyframes hammer{50%{transform:rotate(-35deg)}}
+ .mready{animation:mready 1.2s ease-in-out infinite}@keyframes mready{50%{transform:translateY(-4px)}}
+ .koi{animation:koi 6s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes koi{to{transform:rotate(360deg)}}
+ .vsnow{animation:vsn 6s linear infinite}@keyframes vsn{from{transform:translateY(-30px)}to{transform:translateY(60px);opacity:0}}
+ .offer{animation:dealglow 3s ease-in-out infinite}
+}
 </style>
 </head>
 <body>
@@ -933,7 +955,7 @@ function mergeS(a,b){
   const o=Object.assign({},a,{c:{},log:{},read:{},heard:{}});
   for(const k of new Set([...Object.keys(a.c||{}),...Object.keys(b.c||{})])){const x=(a.c||{})[k],y=(b.c||{})[k];o.c[k]=!x?y:!y?x:(y[3]>x[3]||(y[3]===x[3]&&y[0]>x[0])?y:x)}
   for(const d of new Set([...Object.keys(a.log||{}),...Object.keys(b.log||{})])){const x=(a.log||{})[d]||[0,0,0,0],y=(b.log||{})[d]||[0,0,0,0];o.log[d]=[0,1,2,3,4,5,6,7,8,9].map(i=>Math.max(x[i]||0,y[i]||0))}
-  Object.assign(o.read,b.read||{},a.read||{});for(const f of ["notes","jr","my"]){o[f]={};for(const k of new Set([...Object.keys(a[f]||{}),...Object.keys(b[f]||{})])){const x=(a[f]||{})[k],y=(b[f]||{})[k];o[f][k]=!x?y:!y?x:((y.u||0)>(x.u||0)?y:x)}}o.dict=a.dict&&b.dict?(a.dict.n>=b.dict.n?a.dict:b.dict):(a.dict||b.dict);Object.assign(o.heard,b.heard||{},a.heard||{});o.exam=(a.exam||[]).length>=(b.exam||[]).length?a.exam:b.exam;o.rl=(a.rl||[]).length>=(b.rl||[]).length?a.rl:b.rl;o.mig=a.mig||b.mig;if(a.topik||b.topik)o.topik=typeof mergeTopik==="function"?mergeTopik(a.topik,b.topik):(a.topik||b.topik);if(a.shop||b.shop)o.shop=typeof mergeShop==="function"?mergeShop(a.shop,b.shop):(a.shop||b.shop);return o;
+  Object.assign(o.read,b.read||{},a.read||{});for(const f of ["notes","jr","my"]){o[f]={};for(const k of new Set([...Object.keys(a[f]||{}),...Object.keys(b[f]||{})])){const x=(a[f]||{})[k],y=(b[f]||{})[k];o[f][k]=!x?y:!y?x:((y.u||0)>(x.u||0)?y:x)}}o.dict=a.dict&&b.dict?(a.dict.n>=b.dict.n?a.dict:b.dict):(a.dict||b.dict);Object.assign(o.heard,b.heard||{},a.heard||{});o.exam=(a.exam||[]).length>=(b.exam||[]).length?a.exam:b.exam;o.rl=(a.rl||[]).length>=(b.rl||[]).length?a.rl:b.rl;o.mig=a.mig||b.mig;if(a.topik||b.topik)o.topik=typeof mergeTopik==="function"?mergeTopik(a.topik,b.topik):(a.topik||b.topik);if(a.vil||b.vil)o.vil=typeof mergeVil==="function"?mergeVil(a.vil,b.vil):(a.vil||b.vil);if(a.shop||b.shop)o.shop=typeof mergeShop==="function"?mergeShop(a.shop,b.shop):(a.shop||b.shop);return o;
 }
 // Synchronisation quasi instantanée : envoi 3 s après un changement, vérification toutes les 8 s. La lecture ajoute ?t= pour passer outre le cache de l API GitHub (sinon jusqu à 1 min de retard).
 // La vérification utilise l'ETag : une réponse « rien de neuf » (304) ne compte pas dans le quota GitHub.
@@ -1032,7 +1054,7 @@ function render(){
   const s=cur();const root=["accueil","themes","cours","pratique","histoires","ecoute","cerveau"].includes(s.v)?s.v:stack[0].v;
   document.querySelectorAll("#tabs button").forEach(b=>b.dataset.tab===root?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   closeSheet();
-  ({accueil:vHome,themes:vThemes,cours:vCours,fiches:vFiches,histoires:vStories,ecoute:vPods,pod:vPod,cerveau:vCerveau,node:vNode,pratique:vPratique,journal:vJournal,dictee:vDictee,irreg:vIrreg,hanja:vHanja,deck:vDeck,fiche:vFiche,story:vStory,study:vStudy,quiz:vQuiz,exam:vExam,speak:vSpeak,step:vStep,finale:vFinale,room:vRoom,topik:vTopik})[s.v](s);
+  ({accueil:vHome,themes:vThemes,cours:vCours,fiches:vFiches,histoires:vStories,ecoute:vPods,pod:vPod,cerveau:vCerveau,node:vNode,pratique:vPratique,journal:vJournal,dictee:vDictee,irreg:vIrreg,hanja:vHanja,deck:vDeck,fiche:vFiche,story:vStory,study:vStudy,quiz:vQuiz,exam:vExam,speak:vSpeak,step:vStep,finale:vFinale,room:vRoom,topik:vTopik,village:vVillage})[s.v](s);
   if(!s.keepScroll)$("#main").scrollTop=s.scroll||0;
   if(typeof seanceAfter==="function")seanceAfter(s);
 }
@@ -1496,6 +1518,7 @@ document.addEventListener("touchend",e=>{if(tsx==null)return;const dx=e.changedT
 /*SEANCE*/
 /*BOUTIQUE*/
 /*TOPIK*/
+/*VILLAGE*/
 /*BRAIN*/
 const start=(location.hash||"").slice(1);
 tab(["accueil","themes","cours","fiches","histoires","ecoute"].includes(start)?start:"accueil");
