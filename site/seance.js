@@ -146,7 +146,7 @@ function unlockAudio(){const a=ac();if(a)sfxLoad();if(!a||a._ok)return;try{const
 ["touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
 try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){} // se mélange à ta musique, respecte le mode silencieux
 document.addEventListener("click",e=>{const b=e.target.closest("button,a.btn,.cover,.tile,.rowbtn");if(!b||b.disabled)return;
-  if(b.closest("[data-grade],[data-mq],[data-act=kk],[data-act=sfx],.kkachi"))return;sfx("tap")},true);
+  if(b.closest("[data-grade],[data-mq],[data-act=kk],[data-act=sfx],.kkachi"))return;if(S.cfg.sfxtap)sfx("tap")},true);
 
 /* ---- 말하기 · Parler ----
    6 phrases : 4 phrases d'exemple de cartes révisées récemment (à dire en coréen depuis le français, avec le mot clé en indice),
@@ -178,7 +178,8 @@ function vSpeak(s){s.id="sp";if(!s.items){s.items=spPool();s.i=0;s.show=false}
 document.addEventListener("click",e=>{const t=e.target,s=cur();
   const rc=t.closest("[data-rec]");if(rc&&s.v==="speak"){e.stopPropagation();sfx("rec");recToggle(+rc.dataset.rec,rc);return}
   const ac=t.closest("[data-act]");if(!ac)return;const a=ac.dataset.act;
-  const mine=["sfx","sfxv","seance","blk-next","step-go","step-stop","ban-stay","ban-go","cards-more","next-block","sp-play","sp-show","sp-next","sp-mine","sp-cmp","sp-again","dur","speak"];if(!mine.includes(a))return;e.stopPropagation();
+  const mine=["sfxtap","sfx","sfxv","seance","blk-next","step-go","step-stop","ban-stay","ban-go","cards-more","next-block","sp-play","sp-show","sp-next","sp-mine","sp-cmp","sp-again","dur","speak"];if(!mine.includes(a))return;e.stopPropagation();
+  if(a==="sfxtap"){S.cfg.sfxtap=!S.cfg.sfxtap;save();s.keepScroll=true;render();s.keepScroll=false;return}
   if(a==="sfx"){S.cfg.sfx=!sfxOn();save();if(sfxOn())sfx("ok");s.keepScroll=true;render();s.keepScroll=false;return}
   if(a==="sfxv"){S.cfg.sfxv=+ac.dataset.v;save();sfx("step");s.keepScroll=true;render();s.keepScroll=false;return}
   if(a==="seance"){sfx("next");startSeance();return}

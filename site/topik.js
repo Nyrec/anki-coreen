@@ -80,7 +80,7 @@ function tkResult(s){const R=s.res,b=tkState().best,items=R.items,ans=R.ans,sc=R
   if(s.fresh){s.fresh=0;confetti(up?150:60);sfx(up?"fanfare":"step")}}
 document.addEventListener("click",e=>{const t=e.target,s=cur();if(s.v!=="topik")return;
   const m=t.closest("[data-tk]");if(m){e.stopPropagation();const items=tkBuild(m.dataset.tk);s.run={mode:m.dataset.tk,items,i:0,ans:[],plays:{},auto:{},t0:Date.now()};s.res=null;render();return}
-  const o=t.closest("[data-tko]");if(o&&s.run){e.stopPropagation();s.run.ans[s.run.i]=+o.dataset.tko;sfx("tap");s.keepScroll=true;render();s.keepScroll=false;return}
+  const o=t.closest("[data-tko]");if(o&&s.run){e.stopPropagation();s.run.ans[s.run.i]=+o.dataset.tko;s.keepScroll=true;render();s.keepScroll=false;return}
   const pp=t.closest("[data-tkplay]");if(pp&&s.res){e.stopPropagation();tkPlay(s.res.items[+pp.dataset.tkplay]);return}
   const a=t.closest("[data-act]");if(!a)return;const act=a.dataset.act;
   if(act==="tk-play"&&s.run){e.stopPropagation();const r=s.run;if((r.plays[r.i]||0)>=2)return;r.plays[r.i]=(r.plays[r.i]||0)+1;tkPlay(r.items[r.i]);s.keepScroll=true;render();s.keepScroll=false;return}
