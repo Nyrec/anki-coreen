@@ -14,7 +14,7 @@ let TR=null,FLOW=null,BANNER=null;
 const blkGoal=b=>preset()[b]*60000;
 function addLog(i,v){const k=dstr(today()),L=S.log[k]||(S.log[k]=[0,0,0,0]);L[i]=(L[i]||0)+v;save()}
 function blkMs(b){const L=logToday();let v=L[BLK[b].i]||0;
-  if(TR&&TR.b===b&&TR.t0)v+=Math.min(Date.now()-TR.t0,600000);
+  if(TR&&TR.b===b&&TR.t0)v+=Math.max(0,Math.min(trEnd()-TR.t0,600000));
   if(b===0){const s=cur();if(s&&s.v==="study"&&s.t0)v+=Math.min(Date.now()-s.t0,60000)}
   return v}
 function nothingLeft(){const st=stats(CARDS);return st.due===0&&st.newToday===0}
@@ -33,12 +33,22 @@ function bestStreak(){const ds=[...new Set(Object.keys(S.log).concat(Object.keys
 const MILES=[3,7,14,30,50,100,150,200,365,500,1000];
 
 /* ---- suivi du temps passé (histoire, émission, parler) : seulement quand la page est visible ---- */
-function trackFlush(){if(!TR||!TR.t0)return;const d=Math.min(Date.now()-TR.t0,600000);if(d>=1500){addLog(BLK[TR.b].i,d);TR.t0=Date.now()}}
+// 10 déc. : le temps ne compte plus quand on reste sans rien faire. Sans toucher l'écran ni le clavier pendant
+// IDLE[b] ms, le chrono s'arrête à ce moment-là et repart au geste suivant. Un son qui joue (émission, histoire,
+// voix du modèle) ou un enregistrement en cours compte comme de l'activité.
+const IDLE=[25000,90000,60000];let LASTACT=Date.now();
+function busyAudio(){try{return podPlaying()||(typeof player!=="undefined"&&player&&!player.paused)||(window.speechSynthesis&&speechSynthesis.speaking)||(typeof REC!=="undefined"&&!!REC)}catch(e){return false}}
+function trEnd(){const now=Date.now();if(!TR)return now;if(busyAudio()){LASTACT=now;return now}return Math.min(now,LASTACT+IDLE[TR.b])}
+function trIdle(){return TR&&TR.t0&&!busyAudio()&&Date.now()-LASTACT>IDLE[TR.b]}
+function trackFlush(){if(!TR||!TR.t0)return;const e=trEnd(),d=Math.min(e-TR.t0,600000);if(d>=1500||e<Date.now()){if(d>0)addLog(BLK[TR.b].i,d);TR.t0=trIdle()?0:Date.now()}}
+function trActivity(){const was=TR&&!TR.t0&&!document.hidden;LASTACT=Date.now();if(was){TR.t0=Date.now();const p=document.getElementById("blk");if(p)p.classList.remove("paused")}}
+["pointerdown","keydown","touchstart","wheel","input"].forEach(ev=>document.addEventListener(ev,trActivity,{passive:true,capture:true}));
+setInterval(()=>{if(trIdle()){trackFlush();const p=document.getElementById("blk");if(p)p.classList.add("paused")}},2000);
 function trackStop(){trackFlush();TR=null}
 function trackStart(b){if(TR&&TR.b===b)return;trackStop();TR={b,t0:document.hidden?0:Date.now()}}
 const podPlaying=()=>{const a=$("#podau");return !!(a&&!a.paused)};
 document.addEventListener("visibilitychange",()=>{if(!TR)return;
-  if(document.hidden){if(cur().v==="pod"&&podPlaying())return;trackFlush();TR.t0=0}else if(!TR.t0)TR.t0=Date.now()});
+  if(document.hidden){if(cur().v==="pod"&&podPlaying())return;trackFlush();TR.t0=0}else if(!TR.t0){LASTACT=Date.now();TR.t0=Date.now()}});
 
 /* ---- hooks appelés par render() ---- */
 // 10 déc. : dans les révisions, quiz, test blanc et dictée, passer à l'élément suivant coupe le son en cours.
