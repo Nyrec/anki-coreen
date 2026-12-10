@@ -1,0 +1,5 @@
+#separator:tab
+#html:true
+#deck:Coréen::Du jour
+#tags column:5
+무난하다	decent, fine, safe (nothing special but no problems)<br><i>correct, sans problème, passe-partout (ni bon ni mauvais)</i>	이 옷은 색깔이 무난해서 아무 데나 입기 좋아요.<br>This outfit has a safe color, so it's easy to wear anywhere.<br><i>Ce vêtement a une couleur passe-partout, donc il est facile à porter n'importe où.</i>	[munanhada] Hanja 無難 (no + difficulty). Very common for low-key evaluations: 무난한 선택 (a safe choice), 무난하게 통과했어요 (passed without trouble). Adverb: 무난하게 / 무난히.	quotidien::2026-12-10 형용사 niveau::B1
