@@ -169,8 +169,17 @@ let REC=null;const RECS={};
 let MIC=null,MICTO=null;
 function micRelease(){clearTimeout(MICTO);if(MIC){MIC.getTracks().forEach(t=>t.stop());MIC=null}}
 function micKeep(){clearTimeout(MICTO);MICTO=setTimeout(micRelease,120000)}
+// iPhone : si un son du site joue (clic, voix, WebAudio) au moment d'ouvrir le micro, iOS peut répondre « occupé ».
+// 1er essai normal ; sinon on coupe tous les sons du site, on ferme le WebAudio, et on réessaie avec {audio:true}.
+let MICERR1="";
 async function micGet(){if(MIC&&MIC.getTracks().some(t=>t.readyState==="live"))return MIC;
-  MIC=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});return MIC}
+  try{MIC=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});return MIC}
+  catch(e1){if(e1&&e1.name==="NotAllowedError")throw e1;MICERR1=(e1&&e1.name)||"?";
+    try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}try{stopAudio()}catch(e){}
+    document.querySelectorAll("audio,video").forEach(a=>{try{a.pause()}catch(e){}});
+    try{if(typeof AC!=="undefined"&&AC){await AC.close();AC=null}}catch(e){}
+    await new Promise(r=>setTimeout(r,400));
+    MIC=await navigator.mediaDevices.getUserMedia({audio:true});return MIC}}
 function micHelp(e){const n=e&&e.name||"",ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),
     brave=!!navigator.brave,app=window.matchMedia&&matchMedia("(display-mode: standalone)").matches;
   if(!window.isSecureContext)return "Le micro ne marche que sur le site en https (nyrec.github.io), pas dans une copie.";
@@ -182,8 +191,9 @@ function micHelp(e){const n=e&&e.name||"",ios=/iP(hone|ad|od)/.test(navigator.us
     return "Le micro a été refusé. Clique sur le cadenas à gauche de l'adresse › Micro › Autoriser, puis recharge la page."}
   if(n==="NotFoundError"||n==="OverconstrainedError")return "Aucun micro trouvé sur cet appareil.";
   const busy="Souvent sur iPhone : une autre appli garde le micro (mode vocal de Claude, appel, WhatsApp, dictée, Mémos vocaux). Ferme-la complètement (balaye-la vers le haut), puis réessaie.";
-  if(n==="NotReadableError"||n==="AbortError"||n==="InvalidStateError")return "Le micro est occupé. "+busy;
-  return "Micro indisponible. "+busy+" Si ça ne change rien, envoie-moi ce code : "+(n||"?")+" / "+String(e&&e.message||"").slice(0,80)+" / "+(ios?"iOS":"")+(brave?" Brave":"")+(app?" écran d'accueil":"")}
+  const code=" (code : "+(MICERR1?MICERR1+" puis ":"")+(n||"?")+(e&&e.message?" / "+String(e.message).slice(0,60):"")+(ios?" / iOS":"")+(brave?" / Brave":"")+(app?" / écran d'accueil":"")+")";
+  if(n==="NotReadableError"||n==="AbortError"||n==="InvalidStateError")return "Le micro est occupé. "+busy+code;
+  return "Micro indisponible. "+busy+" Si ça ne change rien, envoie-moi une capture de ce message"+code}
 function micMsg(btn,m){const host=btn.closest(".actions")||btn.parentNode;let box=host.parentNode.querySelector(".micerr");
   if(!box){box=document.createElement("p");box.className="micerr";host.after(box)}box.textContent="🎙 "+m}
 async function recToggle(i,btn,max){

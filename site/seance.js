@@ -165,7 +165,7 @@ function unlockAudio(){const a=ac();if(a)sfxLoad();if(!a||a._ok)return;try{const
 ["touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
 try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){} // se mélange à ta musique, respecte le mode silencieux
 document.addEventListener("click",e=>{const b=e.target.closest("button,a.btn,.cover,.tile,.rowbtn");if(!b||b.disabled)return;
-  if(b.closest("[data-grade],[data-mq],[data-act=kk],[data-act=sfx],.kkachi"))return;if(S.cfg.sfxtap!==false)sfx("tap")},true);
+  if(b.closest("[data-grade],[data-mq],[data-act=kk],[data-act=sfx],.kkachi,[data-rec]"))return;if(S.cfg.sfxtap!==false)sfx("tap")},true);
 
 /* ---- 말하기 · Parler (10 déc. : plus long, avec du vrai shadowing) ----
    Quatre exercices qui se mélangent :
@@ -263,7 +263,7 @@ function vSpeak(s){s.id="sp";if(!s.items){s.items=spPool();s.i=0;s.show=false}
   else if(it.t==="ask"&&!s.show&&s.said!==s.i+"q"&&sndMode()!=="off"){s.said=s.i+"q";spSayIt(it)}
   else if((it.t==="prod"||it.t==="chain")&&s.show&&s.said!==s.i+"s"&&sndMode()!=="off"){s.said=s.i+"s";spSayIt(it)}}
 document.addEventListener("click",e=>{const t=e.target,s=cur();
-  const rc=t.closest("[data-rec]");if(rc&&s.v==="speak"){e.stopPropagation();sfx("rec");const it=s.items&&s.items[s.i];if(it&&it.t==="shadow"&&it.ph===2&&!REC){recToggle(+rc.dataset.rec,rc,+rc.dataset.max);setTimeout(()=>spSeq(it.lines,spHL,()=>{it.runs=(it.runs||0)+1}),700);return}spStop();recToggle(+rc.dataset.rec,rc,+rc.dataset.max);return}
+  const rc=t.closest("[data-rec]");if(rc&&s.v==="speak"){e.stopPropagation();const it=s.items&&s.items[s.i];if(it&&it.t==="shadow"&&it.ph===2&&!REC){recToggle(+rc.dataset.rec,rc,+rc.dataset.max);setTimeout(()=>spSeq(it.lines,spHL,()=>{it.runs=(it.runs||0)+1}),700);return}spStop();recToggle(+rc.dataset.rec,rc,+rc.dataset.max);return}
   const ac=t.closest("[data-act]");if(!ac)return;const a=ac.dataset.act;
   const mine=["sfxtap","sfx","sfxv","seance","blk-next","step-go","step-stop","ban-stay","ban-go","cards-more","next-block","sp-play","sp-show","sp-next","sp-mine","sp-cmp","sp-again","dur","speak","sh-line","sh-nextline","sh-run","sh-ph"];if(!mine.includes(a))return;e.stopPropagation();
   if(a==="sfxtap"){const st=ac.dataset.st;if(st==="off")S.cfg.sfxtap=false;else{S.cfg.sfxtap=true;S.cfg.tapst=st;sfxLoad();setTimeout(()=>sfx("tap"),30)}save();s.keepScroll=true;render();s.keepScroll=false;return}
