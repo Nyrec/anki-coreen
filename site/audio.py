@@ -30,11 +30,12 @@ async def one(sem, voice, text, fn):
     global ok, ko
     import edge_tts
     path = os.path.join(a.dir, fn); tmp = path + ".part"
-    voice = voice.split("@")[0]; _force_korean()
+    pod = voice.endswith("~pod"); voice = voice.split("~")[0].split("@")[0]; _force_korean()
     async with sem:
         for attempt in range(4):
             try:
-                await edge_tts.Communicate(text, VOICES[voice], pitch=PITCH.get(voice, "+0Hz")).save(tmp)
+                if pod: await pod_lines(text, voice, tmp)
+                else: await edge_tts.Communicate(text, VOICES[voice], pitch=PITCH.get(voice, "+0Hz")).save(tmp)
                 if os.path.getsize(tmp) < 800: raise RuntimeError("fichier vide")
                 os.replace(tmp, path); ok += 1
                 if ok % 200 == 0: print(f"  {ok} faits", flush=True)
@@ -44,6 +45,21 @@ async def one(sem, voice, text, fn):
         ko += 1
         if os.path.exists(tmp): os.remove(tmp)
         if ko <= 10: print("  échec :", voice, text[:40], flush=True)
+# 10 déc. 2026 : émissions moins monotones. Chaque phrase est enregistrée à part, avec un débit et une hauteur
+# qui varient un peu (débit naturel, jamais ralenti), puis les MP3 sont mis bout à bout (même format, lecture continue).
+VAR = [("+0%", "+0Hz"), ("+3%", "+2Hz"), ("-2%", "-2Hz"), ("+1%", "+3Hz"), ("-3%", "+0Hz"), ("+2%", "-1Hz")]
+async def pod_lines(text, voice, out):
+    import edge_tts
+    parts = []
+    for i, line in enumerate(l for l in text.split("\n") if l.strip()):
+        r, p = VAR[i % len(VAR)]
+        if line.rstrip().endswith("?"): p = "+4Hz"
+        base = int(PITCH.get(voice, "+0Hz").replace("Hz", "")); p = f"{base + int(p.replace('Hz', '')):+d}Hz"
+        f = f"{out}.{i}"
+        await edge_tts.Communicate(line, VOICES[voice], rate=r, pitch=p).save(f)
+        parts.append(f)
+    with open(out, "wb") as o:
+        for f in parts: o.write(open(f, "rb").read()); os.remove(f)
 async def main():
     sem = asyncio.Semaphore(a.jobs)
     await asyncio.gather(*(one(sem, *t) for t in todo))

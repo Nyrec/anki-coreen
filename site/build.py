@@ -247,7 +247,8 @@ def want(voice,key,say=None):
     v,n=akey(voice,key); f=afile(v,n)
     if f not in seen_a: seen_a.add(f); todo.append([v,n,f])
 for pd in PODS:
-    f=afile(pd['v'],'pod:'+pd['id']); seen_a.add(f); todo.append([pd['v'],' '.join(l[0] for l in pd['lines']),f])
+    # 10 déc. : « pod2: » = émission enregistrée phrase par phrase (voir audio.py, pod_lines)
+    f=afile(pd['v'],'pod2:'+pd['id']); seen_a.add(f); todo.append([pd['v']+'~pod','\n'.join(l[0] for l in pd['lines']),f])
 for st in SERIES:
     for spk,ko,fr,en in st['lines']: want(SPK.get(spk,'injoon'),ko,ko)
     for ko,fr,*_ in st['voc']:
