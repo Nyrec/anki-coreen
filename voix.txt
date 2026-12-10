@@ -1,0 +1,8 @@
+A : InJoon, comme aujourd'hui, tout d'un bloc
+B : InJoon, phrase par phrase, avec des pauses et un débit qui varie
+C : Hyunsu, phrase par phrase
+D : SunHi, voix de femme, phrase par phrase
+E : Supertonic, voix d'homme 1
+F : Supertonic, voix d'homme 2
+G : Supertonic, voix d'homme 3
+H : Supertonic, voix de femme
