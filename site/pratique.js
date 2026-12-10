@@ -181,8 +181,9 @@ function micHelp(e){const n=e&&e.name||"",ios=/iP(hone|ad|od)/.test(navigator.us
     if(brave)return "Le micro a été refusé. Dans Brave : clique sur le cadenas à gauche de l'adresse › Micro › Autoriser, puis recharge la page. Sur Mac, vérifie aussi Réglages Système › Confidentialité › Micro › Brave.";
     return "Le micro a été refusé. Clique sur le cadenas à gauche de l'adresse › Micro › Autoriser, puis recharge la page."}
   if(n==="NotFoundError"||n==="OverconstrainedError")return "Aucun micro trouvé sur cet appareil.";
-  if(n==="NotReadableError"||n==="AbortError")return "Le micro est déjà utilisé (appel en cours, dictée, autre appli ?). Ferme l'autre appli et réessaie.";
-  return "Micro indisponible ("+(n||"erreur inconnue")+"). Tu peux quand même faire l'exercice à voix haute, sans t'enregistrer."}
+  const busy="Souvent sur iPhone : une autre appli garde le micro (mode vocal de Claude, appel, WhatsApp, dictée, Mémos vocaux). Ferme-la complètement (balaye-la vers le haut), puis réessaie.";
+  if(n==="NotReadableError"||n==="AbortError"||n==="InvalidStateError")return "Le micro est occupé. "+busy;
+  return "Micro indisponible. "+busy+" Si ça ne change rien, envoie-moi ce code : "+(n||"?")+" / "+String(e&&e.message||"").slice(0,80)+" / "+(ios?"iOS":"")+(brave?" Brave":"")+(app?" écran d'accueil":"")}
 function micMsg(btn,m){const host=btn.closest(".actions")||btn.parentNode;let box=host.parentNode.querySelector(".micerr");
   if(!box){box=document.createElement("p");box.className="micerr";host.after(box)}box.textContent="🎙 "+m}
 async function recToggle(i,btn,max){
