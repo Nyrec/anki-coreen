@@ -22,9 +22,9 @@ function tkCardItems(lv,n){const out=[],cs=shuffle(CARDS.filter(c=>TK_LV[c.l]===
       const ds=shuffle(CARDS.filter(x=>x!==c&&x.p===c.p&&TK_LV[x.l]&&Math.abs(TK_LV[x.l]-lv)<=1&&sp(x)&&!/[,(]/.test(sp(x)))).map(x=>sp(x)).filter((v,i,arr)=>v!==w&&arr.indexOf(v)===i).slice(0,3);
       if(ds.length<3)continue;
       out.push({lv,sec:"읽기",q:"( )에 들어갈 말의 기본형을 고르십시오.",text:txt,o:[w,...ds],ex:`${word} → ${w} : ${biT(c)}. Phrase : ${c.z||c.y||""}${c.z&&c.y&&c.z!==c.y?" ("+c.y+")":""}`,src:"card"})}
-    else{const tr=c.z||c.y;if(!tr)continue;
-      const ds=shuffle(CARDS.filter(x=>x!==c&&x.x&&(x.z||x.y)&&TK_LV[x.l]===lv)).map(x=>x.z||x.y).filter(v=>v!==tr).slice(0,3);if(ds.length<3)continue;
-      out.push({lv,sec:"듣기",q:"들은 문장의 뜻으로 알맞은 것을 고르십시오.",lines:[["남",c.x]],o:[tr,...ds],ex:`${c.x} = ${tr}`,src:"card"})}}
+    else{const bi=x=>x.z&&x.y&&x.z!==x.y?x.z+" ‖ "+x.y:(x.z||x.y),tr=bi(c);if(!tr)continue;
+      const ds=shuffle(CARDS.filter(x=>x!==c&&x.x&&(x.z||x.y)&&TK_LV[x.l]===lv)).map(bi).filter(v=>v!==tr).slice(0,3);if(ds.length<3)continue;
+      out.push({lv,sec:"듣기",q:"들은 문장의 뜻으로 알맞은 것을 고르십시오.",lines:[["남",c.x]],o:[tr,...ds],ex:`${c.x} = ${tr.replace(" ‖ "," · ")}`,src:"card"})}}
   return out}
 
 /* ---- composition d'un test ---- */
@@ -63,7 +63,7 @@ function tkRun(s){const r=s.run,it=r.items[r.i],n=r.items.length,sel=r.ans[r.i];
   <div class="spbar">${r.items.map((x,i)=>`<i class="${i<r.i?"on":i===r.i?"cur":""}"></i>`).join("")}</div>
   <div class="tkq"><p class="tkqn"><b>${r.i+1}.</b> ${esc(it.q)}</p>
    ${lis?`<div class="tklisten"><button class="earbtn${pl>=2?" off":""}" data-act="tk-play" ${pl>=2?"disabled":""}>🔊</button><span>${pl>=2?"Écouté deux fois":pl?"Tu peux réécouter une fois":"Écoute…"}</span></div>`:`<div class="tktext ko">${esc(it.text).replace(/\n/g,"<br>").replace(/&lt;u&gt;/g,"<u>").replace(/&lt;\/u&gt;/g,"</u>")}</div>`}
-   <div class="tkopts">${it.o.map((o,j)=>`<button class="opt${sel===j?" pick":""}" data-tko="${j}"><span class="tkn">${"①②③④"[j]}</span><span class="ko">${esc(o)}</span></button>`).join("")}</div></div>
+   <div class="tkopts">${it.o.map((o,j)=>`<button class="opt${sel===j?" pick":""}" data-tko="${j}"><span class="tkn">${"①②③④"[j]}</span><span class="ko">${o.includes(" ‖ ")?esc(o.split(" ‖ ")[0])+`<span class="en">${esc(o.split(" ‖ ")[1])}</span>`:esc(o)}</span></button>`).join("")}</div></div>
   <button class="btn big" data-act="tk-next" ${sel==null?"disabled":""}>${r.i+1<n?"다음 · Question suivante":"제출 · Rendre la copie"}</button></div>`;
   if(lis&&!pl&&!r.auto[r.i]){r.auto[r.i]=1;r.plays[r.i]=1;setTimeout(()=>{if(cur()===s)tkPlay(it,()=>{if(cur()===s){s.keepScroll=true;render();s.keepScroll=false}})},500)}}
 function tkResult(s){const R=s.res,b=tkState().best,items=R.items,ans=R.ans,sc=R.sc,up=R.up;

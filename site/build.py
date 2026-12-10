@@ -178,6 +178,12 @@ for c in cards:
     if not c.get('f'):
         if c['k'] in FR: c['f']=FR[c['k']]
         elif re.search(r'[a-zA-Z]',c['e']): nofr+=1
+ENX={}
+for l in open(os.path.join(HERE,'en.tsv'),encoding='utf-8'):
+    if '\t' in l and not l.startswith('#'):
+        k,v=l.rstrip('\n').split('\t',1); ENX[k]=v
+for c in cards:
+    if c['k'] in ENX and not re.search(r'[a-zA-Z]',c.get('e','')): c['e']=ENX[c['k']]
 NIV={}
 for l in open(os.path.join(HERE,'niveaux.tsv'),encoding='utf-8'):
     if '\t' in l and not l.startswith('#'):
@@ -238,7 +244,7 @@ def parse_pods(path):
         if not l.strip() or l.startswith('#'): continue
         tag,rest=l[0],[x.strip() for x in l[1:].split('|')]
         if tag=='=': cur=dict(id=rest[0],l=rest[1],d=rest[2],v=rest[3],t=rest[4],ko=rest[5],lines=[]); out.append(cur)
-        elif tag=='-': assert len(rest)==2,l; cur['lines'].append(rest)
+        elif tag=='-': assert len(rest) in (2,3),l; cur['lines'].append(rest)
     return out
 PODS=parse_pods(os.path.join(HERE,'podcasts.txt'))
 old_short=json.loads(open(os.path.join(HERE,'short_stories.json'),encoding='utf-8').read())

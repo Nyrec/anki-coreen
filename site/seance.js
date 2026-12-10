@@ -179,41 +179,42 @@ const SP_PLAN={10:["prod","shadow","prod"],15:["prod","chain","shadow","ask","pr
 const spPlan=()=>SP_PLAN[S.cfg.dur]||SP_PLAN[20];
 const spGoal=()=>spPlan().reduce((n,t)=>n+SP_W[t],0);
 const SP_ASK=[
- ["주말에 뭐 했어요?","Qu'as-tu fait ce week-end ?","주말에 친구하고 리옹에서 산책했어요. 날씨가 좀 추웠지만 재미있었어요.","Ce week-end, je me suis promené à Lyon avec un ami. Il faisait un peu froid, mais c'était sympa."],
- ["요즘 어떻게 지내요?","Comment ça va ces temps-ci ?","요즘 좀 바빠요. 회사 일도 많고 학교 과제도 있어서 정신이 없어요.","Je suis un peu occupé. Entre le travail et les devoirs, je suis débordé."],
- ["오늘 아침에 뭐 먹었어요?","Qu'as-tu mangé ce matin ?","빵하고 커피를 먹었어요. 시간이 없어서 빨리 먹었어요.","Du pain et un café. Je n'avais pas le temps, j'ai mangé vite."],
- ["왜 한국어를 배워요?","Pourquoi apprends-tu le coréen ?","아버지가 한국 사람이라서 한국 문화에 관심이 많아요. 그리고 나중에 한국에서 일하고 싶어요.","Mon père est coréen, donc la culture coréenne m'intéresse beaucoup. Et plus tard, j'aimerais travailler en Corée."],
- ["리옹은 어떤 도시예요?","Lyon, c'est quel genre de ville ?","리옹은 파리보다 조용하고 깨끗해요. 음식도 맛있고 강이 두 개 있어요.","Lyon est plus calme et plus propre que Paris. On y mange bien, et il y a deux fleuves."],
- ["무슨 일을 해요?","Que fais-tu dans la vie ?","저는 엔지니어 공부를 하면서 회사에서 일해요. 시뮬레이션을 많이 해요.","J'étudie pour être ingénieur tout en travaillant dans une entreprise. Je fais beaucoup de simulations."],
- ["한국에서 제일 좋았던 게 뭐예요?","Qu'est-ce qui t'a le plus plu en Corée ?","포차 분위기가 제일 좋았어요. 사람들이랑 같이 술을 마시면서 이야기했어요.","L'ambiance des pocha. On buvait et on discutait avec les gens."],
- ["스트레스를 받으면 뭐 해요?","Que fais-tu quand tu es stressé ?","스트레스를 받으면 달리기를 해요. 뛰고 나면 기분이 상쾌해져요.","Quand je suis stressé, je cours. Après, je me sens revigoré."],
- ["이번 주말에 뭐 할 거예요?","Que vas-tu faire ce week-end ?","아직 잘 모르겠어요. 아마 집에서 쉬거나 드라마를 볼 것 같아요.","Je ne sais pas encore. Je vais sans doute me reposer ou regarder un drama."],
- ["어떤 음식을 좋아해요?","Quelle cuisine aimes-tu ?","저는 매운 음식을 좋아해요. 특히 김치찌개하고 떡볶이를 자주 먹어요.","J'aime la cuisine épicée. Je mange souvent du kimchi-jjigae et des tteokbokki."],
- ["어렸을 때 꿈이 뭐였어요?","Quel était ton rêve quand tu étais petit ?","어렸을 때 비행기 조종사가 되고 싶었어요. 하늘을 나는 게 멋있어 보였어요.","Petit, je voulais être pilote. Voler, ça avait l'air génial."],
- ["프랑스하고 한국은 뭐가 달라요?","Qu'est-ce qui diffère entre la France et la Corée ?","한국은 모든 게 빨라요. 프랑스 사람들은 더 여유롭지만 더 직설적이에요.","En Corée, tout va vite. Les Français sont plus détendus, mais plus directs."],
- ["어제 몇 시에 잤어요?","À quelle heure t'es-tu couché hier ?","열두 시쯤 잤어요. 드라마를 보다가 늦게 잤어요.","Vers minuit. J'ai regardé un drama et je me suis couché tard."],
- ["요즘 제일 재미있는 게 뭐예요?","Qu'est-ce qui t'amuse le plus en ce moment ?","요즘은 한국어 공부가 제일 재미있어요. 조금씩 알아듣는 게 많아져서 뿌듯해요.","En ce moment, c'est le coréen. Je comprends de plus en plus de choses, je suis fier."],
- ["여행 가고 싶은 곳이 있어요?","Y a-t-il un endroit où tu veux voyager ?","부산에 다시 가고 싶어요. 바다도 보고 해산물도 먹고 싶어요.","J'aimerais retourner à Busan. Voir la mer et manger des fruits de mer."],
- ["가족을 소개해 주세요.","Présente ta famille.","부모님은 낭트 근처에 사세요. 아버지는 한국에서 태어나셨어요.","Mes parents habitent près de Nantes. Mon père est né en Corée."]];
+ ["주말에 뭐 했어요?","Qu'as-tu fait ce week-end ?","주말에 친구하고 리옹에서 산책했어요. 날씨가 좀 추웠지만 재미있었어요.","Ce week-end, je me suis promené à Lyon avec un ami. Il faisait un peu froid, mais c'était sympa.","What did you do this weekend?","This weekend I went for a walk in Lyon with a friend. It was a bit cold, but it was fun."],
+ ["요즘 어떻게 지내요?","Comment ça va ces temps-ci ?","요즘 좀 바빠요. 회사 일도 많고 학교 과제도 있어서 정신이 없어요.","Je suis un peu occupé. Entre le travail et les devoirs, je suis débordé.","How have you been lately?","I'm a bit busy. Between work and school assignments, I'm swamped."],
+ ["오늘 아침에 뭐 먹었어요?","Qu'as-tu mangé ce matin ?","빵하고 커피를 먹었어요. 시간이 없어서 빨리 먹었어요.","Du pain et un café. Je n'avais pas le temps, j'ai mangé vite.","What did you eat this morning?","Bread and coffee. I didn't have time, so I ate quickly."],
+ ["왜 한국어를 배워요?","Pourquoi apprends-tu le coréen ?","아버지가 한국 사람이라서 한국 문화에 관심이 많아요. 그리고 나중에 한국에서 일하고 싶어요.","Mon père est coréen, donc la culture coréenne m'intéresse beaucoup. Et plus tard, j'aimerais travailler en Corée.","Why are you learning Korean?","My father is Korean, so I'm very interested in Korean culture. And later, I'd like to work in Korea."],
+ ["리옹은 어떤 도시예요?","Lyon, c'est quel genre de ville ?","리옹은 파리보다 조용하고 깨끗해요. 음식도 맛있고 강이 두 개 있어요.","Lyon est plus calme et plus propre que Paris. On y mange bien, et il y a deux fleuves.","What kind of city is Lyon?","Lyon is calmer and cleaner than Paris. The food is good, and there are two rivers."],
+ ["무슨 일을 해요?","Que fais-tu dans la vie ?","저는 엔지니어 공부를 하면서 회사에서 일해요. 시뮬레이션을 많이 해요.","J'étudie pour être ingénieur tout en travaillant dans une entreprise. Je fais beaucoup de simulations.","What do you do for a living?","I'm studying to be an engineer while working at a company. I do a lot of simulations."],
+ ["한국에서 제일 좋았던 게 뭐예요?","Qu'est-ce qui t'a le plus plu en Corée ?","포차 분위기가 제일 좋았어요. 사람들이랑 같이 술을 마시면서 이야기했어요.","L'ambiance des pocha. On buvait et on discutait avec les gens.","What did you like most in Korea?","The atmosphere of the pocha. We drank and chatted with people."],
+ ["스트레스를 받으면 뭐 해요?","Que fais-tu quand tu es stressé ?","스트레스를 받으면 달리기를 해요. 뛰고 나면 기분이 상쾌해져요.","Quand je suis stressé, je cours. Après, je me sens revigoré.","What do you do when you're stressed?","When I'm stressed, I go running. Afterwards I feel refreshed."],
+ ["이번 주말에 뭐 할 거예요?","Que vas-tu faire ce week-end ?","아직 잘 모르겠어요. 아마 집에서 쉬거나 드라마를 볼 것 같아요.","Je ne sais pas encore. Je vais sans doute me reposer ou regarder un drama.","What are you going to do this weekend?","I don't know yet. I'll probably rest at home or watch a drama."],
+ ["어떤 음식을 좋아해요?","Quelle cuisine aimes-tu ?","저는 매운 음식을 좋아해요. 특히 김치찌개하고 떡볶이를 자주 먹어요.","J'aime la cuisine épicée. Je mange souvent du kimchi-jjigae et des tteokbokki.","What kind of food do you like?","I like spicy food. I often eat kimchi stew and tteokbokki."],
+ ["어렸을 때 꿈이 뭐였어요?","Quel était ton rêve quand tu étais petit ?","어렸을 때 비행기 조종사가 되고 싶었어요. 하늘을 나는 게 멋있어 보였어요.","Petit, je voulais être pilote. Voler, ça avait l'air génial.","What was your dream when you were little?","As a child, I wanted to be a pilot. Flying looked so cool."],
+ ["프랑스하고 한국은 뭐가 달라요?","Qu'est-ce qui diffère entre la France et la Corée ?","한국은 모든 게 빨라요. 프랑스 사람들은 더 여유롭지만 더 직설적이에요.","En Corée, tout va vite. Les Français sont plus détendus, mais plus directs.","What's different between France and Korea?","In Korea, everything is fast. French people are more relaxed, but more direct."],
+ ["어제 몇 시에 잤어요?","À quelle heure t'es-tu couché hier ?","열두 시쯤 잤어요. 드라마를 보다가 늦게 잤어요.","Vers minuit. J'ai regardé un drama et je me suis couché tard.","What time did you go to bed yesterday?","Around midnight. I watched a drama and went to bed late."],
+ ["요즘 제일 재미있는 게 뭐예요?","Qu'est-ce qui t'amuse le plus en ce moment ?","요즘은 한국어 공부가 제일 재미있어요. 조금씩 알아듣는 게 많아져서 뿌듯해요.","En ce moment, c'est le coréen. Je comprends de plus en plus de choses, je suis fier.","What's the most fun thing for you these days?","These days, it's studying Korean. I understand more and more, and I'm proud of it."],
+ ["여행 가고 싶은 곳이 있어요?","Y a-t-il un endroit où tu veux voyager ?","부산에 다시 가고 싶어요. 바다도 보고 해산물도 먹고 싶어요.","J'aimerais retourner à Busan. Voir la mer et manger des fruits de mer.","Is there a place you'd like to travel to?","I'd like to go back to Busan. I want to see the sea and eat seafood."],
+ ["가족을 소개해 주세요.","Présente ta famille.","부모님은 낭트 근처에 사세요. 아버지는 한국에서 태어나셨어요.","Mes parents habitent près de Nantes. Mon père est né en Corée.","Introduce your family.","My parents live near Nantes. My father was born in Korea."]];
 function spRecent(){const t=today(),r=[];
   for(const k in S.c){const c=CARDIDX[k],s=S.c[k];if(!c||!c.x||c.p==="gram"||!(c.z||c.y))continue;r.push([c,t-(s[8]||(s[0]-s[1])),s[1]])}
   return r.sort((a,b)=>a[1]-b[1]||b[2]-a[2]).map(x=>x[0])}
 function spStory(){const ids=Object.keys(S.read||{}).sort((a,b)=>S.read[b]-S.read[a]);
   return STORIES.find(x=>x.id===ids[0])||STORIES.find(x=>!isRead(x.id))||STORIES[0]}
 function spPool(){const rec=spRecent(),used=new Set(),st=spStory(),day=today();
-  const pickProd=()=>{const c=shuffle(rec.slice(0,30)).find(c=>!used.has(c.k));if(!c)return null;used.add(c.k);return {t:"prod",ko:c.x,fr:c.z||c.y,kw:c.k,kwf:c.f||c.e}};
+  const pickProd=()=>{const c=shuffle(rec.slice(0,30)).find(c=>!used.has(c.k));if(!c)return null;used.add(c.k);return {t:"prod",ko:c.x,fr:c.z||c.y,en:c.y,kw:c.k,kwf:c.f||c.e,kwe:c.e}};
   const pickChain=()=>{for(const c0 of shuffle(rec.slice(0,40))){if(used.has(c0.k))continue;
       const sib=shuffle(CARDS.filter(c=>c.c===c0.c&&c!==c0&&c.x&&(c.z||c.y)&&c.p!=="gram"&&!used.has(c.k)&&c.x.length<=30&&(S.c[c.k]||c.c===c0.c))).slice(0,c0.x.length>22?1:2);
       if(!sib.length)continue;const ps=[c0].concat(sib);ps.forEach(c=>used.add(c.k));
-      return {t:"chain",parts:ps.map(c=>({ko:c.x,fr:c.z||c.y,kw:c.k}))}}return pickProd()};
+      return {t:"chain",parts:ps.map(c=>({ko:c.x,fr:c.z||c.y,en:c.y,kw:c.k}))}}return pickProd()};
   const pickShadow=()=>{const ls=st.lines.map(lineOf).filter(l=>l[0]!=="N"&&l[1].length>=4&&l[1].length<=48);if(ls.length<2)return pickProd();
       const n=Math.min(4,ls.length),o=(day*3)%Math.max(1,ls.length-n+1);
-      return {t:"shadow",ph:0,li:0,src:st.ko,lines:ls.slice(o,o+n).map(l=>({ko:l[1],fr:l[2]||l[3],role:SPK[l[0]]||"injoon",who:l[0]}))}};
-  const pickAsk=()=>{const qs=(st.q||[]).map(q=>{const [qk,qf]=kf(q[0]),[ak,af]=kf(q[1]);return [qk,qf,ak,af]});
-      const bank=(day%2&&qs.length?qs:[]).concat([SP_ASK[day%SP_ASK.length]]);const q=bank[0];return {t:"ask",q:q[0],qfr:q[1],ex:q[2],exfr:q[3],src:qs.includes(q)?st.ko:""}};
+      return {t:"shadow",ph:0,li:0,src:st.ko,lines:ls.slice(o,o+n).map(l=>({ko:l[1],fr:l[2]||l[3],en:l[3],role:SPK[l[0]]||"injoon",who:l[0]}))}};
+  const pickAsk=()=>{const qs=(st.q||[]).map(q=>{const [qk,qf,qe]=kf(q[0]),[ak,af,ae]=kf(q[1]);return [qk,qf,ak,af,qe,ae]});
+      const bank=(day%2&&qs.length?qs:[]).concat([SP_ASK[day%SP_ASK.length]]);const q=bank[0];return {t:"ask",q:q[0],qfr:q[1],ex:q[2],exfr:q[3],qen:q[4]||"",exen:q[5]||"",src:qs.includes(q)?st.ko:""}};
   const mk={prod:pickProd,chain:pickChain,shadow:pickShadow,ask:pickAsk};
   return spPlan().map(t=>mk[t]()).filter(Boolean)}
 const spW=it=>SP_W[it.t]||1;
+const EN=(f,e)=>e&&e!==f?`<span class="en">${esc(e)}</span>`:""; // anglais sous le français
 let SPSEQ=0;
 function spStop(){SPSEQ++;try{stopAudio()}catch(e){}}
 // Lit une suite de répliques, avec la voix de chaque personnage ; onIdx(i) à chaque réplique.
@@ -239,19 +240,19 @@ function vSpeak(s){s.id="sp";if(!s.items){s.items=spPool();s.i=0;s.show=false}
   let body="";
   if(it.t==="prod"){const shown=s.show;
     body=`<div class="flash spk"><span class="tag">한국어로 말하기 · Dis-le en coréen</span>
-     ${shown?`<div class="ko big2">${esc(it.ko)}</div><div class="hint">${esc(it.fr)}</div>`:`<div class="big small">${esc(it.fr)}</div><div class="hint">💡 ${esc(it.kw)} · ${esc(it.kwf)}</div><p class="count">Dis la phrase à voix haute${canRec?" (ou enregistre-toi)":""}, puis regarde la réponse.</p>`}</div>
+     ${shown?`<div class="ko big2">${esc(it.ko)}</div><div class="hint">${esc(it.fr)}${EN(it.fr,it.en)}</div>`:`<div class="big small">${esc(it.fr)}${EN(it.fr,it.en)}</div><div class="hint">💡 ${esc(it.kw)} · ${esc(it.kwf)}${EN(it.kwf,it.kwe)}</div><p class="count">Dis la phrase à voix haute${canRec?" (ou enregistre-toi)":""}, puis regarde la réponse.</p>`}</div>
      <div class="actions spact">${shown?`<button class="btn" data-act="sp-play">🔊 듣기 · Écouter</button>${slowB}`:`<button class="btn" data-act="sp-show">정답 보기 · Voir la phrase</button>`}${recB()}${shown?cmpB:""}</div>${shown?nextB():""}`}
   else if(it.t==="chain"){const shown=s.show;
     body=`<div class="flash spk"><span class="tag">이어 말하기 · Enchaîne ${it.parts.length} phrases d'un trait</span>
-     ${shown?it.parts.map(p=>`<div class="ko big3">${esc(p.ko)}</div><div class="hint">${esc(p.fr)}</div>`).join(""):it.parts.map((p,k)=>`<div class="big small">${k+1}. ${esc(p.fr)}</div>`).join("")+`<div class="hint">💡 ${it.parts.map(p=>esc(p.kw)).join(" · ")}</div><p class="count">Dis les ${it.parts.length} phrases à la suite, sans t'arrêter, comme si tu racontais quelque chose.</p>`}</div>
+     ${shown?it.parts.map(p=>`<div class="ko big3">${esc(p.ko)}</div><div class="hint">${esc(p.fr)}${EN(p.fr,p.en)}</div>`).join(""):it.parts.map((p,k)=>`<div class="big small">${k+1}. ${esc(p.fr)}${EN(p.fr,p.en)}</div>`).join("")+`<div class="hint">💡 ${it.parts.map(p=>esc(p.kw)).join(" · ")}</div><p class="count">Dis les ${it.parts.length} phrases à la suite, sans t'arrêter, comme si tu racontais quelque chose.</p>`}</div>
      <div class="actions spact">${shown?`<button class="btn" data-act="sp-play">🔊 듣기 · Écouter</button>${slowB}`:`<button class="btn" data-act="sp-show">정답 보기 · Voir les phrases</button>`}${recB(30000)}${shown?cmpB:""}</div>${shown?nextB():""}`}
   else if(it.t==="ask"){const shown=s.show;
     body=`<div class="flash spk"><span class="tag">대답하기 · Réponds à voix haute${it.src?" · "+esc(it.src):""}</span>
-     <div class="ko big2">${esc(it.q)}</div><div class="hint">${esc(it.qfr)}</div>
-     ${shown?`<hr><div class="count">예시 · Exemple de réponse</div><div class="ko big3">${esc(it.ex)}</div><div class="hint">${esc(it.exfr)}</div>`:`<p class="count">Réponds en 2 ou 3 phrases (30 s à 1 min). Pas besoin d'être parfait : parle, avec les mots que tu as.</p>`}</div>
+     <div class="ko big2">${esc(it.q)}</div><div class="hint">${esc(it.qfr)}${EN(it.qfr,it.qen)}</div>
+     ${shown?`<hr><div class="count">예시 · Exemple de réponse</div><div class="ko big3">${esc(it.ex)}</div><div class="hint">${esc(it.exfr)}${EN(it.exfr,it.exen)}</div>`:`<p class="count">Réponds en 2 ou 3 phrases (30 s à 1 min). Pas besoin d'être parfait : parle, avec les mots que tu as.</p>`}</div>
      <div class="actions spact"><button class="btn" data-act="sp-play">🔊 ${shown?"Écouter l'exemple":"Réécouter la question"}</button>${recB(60000,"녹음 · Enregistrer ma réponse (60 s)")}${shown?"":`<button class="btn ghost" data-act="sp-show">예시 보기 · Voir un exemple</button>`}</div>${shown?nextB():""}`}
   else if(it.t==="shadow"){const [pk,pf]=SH_PH[it.ph];
-    const lines=it.lines.map((l,k)=>`<div class="shl${it.ph===0&&k===it.li?" now":""}${it.ph===0&&k>it.li?" dim":""}"><span class="who">${esc(l.who)}</span><span class="${it.ph<2?"ko":"fr"}">${esc(it.ph<2?l.ko:l.fr)}</span>${it.ph<2?`<small>${esc(l.fr)}</small>`:""}</div>`).join("");
+    const lines=it.lines.map((l,k)=>`<div class="shl${it.ph===0&&k===it.li?" now":""}${it.ph===0&&k>it.li?" dim":""}"><span class="who">${esc(l.who)}</span><span class="${it.ph<2?"ko":"fr"}">${esc(it.ph<2?l.ko:l.fr)}</span>${it.ph<2?`<small>${esc(l.fr)}${l.en?" · "+esc(l.en):""}</small>`:`<small>${esc(l.en||"")}</small>`}</div>`).join("");
     const ctr=it.ph===0?`<button class="btn" data-act="sh-line">🔊 Réécouter</button>${slowB}<button class="btn big" data-act="sh-nextline">${it.li+1<it.lines.length?"J'ai répété · Réplique suivante":"J'ai répété · Passage ②"}</button>`
       :`<button class="btn" data-act="sh-run">▶ ${it.runs?"Encore une fois":"Lancer"}</button>${slowB}${it.ph===2?recB(45000,"녹음 · M'enregistrer en même temps")+cmpB:""}${it.runs?`<button class="btn big" data-act="sh-ph">${it.ph===1?"Passage ③ · Sans le texte":"끝 · Passage terminé"}</button>`:""}`;
     body=`<div class="flash spk shadow"><span class="tag">쉐도잉 · Shadowing · ${esc(it.src)} · ${pk}</span>
