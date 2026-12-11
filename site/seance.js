@@ -83,11 +83,18 @@ function goBlock(b){const home={v:"accueil"};
   if(b===1){const t=storyTarget();stack=[home,t];render();return}
   if(b===2){stack=[home,{v:"speak"}];render();return}
   stack=[home,{v:"finale"}];render()}
-function storyTarget(){const t=today(),nextS=STORIES.find(x=>!isRead(x.id)),nextP=PODCASTS.find(x=>!isHeard(x.id)&&(x.d==="court"||x.d==="moyen"))||PODCASTS.find(x=>!isHeard(x.id));
+// 11 déc. : quand tout est lu/écouté, on ne reprend plus toujours le même : on propose ce qui a été lu
+// (ou écouté) il y a le plus longtemps. Les nouveautés (ajoutées 3 fois par semaine en fin de fichier) passent avant.
+function oldest(list,seen){let best=null,bd=1e9;for(const x of list){const d=seen[x.id]||0;if(d<bd){bd=d;best=x}}return best}
+function storyTarget(){const t=today(),R=S.read||{},H=S.heard||{},
+    nextS=STORIES.find(x=>!isRead(x.id)),
+    nextP=PODCASTS.find(x=>!isHeard(x.id)&&(x.d==="court"||x.d==="moyen"))||PODCASTS.find(x=>!isHeard(x.id));
   // Un jour sur deux une histoire (lire en écoutant), l'autre une émission (seulement les oreilles).
   if(nextS&&(t%2===0||!nextP))return {v:"story",id:nextS.id};
   if(nextP)return {v:"pod",id:nextP.id};
-  return {v:"story",id:(nextS||STORIES[(t*7)%STORIES.length]).id}}
+  // Tout est déjà fait : relecture de ce qui est le plus ancien (au moins une semaine).
+  const oS=oldest(STORIES,R),oP=oldest(PODCASTS.filter(x=>x.d!=="long"),H);
+  if(t%2===0||!oP)return {v:"story",id:oS.id};return {v:"pod",id:oP.id}}
 // Étape b terminée : petit écran de fête, puis l'étape suivante s'ouvre toute seule.
 function afterBlock(b){const n=firstUndone();stack=[{v:"accueil"},{v:"step",from:b,next:n==null?3:n}];render()}
 function vStep(s){const n=s.next,last=n===3,B=BLK[s.from];

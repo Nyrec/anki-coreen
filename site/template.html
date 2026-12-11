@@ -1103,7 +1103,7 @@ function vHome(){capJourHome();
   const [cheer,cheerFr]=!L[0]&&!todo?["오늘은 쉬어도 돼요","Aujourd'hui, tu peux te reposer"]:!L[0]?["오늘도 화이팅!","Courage pour aujourd'hui !"]:todo?["잘하고 있어요, 조금만 더!","Tu t'en sors bien, encore un peu !"]:["오늘 목표 달성! 수고했어요","Objectif du jour atteint ! Bien travaillé"];
   const dow=(new Date(t*DAY).getUTCDay()+6)%7,wk="월화수목금토일".split("").map((d,i)=>{const n=t-dow+i,l=S.log[dstr(n)],on=activeDay(l);return `<span class="wd${on?" on":""}${l&&l[8]?" gold":""}${i===dow?" now":""}${n>t?" fut":""}"><i></i>${d}</span>`}).join("");
   const pool=CARDS.filter(c=>c.x&&c.p!=="gram"&&c.l!=="A1"),wod=pool[(t*7919)%pool.length];
-  const nextS=STORIES.find(x=>!isRead(x.id))||STORIES[0],nextP=PODCASTS.find(x=>!isHeard(x.id))||PODCASTS[0];
+  const nextS=STORIES.find(x=>!isRead(x.id))||oldest(STORIES,S.read||{}),nextP=PODCASTS.find(x=>!isHeard(x.id))||oldest(PODCASTS,S.heard||{});
   const seg=(n,c)=>n?`<i style="flex:${n};background:${c}"></i>`:"";
   const lastC=COURSES.filter(c=>c.id[0]==="C").slice(-1)[0],lastJ=COURSES.filter(c=>c.id[0]==="J").slice(-1)[0];
   $("#view").innerHTML=`
