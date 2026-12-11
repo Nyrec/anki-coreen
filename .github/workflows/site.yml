@@ -57,7 +57,10 @@ jobs:
       - name: Construire le site
         run: python site/build.py --out _site --audio-dir "$RUNNER_TEMP/audio"
       - name: Ajouter le site Voyages (albums photo)
-        run: mkdir -p _site/voyages && cp voyages/index.html _site/voyages/index.html
+        run: |
+          mkdir -p _site/voyages _site/album
+          cp voyages/index.html _site/voyages/index.html
+          printf '<!DOCTYPE html><meta charset="utf-8"><title>Voyages</title><meta http-equiv="refresh" content="0;url=../voyages/"><a href="../voyages/">Le site s’appelle maintenant Voyages</a>\n' > _site/album/index.html
       - name: GitHub Pages est-il activé ?
         id: pages
         env:
