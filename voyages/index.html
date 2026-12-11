@@ -246,21 +246,25 @@ const sortPhotos=()=>S.photos.sort((a,b)=>a.date-b.date);
 async function importFiles(fl){
   const files=[...fl].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name));
   if(!files.length){toast('Aucune image trouvée dans cette sélection.');return}
-  const known=new Set(S.photos.map(p=>p.name+'|'+p.size));let fail=0,heic=0,added=0,n=0,gps=0;
+  const favRe=/avec[ _-]*ang[eèé]le/i,isFav=f=>favRe.test(f.webkitRelativePath||'');
+  files.sort((a,b)=>isFav(a)-isFav(b));
+  const known=new Set(S.photos.map(p=>p.name+'|'+p.size)),byKey=new Map(S.photos.map(p=>[p.name+'|'+p.date,p]));let fail=0,heic=0,added=0,n=0,gps=0,favs=0;
   $('#prog').hidden=false;
   for(const f of files){n++;$('#prog i').style.width=(n/files.length*100)+'%';$('#prog span').textContent=`Import de ${n} / ${files.length}…`;
-    if(known.has(f.name+'|'+f.size))continue;
-    try{const bmp=await createImageBitmap(f);const s=Math.min(1,2400/Math.max(bmp.width,bmp.height));
+    const fav=isFav(f);if(!fav&&known.has(f.name+'|'+f.size))continue;
+    try{const ex=await exifInfo(f),dt=ex.d||f.lastModified||Date.now(),same=byKey.get(f.name+'|'+dt);
+      if(same){if(fav&&!same.fav){same.fav=true;same.st='keep';favs++}continue}
+      const bmp=await createImageBitmap(f);const s=Math.min(1,2400/Math.max(bmp.width,bmp.height));
       const id=uid();await putBlob(id+'f',await scaleTo(bmp,2400,.9));await putBlob(id+'t',await scaleTo(bmp,420,.8));
-      const ex=await exifInfo(f),loc=ex.lat!=null?whereIs(ex.lat,ex.lon):{};if(ex.lat!=null)gps++;
-      S.photos.push({id,name:f.name,size:f.size,date:ex.d||f.lastModified||Date.now(),w:Math.round(bmp.width*s),h:Math.round(bmp.height*s),st:'new',fav:false,...(ex.lat!=null?{lat:ex.lat,lon:ex.lon}:{}),...loc});
+      const loc=ex.lat!=null?whereIs(ex.lat,ex.lon):{};if(ex.lat!=null)gps++;if(fav)favs++;
+      const np={id,name:f.name,size:f.size,date:dt,w:Math.round(bmp.width*s),h:Math.round(bmp.height*s),st:fav?'keep':'new',fav,...(ex.lat!=null?{lat:ex.lat,lon:ex.lon}:{}),...loc};S.photos.push(np);byKey.set(f.name+'|'+dt,np);
       if(bmp.close)bmp.close();added++;known.add(f.name+'|'+f.size);
     }catch(e){fail++;if(/\.hei[cf]$/i.test(f.name))heic++}
     if(added&&added%12===0){sortPhotos();renderHead();if(tab==='tri')renderTri()}}
   $('#prog').hidden=true;sortPhotos();save();
   if(tri.filter!=='new'&&added)tri.filter='new';
   renderAll();
-  toast(`${added} photo${added>1?'s':''} ajoutée${added>1?'s':''}`+(added?` (${gps} avec leur lieu)`:'')+'.'+(fail?` ${fail} illisible${fail>1?'s':''}`+(heic?' (format HEIC d\'iPhone : exporte-les en JPEG, ou ouvre cette page dans Safari).':'.'):''));
+  toast(`${added} photo${added>1?'s':''} ajoutée${added>1?'s':''}`+(added?` (${gps} avec leur lieu)`:'')+'.'+(favs?` ${favs} photo${favs>1?'s':''} avec Angèle marquée${favs>1?'s':''} en coup de cœur.`:'')+(fail?` ${fail} illisible${fail>1?'s':''}`+(heic?' (format HEIC d\'iPhone : exporte-les en JPEG, ou ouvre cette page dans Safari).':'.'):''));
 }
 
 /* ---------- tri ---------- */
