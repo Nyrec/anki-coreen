@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>L'album d'Angèle</title>
-<meta name="claude:search" content="Un atelier d'album photo dans le navigateur : on importe ses photos, on les trie une par une au clavier (garder, écarter, coup de cœur), puis on les place sur des pages avec des mises en page prêtes et du texte manuscrit. L'album s'exporte en PDF ou en une image JPEG par page, en haute définition, prêt à imprimer. Ressemble à un logiciel de livre photo ou à une planche-contact de labo.">
+<title>Voyages</title>
+<meta name="claude:search" content="Voyages, un atelier d'albums photo de voyage dans le navigateur : on importe ses photos, on les trie une par une au clavier (garder, écarter, coup de cœur), puis on les place sur des pages avec des mises en page prêtes et du texte manuscrit. L'album s'exporte en PDF ou en une image JPEG par page, en haute définition, prêt à imprimer. Ressemble à un logiciel de livre photo ou à une planche-contact de labo.">
 <meta name="theme-color" content="#1b1a1f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e8492f'/%3E%3Crect x='14' y='16' width='36' height='32' rx='3' fill='%23fff'/%3E%3Ccircle cx='26' cy='28' r='4' fill='%23e8492f'/%3E%3Cpath d='M16 46l12-12 8 8 6-6 8 8z' fill='%231b1a1f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,7 +40,7 @@ header h1{margin:0;font:600 30px/1 Caveat,cursive;letter-spacing:.01em}
 #exp{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 </style>
 <header>
-  <h1>L'album d'Angèle</h1>
+  <h1>Voyages</h1>
   <div class="tabs" role="tablist"><button id="t-tri" class="on" data-tab="tri">1. Trier</button><button id="t-alb" data-tab="alb">2. Composer l'album</button></div>
   <span id="stat"></span><span id="saved"></span>
   <button id="exp">Exporter</button>
@@ -53,7 +53,7 @@ section{flex:1;min-height:0}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;border-radius:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:34px;border-radius:99px;font-size:14px;padding:0 12px}
 .chips b{font-weight:600;opacity:.7}
-#plc{min-height:36px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 10px;font-size:15px;max-width:260px}
+#plc{min-height:36px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 10px;font-size:15px;max-width:340px}
 #reset{margin-left:auto;font-size:14px;color:var(--mute)}
 #prog{display:flex;align-items:center;gap:12px;font-size:14px}.pbar{flex:1;max-width:420px;height:8px;border-radius:9px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
 #empty{flex:1;min-height:360px;border:2px dashed var(--line);border-radius:18px;display:grid;place-content:center;text-align:center;gap:14px;padding:24px;background:var(--panel)}
@@ -118,7 +118,7 @@ body.dropping #empty,body.dropping .view{outline:3px solid var(--acc);outline-of
 .pcard.cur{border-color:var(--acc);color:var(--ink)}.pcard .pg{pointer-events:none}
 #abar,#ctx{grid-column:2;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
 .grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.lbl{font-size:13px;color:var(--mute)}
-#ctx button{min-height:36px;padding:0 10px}#ctx select,#abar select,#tplc,#ctx input[type=number]{min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 8px;font-size:15px}
+#ctx button{min-height:36px;padding:0 10px}#ctx select,#abar select,#albsel,#newalb,#tplc,#ctx input[type=number]{min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 8px;font-size:15px}
 #ctx input[type=number]{width:70px}input[type=color]{width:36px;height:36px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .selg{padding-left:14px;border-left:2px solid var(--acc)}
 button.lay{width:38px;padding:0;justify-content:center}.ico{position:relative;width:24px;height:24px;background:var(--bg);border:1px solid var(--line)}.ico i{position:absolute;background:var(--mute)}
@@ -205,10 +205,12 @@ const L={
 };
 const FONTS=[['Caveat','Manuscrite'],['Homemade Apple','Plume'],['Cormorant Garamond','Élégante'],['Playfair Display','Classique'],['DM Sans','Simple']];
 
-let S={photos:[],album:{format:'square',pages:[]}};
+const freshS=()=>({photos:[],albums:[{id:'a1',name:'Mon album',format:'square',pages:[]}],cur:'a1'});
+let S=freshS();
+const AL=()=>S.albums.find(a=>a.id===S.cur)||S.albums[0];
 let idb=null,tab='tri',pi=0,sel=null,stageK=1,DL=null,lastDel=null;
 const mem=new Map(),urls={t:new Map(),f:new Map()},hist=[];
-let tri={mode:'one',filter:'new',cur:null,pl:''},tfilt='all',tpl='';
+let tri={mode:'one',filter:'new',cur:null,pl:''},tfilt='all',tpl='',tAll=false,tripCache=[];
 
 /* ---------- stockage ---------- */
 function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open('album-angele',1);r.onupgradeneeded=()=>{r.result.createObjectStore('blobs');r.result.createObjectStore('kv')};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
@@ -264,17 +266,28 @@ async function importFiles(fl){
 /* ---------- tri ---------- */
 const FILT={new:p=>p.st==='new',keep:p=>p.st==='keep',fav:p=>p.fav,no:p=>p.st==='no',all:()=>true};
 const FLAB={new:'À trier',keep:'Gardées',fav:'Coups de cœur',no:'Écartées',all:'Toutes'};
-const F=p=>FILT[tri.filter](p)&&(!tri.pl||plOf(p)===tri.pl);
+const F=p=>FILT[tri.filter](p)&&inSel(p);
 const byId=id=>S.photos.find(p=>p.id===id);
 const fdate=d=>new Date(d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-function placeOpts(list,cur){const m=new Map();list.forEach(p=>{const k=plOf(p);m.set(k,(m.get(k)||0)+1)});if(cur&&!m.has(cur))m.set(cur,0);
-  return`<option value="">Tous les lieux</option>`+[...m].map(([k,n])=>`<option value="${esc(k)}"${k===cur?' selected':''}>${esc(k)} (${n})</option>`).join('')}
-function renderHead(){const k=S.photos.filter(p=>p.st==='keep').length;$('#stat').textContent=S.photos.length?`${S.photos.length} photos · ${k} gardées · ${S.album.pages.length} pages`:''}
+function placeOpts(list,cur,withTrips){const m=new Map();list.forEach(p=>{const k=plOf(p);m.set(k,(m.get(k)||0)+1)});if(cur&&!m.has(cur))m.set(cur,0);
+  let o=`<option value="">${withTrips?'Tous les voyages et lieux':'Tous les lieux'}</option>`;
+  if(withTrips){const ts=trips().filter(t=>t.n>=3);if(ts.length)o+=`<optgroup label="Voyages détectés">${ts.map(t=>{const v='T:'+t.from+':'+t.to;return`<option value="${v}"${v===cur?' selected':''}>${esc(t.label)} (${t.n})</option>`}).join('')}</optgroup>`}
+  return o+`<optgroup label="Lieux">`+[...m].map(([k,n])=>`<option value="${esc(k)}"${k===cur?' selected':''}>${esc(k)} (${n})</option>`).join('')+'</optgroup>'}
+const trSel=()=>{if(!tri.pl.startsWith('T:'))return null;const[,a,b]=tri.pl.split(':');return{from:+a,to:+b}};
+const inSel=p=>!tri.pl||(tri.pl.startsWith('T:')?inTrip(p,trSel()):plOf(p)===tri.pl);
+function trips(){const ps=[...S.photos].sort((a,b)=>a.date-b.date),out=[];let t=null;
+  for(const p of ps){if(!t||p.date-t.to>2.5*864e5||(p.co&&t.co&&p.co!==t.co)){t={from:p.date,to:p.date,n:0,co:p.co||'',cities:new Map()};out.push(t)}
+    t.to=p.date;t.n++;if(!t.co&&p.co)t.co=p.co;if(p.pl)t.cities.set(p.pl,(t.cities.get(p.pl)||0)+1)}
+  const mo=d=>new Date(d).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+  return out.map(t=>{const top=[...t.cities].sort((a,b)=>b[1]-a[1]).map(c=>c[0].replace(/^Près de /,'')).filter((v,i,a)=>a.indexOf(v)===i&&!v.startsWith('Autre lieu')).slice(0,3);const m1=mo(t.from),m2=mo(t.to);
+    return{from:t.from,to:t.to+1,n:t.n,name:(t.co||'Voyage')+' '+new Date(t.from).getFullYear(),label:`${t.co||'Lieu inconnu'}${top.length?' ('+top.join(', ')+')':''} · ${m1===m2?m1:m1+' – '+m2}`}})}
+const inTrip=(p,t)=>!t||(p.date>=t.from&&p.date<t.to);
+function renderHead(){const k=S.photos.filter(p=>p.st==='keep').length;$('#stat').textContent=S.photos.length?`${S.photos.length} photos · ${k} gardées · ${AL().pages.length} pages`:''}
 function renderTri(){
   const has=S.photos.length>0;$('#empty').hidden=has;
-  const inPl=S.photos.filter(p=>!tri.pl||plOf(p)===tri.pl);
+  const inPl=S.photos.filter(inSel);
   $('#chips').innerHTML=Object.keys(FILT).map(k=>`<button data-f="${k}" class="${tri.filter===k?'on':''}">${FLAB[k]} <b>${inPl.filter(FILT[k]).length}</b></button>`).join('');
-  $('#plc').innerHTML=placeOpts(S.photos,tri.pl);$('#plc').hidden=!has;
+  $('#plc').innerHTML=placeOpts(S.photos,tri.pl,true);$('#plc').hidden=!has;
   document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===tri.mode));
   $('#one').hidden=!has||tri.mode!=='one';$('#grid').hidden=!has||tri.mode!=='grid';
   if(!has)return;
@@ -314,9 +327,9 @@ function act(a){
 }
 
 /* ---------- album ---------- */
-const dims=()=>PAGE[S.album.format]||PAGE.square;
-const curPage=()=>S.album.pages[pi];
-function usedSet(){const s=new Set();S.album.pages.forEach(pg=>pg.slots.forEach(x=>x.pid&&s.add(x.pid)));return s}
+const dims=()=>PAGE[AL().format]||PAGE.square;
+const curPage=()=>AL().pages[pi];
+function usedSet(){const s=new Set();AL().pages.forEach(pg=>pg.slots.forEach(x=>x.pid&&s.add(x.pid)));return s}
 function newPage(lay,dark){const l=L[lay];const pg={id:uid(),layout:lay,bg:'#ffffff',slots:l.r.map(()=>({pid:null,z:1,ox:.5,oy:.5})),texts:[]};if(l.t)pg.texts.push({id:uid(),...l.t,text:'',color:dark?'#ffffff':'#1b1a1f'});return pg}
 function box(r,ph,s){const[W,H]=dims(),a=(r[2]*W)/(r[3]*H),ia=ph.w/ph.h;let w,h;if(ia>a){h=s.z;w=s.z*ia/a}else{w=s.z;h=s.z*a/ia}return{w:w*100,h:h*100,l:(1-w)*s.ox*100,t:(1-h)*s.oy*100}}
 const imgStyle=b=>`left:${b.l}%;top:${b.t}%;width:${b.w}%;height:${b.h}%`;
@@ -329,43 +342,46 @@ function pageHTML(pg,k,live){const[W,H]=dims();let o=`<div class="pg" style="wid
   if(live)o+=`<div class="safe" style="left:${5/W*100}%;right:${5/W*100}%;top:${5/H*100}%;bottom:${5/H*100}%" title="Zone de sécurité"></div>`;
   return o+'</div>'}
 function layIcon(k){return`<span class="ico">${L[k].r.map(r=>`<i style="left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%"></i>`).join('')}${L[k].t?`<i style="left:${L[k].t.x}%;top:${L[k].t.y+2}%;width:${L[k].t.w}%;height:6%;opacity:.5"></i>`:''}</span>`}
-function renderAlbum(){if(pi>=S.album.pages.length)pi=Math.max(0,S.album.pages.length-1);renderAbar();renderPages();renderCtx();renderStage();renderTray()}
-function renderAbar(){$('#abar').innerHTML=`<div class="grp"><span class="lbl">Format</span><select id="fmt">${Object.keys(PAGE).map(k=>`<option value="${k}"${S.album.format===k?' selected':''}>${PAGE[k][2]}</option>`).join('')}</select></div>
+function renderAlbum(){if(pi>=AL().pages.length)pi=Math.max(0,AL().pages.length-1);renderAbar();renderPages();renderCtx();renderStage();renderTray()}
+function renderAbar(){tripCache=trips().filter(t=>t.n>=3);const al=AL();$('#abar').innerHTML=`<div class="grp"><span class="lbl">Album</span><select id="albsel" aria-label="Album">${S.albums.map(a=>`<option value="${a.id}"${a.id===al.id?' selected':''}>${esc(a.name)} (${a.pages.length} p.)</option>`).join('')}</select><input id="albname" value="${esc(al.name)}" aria-label="Nom de l'album" style="min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 8px;width:170px;font-size:15px">
+  <select id="newalb" aria-label="Créer un album"><option value="">+ Nouvel album…</option><option value="empty">Album vide, toutes les photos</option>${tripCache.length?`<optgroup label="Un album pour ce voyage">${tripCache.map((t,i)=>`<option value="${i}">${esc(t.label)} (${t.n} photos)</option>`).join('')}</optgroup>`:''}</select><button data-a="delalb" class="danger">Supprimer l'album</button></div>
+  <div class="grp"><span class="lbl">Format</span><select id="fmt">${Object.keys(PAGE).map(k=>`<option value="${k}"${AL().format===k?' selected':''}>${PAGE[k][2]}</option>`).join('')}</select></div>
   <div class="grp"><button class="pri" data-a="auto">Remplir automatiquement</button><button data-a="add">+ Ajouter une page</button></div>
   <span class="mute">Le remplissage automatique ajoute une page de titre à chaque changement de pays. Le pointillé rouge marque la zone de sécurité : garde les textes à l'intérieur, le bord peut être rogné à l'impression (il n'apparaît pas à l'export).</span>`}
 function renderPages(){const[W,H]=dims(),k=118/Math.max(W,H);const el=$('#pages');
-  el.innerHTML=S.album.pages.map((pg,i)=>`<button class="pcard${i===pi?' cur':''}" data-p="${i}">${pageHTML(pg,k,false)}<span>${i===0?'Couverture':'Page '+(i+1)}</span></button>`).join('')||'<p class="mute">Aucune page pour l\'instant.</p>';
+  el.innerHTML=AL().pages.map((pg,i)=>`<button class="pcard${i===pi?' cur':''}" data-p="${i}">${pageHTML(pg,k,false)}<span>${i===0?'Couverture':'Page '+(i+1)}</span></button>`).join('')||'<p class="mute">Aucune page pour l\'instant.</p>';
   hydrate(el)}
 function renderStage(){const st=$('#stage'),pg=curPage();
   if(!pg){st.innerHTML=`<div class="blank"><h2>L'album est vide</h2><p class="mute">${S.photos.some(p=>p.st==='keep')?'Laisse-moi poser les photos gardées, puis ajuste chaque page.':'Commence par trier tes photos dans l\'onglet 1.'}</p><div><button class="pri" data-a="auto">Remplir automatiquement</button> <button data-a="add">Page vide</button></div></div>`;return}
   const[W,H]=dims();stageK=Math.max(.3,Math.min((st.clientWidth-48)/W,(st.clientHeight-56)/H));
   st.innerHTML=pageHTML(pg,stageK,true);hydrate(st)}
-function renderCtx(){const pg=curPage(),c=$('#ctx');if(!pg){c.innerHTML='';c.hidden=true;return}c.hidden=false;const n=S.album.pages.length;
+function renderCtx(){const pg=curPage(),c=$('#ctx');if(!pg){c.innerHTML='';c.hidden=true;return}c.hidden=false;const n=AL().pages.length;
   let h=`<div class="grp"><span class="lbl">Mise en page</span>${Object.keys(L).map(k=>`<button class="lay${pg.layout===k?' on':''}" data-lay="${k}" title="${L[k].n}" aria-label="${L[k].n}">${layIcon(k)}</button>`).join('')}</div>
   <div class="grp"><button data-a="addtext">+ Texte</button><label class="grp lbl">Fond <input type="color" id="bg" value="${esc(pg.bg)}"></label></div>
   <div class="grp"><button data-a="pgprev" title="Avancer la page" aria-label="Avancer la page">‹</button><span class="lbl">Page ${pi+1} / ${n}</span><button data-a="pgnext" title="Reculer la page" aria-label="Reculer la page">›</button><button data-a="dup">Dupliquer</button><button data-a="pgdel" class="danger">Supprimer</button></div>`;
   if(sel&&sel.type==='slot'){const s=pg.slots[sel.i];h+=s&&s.pid?`<div class="grp selg"><span class="lbl">Photo</span><label class="grp lbl">Zoom <input type="range" id="zoom" min="1" max="3" step="0.01" value="${s.z}"></label><button data-a="rmph">Retirer</button><span class="mute">Glisse l'image pour la recadrer</span></div>`:`<div class="grp selg"><span class="mute">Emplacement vide : clique une photo en bas pour l'y mettre.</span></div>`}
   if(sel&&sel.type==='text'){const t=pg.texts.find(x=>x.id===sel.id);if(t)h+=`<div class="grp selg"><select id="font" aria-label="Police">${FONTS.map(f=>`<option value="${f[0]}"${t.font===f[0]?' selected':''}>${f[1]}</option>`).join('')}</select><input type="number" id="size" min="6" max="120" value="${t.size}" aria-label="Taille en points"><input type="color" id="tcol" value="${esc(t.color)}" aria-label="Couleur">${[['left','Gauche'],['center','Centre'],['right','Droite']].map(a=>`<button data-al="${a[0]}" class="${t.align===a[0]?'on':''}">${a[1]}</button>`).join('')}<button data-a="rmtext" class="danger">Supprimer le texte</button></div>`}
   c.innerHTML=h}
-function renderTray(){const used=usedSet();const kept=S.photos.filter(p=>p.st==='keep');$('#tplc').innerHTML=placeOpts(kept,tpl);let list=kept.filter(p=>!tpl||plOf(p)===tpl);
+function renderTray(){const used=usedSet(),al=AL();const kept=S.photos.filter(p=>p.st==='keep'&&(tAll||inTrip(p,al.trip)));$('#tplc').innerHTML=placeOpts(kept,tpl);let list=kept.filter(p=>!tpl||plOf(p)===tpl);
   const cnt={all:list.length,fav:list.filter(p=>p.fav).length,free:list.filter(p=>!used.has(p.id)).length};
-  $('#tchips').innerHTML=[['all','Toutes'],['fav','Coups de cœur'],['free','Pas encore placées']].map(([k,l])=>`<button data-tf="${k}" class="${tfilt===k?'on':''}">${l} <b>${cnt[k]}</b></button>`).join('');
+  const tb=al.trip?`<button data-tall="1" class="${tAll?'':'on'}">${tAll?'Photos de tous les voyages':'Photos de ce voyage'}</button>`:'';
+  $('#tchips').innerHTML=tb+[['all','Toutes'],['fav','Coups de cœur'],['free','Pas encore placées']].map(([k,l])=>`<button data-tf="${k}" class="${tfilt===k?'on':''}">${l} <b>${cnt[k]}</b></button>`).join('');
   if(tfilt==='fav')list=list.filter(p=>p.fav);if(tfilt==='free')list=list.filter(p=>!used.has(p.id));
   const tr=$('#tray');tr.innerHTML=list.map(p=>`<div class="ti${used.has(p.id)?' used':''}" draggable="true" data-id="${p.id}" title="${esc(fdate(p.date))}"><img data-id="${p.id}" alt="">${p.fav?'<b class="hf">♥</b>':''}${used.has(p.id)?'<i class="us">placée</i>':''}</div>`).join('')||'<p class="mute">Aucune photo ici. Garde des photos dans l\'onglet 1.</p>';hydrate(tr)}
 function markSel(){const st=$('#stage');st.querySelectorAll('.slot').forEach(e=>e.classList.toggle('sel',!!sel&&sel.type==='slot'&&+e.dataset.i===sel.i));st.querySelectorAll('.txw').forEach(e=>e.classList.toggle('sel',!!sel&&sel.id===e.dataset.t))}
 function setSel(v){sel=v;markSel();renderCtx()}
 function changed(){save();renderPages();renderTray();renderHead()}
-function place(pid,i){if(!S.album.pages.length){S.album.pages.push(newPage('one'));pi=0}const pg=curPage();
+function place(pid,i){if(!AL().pages.length){AL().pages.push(newPage('one'));pi=0}const pg=curPage();
   if(i==null)i=sel&&sel.type==='slot'?sel.i:pg.slots.findIndex(s=>!s.pid);
   if(i==null||i<0||!pg.slots[i]){toast('Plus de place sur cette page : choisis un emplacement, change la mise en page ou ajoute une page.');return}
   pg.slots[i]={pid,z:1,ox:.5,oy:.5};sel={type:'slot',i};renderStage();renderCtx();changed()}
 function setLayout(k){const pg=curPage(),old=pg.slots.filter(s=>s.pid),l=L[k];pg.layout=k;pg.slots=l.r.map((r,i)=>old[i]?{pid:old[i].pid,z:1,ox:.5,oy:.5}:{pid:null,z:1,ox:.5,oy:.5});
   if(l.t&&!pg.texts.length)pg.texts.push({id:uid(),...l.t,text:'',color:'#1b1a1f'});
   if(old.length>l.r.length)toast(`${old.length-l.r.length} photo(s) retirée(s) de cette page.`);sel=null;renderStage();renderCtx();changed()}
-function autofill(){const used=usedSet(),ps=S.photos.filter(p=>p.st==='keep'&&!used.has(p.id));
+function autofill(){const used=usedSet(),al=AL(),ps=S.photos.filter(p=>p.st==='keep'&&!used.has(p.id)&&inTrip(p,al.trip));
   if(!ps.length)return toast(S.photos.some(p=>p.st==='keep')?'Toutes les photos gardées sont déjà placées.':'Garde d\'abord des photos dans l\'onglet 1.');
-  const pages=S.album.pages,start=pages.length;let i=0,c=0;const cyc=[3,2,4,2,6,4];
-  if(!pages.length){const cv=ps.find(p=>p.fav)||ps[0];const pg=newPage('full');pg.slots[0].pid=cv.id;pg.texts.push({id:uid(),x:8,y:76,w:84,size:44,font:'Caveat',align:'center',color:'#ffffff',text:'Pour Angèle'});pages.push(pg);ps.splice(ps.indexOf(cv),1)}
+  const pages=AL().pages,start=pages.length;let i=0,c=0;const cyc=[3,2,4,2,6,4];
+  if(!pages.length){const cv=ps.find(p=>p.fav)||ps[0];const pg=newPage('full');pg.slots[0].pid=cv.id;pg.texts.push({id:uid(),x:8,y:al.trip?70:76,w:84,size:44,font:'Caveat',align:'center',color:'#ffffff',text:'Pour Angèle'});if(al.trip)pg.texts.push({id:uid(),x:8,y:83,w:84,size:22,font:'Caveat',align:'center',color:'#ffffff',text:al.name});pages.push(pg);ps.splice(ps.indexOf(cv),1)}
   let lastCo=null;
   while(i<ps.length){let pg;const co=ps[i].co||'';
     if(co&&co!==lastCo){const tp=newPage('text');const mo=new Date(ps[i].date).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});tp.texts[0].text=co+'\n'+mo;tp.texts[0].size=36;pages.push(tp)}
@@ -394,7 +410,7 @@ function loadLib(ok,src){return ok()?Promise.resolve():new Promise((res,rej)=>{c
 const loadPdfLib=()=>loadLib(()=>window.jspdf,'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
 const loadZipLib=()=>loadLib(()=>window.JSZip,'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
 let busy=false;
-async function exportPdf(){if(busy)return;const pages=S.album.pages;if(!pages.length)return;busy=true;const msg=$('#mmsg'),bar=$('#mprog');msg.textContent='';bar.hidden=false;$('#mgo').disabled=true;
+async function exportPdf(){if(busy)return;const pages=AL().pages;if(!pages.length)return;busy=true;const msg=$('#mmsg'),bar=$('#mprog');msg.textContent='';bar.hidden=false;$('#mgo').disabled=true;
   const dpi=+document.querySelector('input[name=dpi]:checked').value,kind=document.querySelector('input[name=kind]:checked').value;
   try{const[W,H]=dims(),o=W>H?'landscape':'portrait';let doc,zip;
     if(kind==='pdf'){await loadPdfLib();doc=new window.jspdf.jsPDF({orientation:o,unit:'mm',format:[W,H],compress:true})}else{await loadZipLib();zip=new window.JSZip()}
@@ -404,7 +420,7 @@ async function exportPdf(){if(busy)return;const pages=S.album.pages;if(!pages.le
       else zip.file(`Page ${String(i+1).padStart(2,'0')}.jpg`,await new Promise(r=>c.toBlob(r,'image/jpeg',.93)));
       c.width=c.height=0;await new Promise(r=>setTimeout(r,0))}
     bar.querySelector('span').textContent=doc?'PDF prêt.':'Assemblage du ZIP…';
-    const blob=doc?doc.output('blob'):await zip.generateAsync({type:'blob',compression:'STORE'}),name=doc?`Album pour Angele ${dpi}dpi.pdf`:`Album pour Angele pages ${dpi}dpi.zip`;
+    const blob=doc?doc.output('blob'):await zip.generateAsync({type:'blob',compression:'STORE'}),nm=(AL().name||'Album').replace(/[^\p{L}\p{N} _.-]/gu,'').trim()||'Album',name=doc?`${nm} ${dpi}dpi.pdf`:`${nm} pages ${dpi}dpi.zip`;
     bar.querySelector('i').style.width='100%';bar.querySelector('span').textContent='Fichier prêt.';
     if(DL){try{await DL.save({filename:name,data:blob});msg.textContent='C\'est enregistré dans tes téléchargements.'}catch(e){msg.textContent=e&&e.code==='declined'?'Téléchargement annulé.':'Le téléchargement n\'a pas pu se faire ici ('+(e&&e.code||'erreur')+').'}}
     else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);msg.textContent='C\'est enregistré dans tes téléchargements.'}
@@ -430,7 +446,7 @@ $('#v-tri').addEventListener('click',e=>{const t=e.target;
     if(q){mark(p,q.dataset.q);save();renderTri();renderHead()}else{tri.cur=p.id;tri.mode='one';renderTri()}}});
 let resetArm=0;
 $('#reset').onclick=async()=>{if(Date.now()-resetArm>4000){resetArm=Date.now();$('#reset').textContent='Sûr ? Clique encore pour tout effacer';setTimeout(()=>$('#reset').textContent='Tout effacer',4000);return}
-  await idbClear();mem.clear();for(const m of Object.values(urls)){m.forEach(u=>URL.revokeObjectURL(u));m.clear()}S={photos:[],album:{format:'square',pages:[]}};pi=0;sel=null;hist.length=0;$('#reset').textContent='Tout effacer';renderAll();$('#saved').textContent=''};
+  await idbClear();mem.clear();for(const m of Object.values(urls)){m.forEach(u=>URL.revokeObjectURL(u));m.clear()}S=freshS();pi=0;sel=null;hist.length=0;$('#reset').textContent='Tout effacer';renderAll();$('#saved').textContent=''};
 document.addEventListener('keydown',e=>{const ed=e.target.closest&&e.target.closest('input,select,textarea,[contenteditable]');if(ed||e.metaKey||e.ctrlKey||e.altKey)return;
   if(tab==='tri'&&tri.mode==='one'&&S.photos.length){const k={ArrowRight:'keep',k:'keep',ArrowLeft:'no',x:'no',ArrowUp:'fav',f:'fav',' ':'skip',ArrowDown:'skip',z:'undo',Backspace:'undo'}[e.key];if(k){e.preventDefault();act(k)}}
   else if(tab==='alb'&&sel&&sel.type==='slot'&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();const s=curPage().slots[sel.i];if(s){s.pid=null;renderStage();renderCtx();changed()}}});
@@ -441,12 +457,14 @@ document.addEventListener('drop',e=>{document.body.classList.remove('dropping');
 $('#v-alb').addEventListener('click',e=>{const t=e.target,pg=curPage();
   const pc=t.closest('[data-p]');if(pc){pi=+pc.dataset.p;sel=null;renderPages();renderCtx();renderStage();return}
   const ly=t.closest('[data-lay]');if(ly)return setLayout(ly.dataset.lay);
+  const ta=t.closest('[data-tall]');if(ta){tAll=!tAll;return renderTray()}
   const tf=t.closest('[data-tf]');if(tf){tfilt=tf.dataset.tf;return renderTray()}
   const al=t.closest('[data-al]');if(al&&sel){const tx=pg.texts.find(x=>x.id===sel.id);tx.align=al.dataset.al;renderStage();renderCtx();return changed()}
   const ti=t.closest('.ti');if(ti)return place(ti.dataset.id);
-  const a=t.closest('[data-a]');if(!a)return;const P=S.album.pages;
+  const a=t.closest('[data-a]');if(!a)return;const P=AL().pages;
   switch(a.dataset.a){
     case'auto':return autofill();
+    case'delalb':{if(S.albums.length<2)return toast('C\'est le seul album : vide-le plutôt page par page.');const i=S.albums.indexOf(AL()),d=S.albums.splice(i,1)[0];S.cur=S.albums[0].id;pi=0;sel=null;renderAlbum();changed();toast(`Album « ${d.name} » supprimé.`,'Annuler',()=>{S.albums.splice(i,0,d);S.cur=d.id;renderAlbum();changed()});return}
     case'add':P.splice(pi+1,0,newPage('one'));pi=P.length===1?0:pi+1;sel=null;renderAlbum();return changed();
     case'addtext':{const tx={id:uid(),x:20,y:44,w:60,size:24,font:'Caveat',align:'center',color:pg.bg==='#ffffff'?'#1b1a1f':'#ffffff',text:''};pg.texts.push(tx);sel={type:'text',id:tx.id};renderStage();renderCtx();changed();const el=$(`#stage [data-t="${tx.id}"] .tx`);if(el)el.focus();return}
     case'rmtext':pg.texts=pg.texts.filter(x=>x.id!==sel.id);sel=null;renderStage();renderCtx();return changed();
@@ -455,8 +473,13 @@ $('#v-alb').addEventListener('click',e=>{const t=e.target,pg=curPage();
     case'dup':{const c=JSON.parse(JSON.stringify(pg));c.id=uid();c.texts.forEach(x=>x.id=uid());P.splice(pi+1,0,c);pi++;sel=null;renderAlbum();return changed()}
     case'pgdel':{const d={pg:P.splice(pi,1)[0],i:pi};lastDel=d;pi=Math.max(0,Math.min(pi,P.length-1));sel=null;renderAlbum();changed();toast('Page supprimée.','Annuler',()=>{P.splice(d.i,0,d.pg);pi=d.i;renderAlbum();changed()});return}
   }});
-$('#v-alb').addEventListener('input',e=>{const t=e.target,pg=curPage();if(!pg)return;
-  if(t.id==='fmt'){S.album.format=t.value;renderAlbum();return changed()}
+$('#v-alb').addEventListener('input',e=>{const t=e.target;
+  if(t.id==='albname'){AL().name=t.value;return save()}
+  if(t.id==='albsel'){S.cur=t.value;pi=0;sel=null;tAll=false;renderAlbum();renderHead();return save()}
+  if(t.id==='newalb'&&t.value!==''){const tr=t.value==='empty'?null:tripCache[+t.value];const a={id:uid(),name:tr?tr.name:'Nouvel album',format:AL().format,pages:[],trip:tr?{from:tr.from,to:tr.to}:null};
+    S.albums.push(a);S.cur=a.id;pi=0;sel=null;tAll=false;renderAlbum();changed();toast(tr?`Album « ${a.name} » créé : clique sur « Remplir automatiquement ».`:'Nouvel album créé.');return}
+  const pg=curPage();if(!pg)return;
+  if(t.id==='fmt'){AL().format=t.value;renderAlbum();return changed()}
   if(t.id==='bg'){pg.bg=t.value;const p=$('#stage .pg');if(p)p.style.background=t.value;return save()}
   if(t.id==='zoom'&&sel){const s=pg.slots[sel.i],ph=byId(s.pid);s.z=+t.value;const im=$(`#stage .slot[data-i="${sel.i}"] img`);if(im)im.setAttribute('style',imgStyle(box(L[pg.layout].r[sel.i],ph,s)));return save()}
   const tx=sel&&sel.type==='text'&&pg.texts.find(x=>x.id===sel.id);const el=tx&&$(`#stage [data-t="${tx.id}"] .tx`);
@@ -464,7 +487,7 @@ $('#v-alb').addEventListener('input',e=>{const t=e.target,pg=curPage();if(!pg)re
   if(tx&&t.id==='size'){const v=clamp(+t.value||12,6,120);tx.size=v;el.style.fontSize=v*.3528*stageK+'px';return save()}
   if(tx&&t.id==='tcol'){tx.color=t.value;el.style.color=t.value;return save()}
   const te=t.closest('.tx');if(te){const w=te.closest('.txw'),x=pg.texts.find(y=>y.id===w.dataset.t);if(x){x.text=te.innerText.replace(/\n$/,'');save()}}});
-$('#v-alb').addEventListener('change',e=>{if(e.target.id==='tplc'){tpl=e.target.value;return renderTray()}if(['size','tcol','zoom','bg'].includes(e.target.id))renderPages()});
+$('#v-alb').addEventListener('change',e=>{if(e.target.id==='albname'){renderAbar();return}if(e.target.id==='tplc'){tpl=e.target.value;return renderTray()}if(['size','tcol','zoom','bg'].includes(e.target.id))renderPages()});
 $('#stage').addEventListener('focusout',e=>{if(e.target.closest('.tx'))renderPages()});
 
 const stg=$('#stage');let drag=null;
@@ -491,14 +514,14 @@ stg.addEventListener('dragleave',e=>{const sl=e.target.closest('.slot');if(sl&&!
 stg.addEventListener('drop',e=>{const sl=e.target.closest('.slot'),d=e.dataTransfer.getData('text/plain');if(sl&&d.startsWith('photo:')){e.preventDefault();e.stopPropagation();place(d.slice(6),+sl.dataset.i)}});
 let rsT;const ro=new ResizeObserver(()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(tab==='alb'&&!drag&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#stage')))renderStage()},120)});ro.observe(stg);
 
-$('#exp').onclick=()=>{if(!S.album.pages.length){toast('L\'album n\'a encore aucune page : passe par « Composer l\'album ».');return}
-  const[W,H,n]=dims();$('#minfo').textContent=`${S.album.pages.length} pages, format ${n}. Chaque page est exportée au format exact.`+(S.album.pages.length%2?' Nombre de pages impair : la plupart des livres demandent un nombre pair.':'');
+$('#exp').onclick=()=>{if(!AL().pages.length){toast('L\'album n\'a encore aucune page : passe par « Composer l\'album ».');return}
+  const[W,H,n]=dims();$('#minfo').textContent=`${AL().pages.length} pages, format ${n}. Chaque page est exportée au format exact.`+(AL().pages.length%2?' Nombre de pages impair : la plupart des livres demandent un nombre pair.':'');
   $('#mmsg').textContent='';$('#mprog').hidden=true;$('#modal').hidden=false;$('#mgo').focus()};
 $('#mclose').onclick=()=>{$('#modal').hidden=true};$('#mgo').onclick=exportPdf;
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!busy)$('#modal').hidden=true});
 
 (async()=>{try{if(window.claude&&window.claude.use)DL=await window.claude.use('downloads')}catch(e){DL=null}})();
-(async()=>{idb=await idbOpen();const st=await idbGet('kv','state');if(st){try{const o=JSON.parse(st);if(o&&o.photos&&o.album)S=o}catch(e){}}
+(async()=>{idb=await idbOpen();const st=await idbGet('kv','state');if(st){try{const o=JSON.parse(st);if(o&&o.photos&&o.album&&!o.albums){o.albums=[{id:'a1',name:'Album 1',format:o.album.format||'square',pages:o.album.pages||[]}];o.cur='a1';delete o.album}if(o&&o.photos&&o.albums&&o.albums.length)S=o}catch(e){}}
   if(S.photos.some(p=>p.st==='new'))tri.filter='new';else if(S.photos.length)tri.filter='keep';
   renderAll();if(!idb)$('#saved').textContent='Stockage indisponible : ne ferme pas la page avant d\'exporter'})();
 }
