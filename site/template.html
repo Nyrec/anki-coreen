@@ -1031,7 +1031,8 @@ function akey(v,t){const n=anorm(t),syl=(n.match(/[가-힣]/g)||[]).length;retur
 function spoken(t){const c=String(t).replace(/\s+\([^()]*\)\s*$/,"").replace(/[()]/g,"").replace(/\s*~\s*$/,"").replace(/\s*[\/↔~]\s*/g,", ").replace(/\s+/g," ").trim();return /[가-힣]/.test(c)&&/^[가-힣 ,?.!]+$/.test(c)?c:""}
 // Ce qu'on prononce pour le mot d'une carte : rien pour la grammaire (une terminaison seule sonne faux : on fait entendre l'exemple).
 const sp=c=>c.p==="gram"?"":spoken(c.k);
-function stopAudio(){try{if(player){player.onended=null;player.onerror=null;player.pause();player=null}if(canSpeak)speechSynthesis.cancel()}catch(e){}}
+let AUDTOK=0;
+function stopAudio(){AUDTOK++;try{if(typeof stopMine==="function")stopMine()}catch(e){}try{if(player){player.onended=null;player.onerror=null;player.pause();player=null}if(canSpeak)speechSynthesis.cancel()}catch(e){}}
 function speak(t,voice,onend){
   stopAudio();let done=false;const rate=S.cfg.slow?.8:1;
   const tts=()=>{if(done)return;done=true;if(!canSpeak){if(onend)onend();return}

@@ -223,7 +223,8 @@ function spPool(){const rec=spRecent(),used=new Set(),st=spStory(),day=today();
 const spW=it=>SP_W[it.t]||1;
 const EN=(f,e)=>e&&e!==f?`<span class="en">${esc(e)}</span>`:""; // anglais sous le français
 let SPSEQ=0;
-function spStop(){SPSEQ++;try{stopAudio()}catch(e){}}
+let CMPTOK=0;
+function spStop(){SPSEQ++;CMPTOK++;try{stopAudio()}catch(e){}if(typeof REC!=="undefined"&&REC){try{REC.mr.stop()}catch(e){}}}
 // Lit une suite de répliques, avec la voix de chaque personnage ; onIdx(i) à chaque réplique.
 function spSeq(lines,onIdx,done,gap){const tok=++SPSEQ;let i=0;
   const nx=()=>{if(tok!==SPSEQ)return;if(i>=lines.length){onIdx(-1);if(done)done();return}onIdx(i);const l=lines[i++];sayStory(l.ko,l.role,()=>setTimeout(nx,gap==null?350:gap))};nx()}
@@ -289,7 +290,7 @@ document.addEventListener("click",e=>{const t=e.target,s=cur();
   if(a==="sp-play"){spSayIt(s.items[s.i]);return}
   if(a==="sp-show"){spStop();s.show=true;s.said=null;s.items[s.i].show=true;render();return}
   if(a==="sp-mine"){const u=RECS["sp:"+s.i];if(u){spStop();playMine(u)}return}
-  if(a==="sp-cmp"){const u=RECS["sp:"+s.i],it=s.items[s.i];if(!u)return;if(it.t==="shadow")spSeq(it.lines,spHL,()=>setTimeout(()=>playMine(u),300));else spSayIt(it,()=>setTimeout(()=>playMine(u),300));return}
+  if(a==="sp-cmp"){const u=RECS["sp:"+s.i],it=s.items[s.i];if(!u)return;spStop();const tok=CMPTOK,mine=()=>setTimeout(()=>{if(tok===CMPTOK&&cur()===s&&s.items[s.i]===it)playMine(u)},300);if(it.t==="shadow")spSeq(it.lines,spHL,mine);else spSayIt(it,mine);return}
   if(a==="sh-line"){const it=s.items[s.i],l=it.lines[it.li];spStop();sayStory(l.ko,l.role);return}
   if(a==="sh-nextline"){const it=s.items[s.i];spStop();sfx("tap");if(it.li+1<it.lines.length){it.li++}else{it.ph=1;it.runs=0}s.said=null;s.keepScroll=true;render();s.keepScroll=false;return}
   if(a==="sh-run"){const it=s.items[s.i];spStop();spSeq(it.lines,spHL,()=>{it.runs=(it.runs||0)+1;s.keepScroll=true;render();s.keepScroll=false});return}

@@ -212,7 +212,10 @@ async function recToggle(i,btn,max){
   }catch(e){REC=null;micRelease();btn.textContent="🎙 Enregistrement impossible";micMsg(btn,micHelp(e))}
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&!REC)micRelease()});
-function playMine(url,then){stopAudio();const a=new Audio(url);a.onended=()=>{if(then)then()};a.play().catch(()=>{})}
+// 12 déc. : « ma voix » est suivie, pour que changer de phrase la coupe aussi.
+let MINE=null;
+function stopMine(){if(MINE){try{MINE.onended=null;MINE.pause()}catch(e){}MINE=null}}
+function playMine(url,then){stopAudio();const a=new Audio(url);MINE=a;a.onended=()=>{if(MINE===a)MINE=null;if(then)then()};a.play().catch(()=>{})}
 function recButtons(id,i){if(!canRec)return "";const u=RECS[id+":"+i];
   return `<button class="mini" data-rec="${i}">🎙 따라 하기</button>${u?`<button class="mini" data-mine="${i}">▶ 내 목소리 · Ma voix</button><button class="mini" data-cmp="${i}">⇄ 비교 · Comparer</button>`:""}`}
 
@@ -226,7 +229,7 @@ document.addEventListener("click",e=>{const t=e.target,s=cur();
   const it=t.closest("[data-ity]");if(it){e.stopPropagation();s.ty=it.dataset.ity;s.qs=null;s.table=false;render();return}
   const rc=t.closest("[data-rec]");if(rc&&s.v==="story"){e.stopPropagation();recToggle(+rc.dataset.rec,rc);return}
   const mi=t.closest("[data-mine]");if(mi&&s.v==="story"){e.stopPropagation();const u=RECS[s.id+":"+mi.dataset.mine];if(u)playMine(u);return}
-  const cp=t.closest("[data-cmp]");if(cp&&s.v==="story"){e.stopPropagation();const i=+cp.dataset.cmp,u=RECS[s.id+":"+i],l=lineOf(STORIES.find(x=>x.id===s.id).lines[i]);sayStory(l[1],SPK[l[0]]||"injoon",()=>setTimeout(()=>playMine(u),300));return}
+  const cp=t.closest("[data-cmp]");if(cp&&s.v==="story"){e.stopPropagation();const i=+cp.dataset.cmp,u=RECS[s.id+":"+i],l=lineOf(STORIES.find(x=>x.id===s.id).lines[i]);sayStory(l[1],SPK[l[0]]||"injoon",()=>{const k=AUDTOK;setTimeout(()=>{if(k===AUDTOK)playMine(u)},300)});return}
   const ac=t.closest("[data-act]");if(!ac)return;const a=ac.dataset.act;
   const mine=["jnew","jadd","jcard","jdelr","dstart","dplay","dcheck","dnext","dagain","icheck","inext","iagain","itable","journal-today"];if(!mine.includes(a))return;e.stopPropagation();
   if(a==="journal-today"||a==="jnew"){S.jr=S.jr||{};const id=jToday();if(!S.jr[id]||S.jr[id].del)S.jr[id]={d:id,s:[{},{},{}],u:Date.now()};save();if(a==="journal-today")go({v:"journal",open:id});else{s.open=id;render()}return}
