@@ -2,7 +2,7 @@ name: Site de révision
 on:
   push:
     branches: [main]
-    paths: ["site/**", "archive/**", "voyages/**", ".github/workflows/site.yml"]
+    paths: ["site/**", "archive/**", ".github/workflows/site.yml"]
   schedule:
     - cron: "12 5 * * *" # 6h12 à Paris en hiver, après l'import Anki de la nuit
   workflow_dispatch:
@@ -56,11 +56,6 @@ jobs:
           git diff --cached --quiet || (git commit -q -m "Audio [skip ci]" && git push -q origin audio)
       - name: Construire le site
         run: python site/build.py --out _site --audio-dir "$RUNNER_TEMP/audio"
-      - name: Ajouter le site Voyages (albums photo)
-        run: |
-          mkdir -p _site/voyages _site/album
-          cp voyages/index.html _site/voyages/index.html
-          printf '<!DOCTYPE html><meta charset="utf-8"><title>Voyages</title><meta http-equiv="refresh" content="0;url=../voyages/"><a href="../voyages/">Le site s’appelle maintenant Voyages</a>\n' > _site/album/index.html
       - name: GitHub Pages est-il activé ?
         id: pages
         env:
