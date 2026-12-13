@@ -61,6 +61,10 @@ function seanceAfter(s){
   // Carte retournée : petite rotation 3D (réponse à ton geste).
   if(s.v==="study"&&s.rev&&!calm()){const key=(s.curK||"")+"|"+(s.done||0);if(s._flip!==key){s._flip=key;const f=document.querySelector(".study .flash");if(f){f.classList.add("flipin")}}}
   if(s.v!=="speak"&&seanceAfter.lv==="speak")SPSEQ++; // on quitte 말하기 : arrête l'enchaînement du shadowing
+  // 13 déc. : une histoire lue dans la séance compte comme lue (avant, il fallait appuyer sur « J'ai lu »,
+  // sinon la séance reproposait toujours la même). Lue = étape lecture finie sur elle, ou ≥ 2 min passées dessus.
+  if(seanceAfter.lv==="story"&&(s.v!=="story"||s.id!==seanceAfter.lid)&&seanceAfter.lid&&Date.now()-(seanceAfter.t0||0)>=120000)markRead(seanceAfter.lid);
+  if(s.v==="story"&&(seanceAfter.lv!=="story"||s.id!==seanceAfter.lid)){seanceAfter.t0=Date.now();seanceAfter.lid=s.id}
   seanceAfter.lv=s.v;
   if(s.v==="story"||s.v==="pod")trackStart(1);else if(s.v==="speak")trackStart(2);else trackStop();
   pill();celebrate();
@@ -121,7 +125,11 @@ function vFinale(s){
   s.again=0;markCel(7)}
 
 /* ---- étape finie hors séance (ou pendant une histoire) : bandeau avec passage automatique ---- */
+function markRead(id){if(!id||isRead(id))return;S.read=S.read||{};S.read[id]=today();save()}
+function markHeard(id){if(!id||isHeard(id))return;S.heard=S.heard||{};S.heard[id]=today();save()}
 function tick(){const s=cur(),b=blkOfView(s.v);pill();
+  if(b===1&&blkDone(1)&&seanceAfter.lid===s.id&&Date.now()-(seanceAfter.t0||0)>=60000){if(s.v==="story")markRead(s.id)}
+  if(s.v==="pod"&&b===1&&blkDone(1)&&FLOW)markHeard(s.id);
   if(b>0&&FLOW&&!BANNER&&blkDone(b)&&!(s.stay)){
     const n=firstUndone(),to=n==null?"🎉 Résultat":BLK[n].ic+" "+BLK[n].ko;let k=8;
     const el=document.createElement("div");el.id="nxban";el.className="nxban";document.body.appendChild(el);
@@ -290,7 +298,7 @@ document.addEventListener("click",e=>{const t=e.target,s=cur();
   if(a==="sp-play"){spSayIt(s.items[s.i]);return}
   if(a==="sp-show"){spStop();s.show=true;s.said=null;s.items[s.i].show=true;render();return}
   if(a==="sp-mine"){const u=RECS["sp:"+s.i];if(u){spStop();playMine(u)}return}
-  if(a==="sp-cmp"){const u=RECS["sp:"+s.i],it=s.items[s.i];if(!u)return;spStop();const tok=CMPTOK,mine=()=>setTimeout(()=>{if(tok===CMPTOK&&cur()===s&&s.items[s.i]===it)playMine(u)},300);if(it.t==="shadow")spSeq(it.lines,spHL,mine);else spSayIt(it,mine);return}
+  if(a==="sp-cmp"){const u=RECS["sp:"+s.i],it=s.items[s.i];if(!u)return;spStop();let tok=-1;const mine=()=>setTimeout(()=>{if(tok===CMPTOK&&cur()===s&&s.items[s.i]===it)playMine(u)},300);if(it.t==="shadow")spSeq(it.lines,spHL,mine);else spSayIt(it,mine);tok=CMPTOK;return}
   if(a==="sh-line"){const it=s.items[s.i],l=it.lines[it.li];spStop();sayStory(l.ko,l.role);return}
   if(a==="sh-nextline"){const it=s.items[s.i];spStop();sfx("tap");if(it.li+1<it.lines.length){it.li++}else{it.ph=1;it.runs=0}s.said=null;s.keepScroll=true;render();s.keepScroll=false;return}
   if(a==="sh-run"){const it=s.items[s.i];spStop();spSeq(it.lines,spHL,()=>{it.runs=(it.runs||0)+1;s.keepScroll=true;render();s.keepScroll=false});return}
