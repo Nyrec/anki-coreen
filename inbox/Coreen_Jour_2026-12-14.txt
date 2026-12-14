@@ -1,0 +1,5 @@
+#separator:tab
+#html:true
+#deck:Coréen::Du jour
+#tags column:5
+녹다	to melt; to warm up (after being cold)<br><i>fondre ; se réchauffer (le corps, après le froid)</i>	밖이 너무 추웠는데 따뜻한 차를 마시니까 몸이 좀 녹았어요.<br>It was freezing outside, but drinking some hot tea warmed me up a bit.<br><i>Il faisait très froid dehors, mais en buvant un thé chaud je me suis un peu réchauffé.</i>	[nokda] Intransitive: 눈이 녹다 (the snow melts), 얼음이 녹다. Pronounced [녹따]; 녹아요. Causative 녹이다 = to melt / warm something (손을 녹이다). Also used for food: 입에서 살살 녹다 = to melt in the mouth.	quotidien::2026-12-14 동사 niveau::B1
