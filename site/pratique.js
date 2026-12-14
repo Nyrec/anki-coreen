@@ -405,3 +405,36 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 // Tablette / téléphone : quand le clavier de l'écran s'ouvre, on garde les boutons visibles sous la case.
 document.addEventListener("focusin",e=>{const el=e.target;if(!el||!el.matches||!el.matches("#view [data-ko-ime]"))return;
   setTimeout(()=>{let a=el.nextElementSibling;while(a&&!a.classList.contains("actions"))a=a.nextElementSibling;if(a){const r=a.getBoundingClientRect(),h=(window.visualViewport||{}).height||innerHeight;if(r.bottom>h)a.scrollIntoView({block:"end",behavior:"smooth"})}},350)});
+
+/* ---- PDF de Hyesoo envoyés directement depuis le site (14 déc.) ----
+   Le PDF part dans le dépôt privé de synchronisation (même code d'accès), dossier pdfs/.
+   La tâche de nuit « Coréen – traductions FR + EN » (4 h 41) en fait des cartes, puis le range dans pdfs/fait/. */
+const PDF_DIR="pdfs";
+function lastC(){let m=0;for(const c of CARDS){const x=/^C(\d+)$/.exec(c.c||"");if(x)m=Math.max(m,+x[1])}return m}
+const hasC=n=>CARDS.some(c=>c.c==="C"+n);
+function ghPath(p){return "https://api.github.com/repos/"+SY.repo+"/contents/"+p.split("/").map(encodeURIComponent).join("/")}
+const ghH=()=>({Authorization:"Bearer "+SY.token,Accept:"application/vnd.github+json"});
+async function ghList(dir){const r=await fetch(ghPath(dir)+"?t="+Date.now(),{headers:ghH(),cache:"no-store"});if(r.status===404)return [];if(!r.ok)throw new Error("GitHub "+r.status);const j=await r.json();return Array.isArray(j)?j.filter(x=>x.type==="file"&&/\.pdf$/i.test(x.name)).map(x=>x.name):[]}
+async function pdfList(){const box=$("#pdflist");if(!box)return;box.dataset.ok=1;
+  if(!SY||!SY.repo||!SY.token){box.innerHTML=`<p class="count">Pour envoyer un PDF, active d'abord la synchronisation (bouton 동기화 sur l'accueil) : le PDF passe par le même dépôt privé.</p>`;return}
+  try{const [wait,done]=await Promise.all([ghList(PDF_DIR),ghList(PDF_DIR+"/fait")]);if(!$("#pdflist"))return;
+    const num=n=>{const x=/^C(\d+)/i.exec(n);return x?+x[1]:0};
+    const rows=wait.map(n=>`<li>${hasC(num(n))?"✓":"⏳"} ${esc(n)}<small>${hasC(num(n))?"cartes déjà là":"cartes la nuit prochaine"}</small></li>`)
+      .concat(done.sort((a,b)=>num(b)-num(a)).slice(0,4).map(n=>`<li>✓ ${esc(n)}<small>cartes créées</small></li>`));
+    $("#pdflist").innerHTML=rows.length?`<ul class="pdfl">${rows.join("")}</ul>`:""}
+  catch(e){const b=$("#pdflist");if(b)b.innerHTML=`<p class="count">Liste des PDF indisponible (${esc(e.message)}).</p>`}}
+function b64(file){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=()=>ko(r.error);r.readAsDataURL(file)})}
+async function pdfSend(files){const st=$("#pdfst");const say=m=>{const x=$("#pdfst");if(x)x.textContent=m};
+  if(!SY||!SY.repo||!SY.token){say("Active d'abord la synchronisation (bouton 동기화 sur l'accueil).");return}
+  let ok=0,next=lastC()+1;const out=[];
+  for(const f of files){
+    if(f.size>40e6){out.push(f.name+" : trop lourd (40 Mo max)");continue}
+    let name=f.name.replace(/[\\\/:*?"<>|#%]/g,"_").normalize("NFC");if(!/^C\d+/i.test(name))name="C"+(next++)+"_"+name;
+    say("Envoi de "+name+"…");
+    try{const r=await fetch(ghPath(PDF_DIR+"/"+name),{method:"PUT",headers:ghH(),body:JSON.stringify({message:"PDF de cours : "+name,content:await b64(f)})});
+      if(r.status===422){out.push(name+" : déjà envoyé");continue}
+      if(!r.ok)throw new Error("GitHub "+r.status+(r.status===403||r.status===401?" (code d'accès sans droit d'écriture ?)":""));ok++;out.push(name+" ✓")}
+    catch(e){out.push(name+" : échec ("+e.message+")")}}
+  say((ok?`✓ ${ok} PDF envoyé${ok>1?"s":""}. Les cartes seront créées la nuit prochaine. `:"")+out.filter(x=>!/✓$/.test(x)).join(" · "));
+  pdfList()}
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="pdfin"&&e.target.files.length){sfx("tap");pdfSend([...e.target.files]);e.target.value=""}});

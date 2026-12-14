@@ -66,6 +66,7 @@ function seanceAfter(s){
   if(seanceAfter.lv==="story"&&(s.v!=="story"||s.id!==seanceAfter.lid)&&seanceAfter.lid&&Date.now()-(seanceAfter.t0||0)>=120000)markRead(seanceAfter.lid);
   if(s.v==="story"&&(seanceAfter.lv!=="story"||s.id!==seanceAfter.lid)){seanceAfter.t0=Date.now();seanceAfter.lid=s.id}
   seanceAfter.lv=s.v;
+  {const pl=document.getElementById("pdflist");if(pl&&!pl.dataset.ok&&typeof pdfList==="function")pdfList()}
   if(s.v==="story"||s.v==="pod")trackStart(1);else if(s.v==="speak")trackStart(2);else trackStop();
   pill();celebrate();
 }

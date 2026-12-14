@@ -786,6 +786,7 @@ body.th-royal{--jjok:#5b2a86;--jjok-soft:#efe5f7;--chija:#d4a72c;--a1:#b3122f}
  .stepscr .intro,.finale .intro{font-size:15px;line-height:1.45}.stepscr .trail span{width:40px;height:40px;font-size:20px}.stepscr .kkachi{transform:scale(.8);margin:-12px auto}
  .stepscr .btn.big{font-size:16px;padding:12px 20px}.stepscr .btn{font-size:14px}
  .nxban{font-size:14px;padding:10px 12px}.nxban b{font-size:15px}.nxban .mini{font-size:13px}}
+.pdfl{list-style:none;padding:0;margin:8px 0 0}.pdfl li{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;gap:8px;align-items:baseline}.pdfl li small{color:var(--muted);margin-left:auto}
 </style>
 </head>
 <body>
@@ -1166,7 +1167,7 @@ function vThemes(){$("#view").innerHTML=`<h1>주제 · Thèmes<small>Tout ton vo
 function vCours(){
   const H=COURSES.filter(c=>c.id[0]==="C"),J=COURSES.filter(c=>c.id[0]==="J"),D=COURSES.filter(c=>c.id==="jour");
   $("#view").innerHTML=`<h1>수업 · Cours<small>Chaque cours, avec sa grammaire puis son vocabulaire</small></h1>
-  <section><h2><span class="ko">수업 자료</span> · Supports de cours</h2><div class="actions"><a class="btn" href="${DEPOT}" target="_blank" rel="noopener">PDF 보내기 · Envoyer un PDF</a></div><p class="count">Dépose le PDF de Hyesoo sur la page qui s'ouvre : les cartes sont créées la nuit suivante et arrivent ici le lendemain matin.</p></section>
+  <section><h2><span class="ko">수업 자료</span> · Supports de cours</h2><div class="actions"><label class="btn" for="pdfin">📄 PDF 보내기 · Envoyer un PDF</label><input type="file" id="pdfin" accept="application/pdf,.pdf" multiple hidden></div><p class="count">Choisis le PDF de Hyesoo : il est envoyé directement d'ici, les cartes sont créées la nuit suivante et arrivent le lendemain matin. Le numéro du cours (C…) est pris dans le nom du fichier.</p><div id="pdfst" class="count"></div><div id="pdflist"></div></section>
   <section><h2><span class="ko">오늘의 단어</span> · Mots du jour</h2><div class="rows">${D.map(courseRow).join("")}</div></section>
   <section><h2>Jihyeon (Summer) · ${J.length} cours</h2><div class="rows">${J.slice().reverse().map(courseRow).join("")}</div></section>
   <section><h2>Hyesoo · ${H.length} cours</h2><div class="rows">${H.slice().reverse().map(courseRow).join("")}</div></section>`;
