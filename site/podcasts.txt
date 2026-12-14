@@ -326,3 +326,33 @@
 - 생각보다 큰 힘이 될 거예요. | Cela vous fera plus de bien que vous ne le pensez. | It'll do you more good than you think.
 - 언젠가 여러분의 여행 이야기도 한국어로 들려주세요. | Un jour, racontez-moi vos voyages en coréen à votre tour. | Someday, tell me about your travels in Korean too.
 - 긴 이야기를 끝까지 들어 주셔서 정말 고맙습니다. 다음 방송에서 만나요. | Merci beaucoup d'avoir écouté cette longue histoire jusqu'au bout. Rendez-vous au prochain épisode. | Thank you so much for listening to this long story to the end. See you in the next episode.
+
+= pod-jjimjilbang | B1 | moyen | injoon | Le jjimjilbang, le sauna à la coréenne | 찜질방 이야기
+- 안녕하세요, 여러분. 오늘은 찜질방 이야기를 해 볼게요. | Bonjour à tous. Aujourd'hui, je vais vous parler du jjimjilbang. | Hello everyone. Today I'm going to talk about the jjimjilbang.
+- 찜질방은 한국식 사우나라고 할 수 있어요. | On peut dire que le jjimjilbang est un sauna à la coréenne. | You could say a jjimjilbang is a Korean-style sauna.
+- 그런데 단순한 사우나보다 훨씬 재미있는 곳이에요. | Mais c'est un endroit bien plus amusant qu'un simple sauna. | But it's a much more fun place than a simple sauna.
+- 입구에서 돈을 내면 옷과 수건을 줘요. | À l'entrée, quand on paie, on vous donne une tenue et une serviette. | At the entrance, when you pay, they give you clothes and a towel.
+- 먼저 목욕탕에서 깨끗하게 씻어요. | D'abord, on se lave bien aux bains. | First, you wash thoroughly in the bathhouse.
+- 목욕탕은 남자와 여자가 따로 써요. | Les bains sont séparés pour les hommes et les femmes. | Men and women use separate baths.
+- 그다음에 찜질복을 입고 공용 공간으로 가요. | Ensuite, on met la tenue de sauna et on va dans l'espace commun. | Then you put on the sauna clothes and go to the common area.
+- 여기서는 가족, 친구, 연인이 다 같이 쉴 수 있어요. | Ici, familles, amis et couples peuvent se détendre tous ensemble. | Here, families, friends and couples can all relax together.
+- 찜질방에는 온도가 다른 방이 여러 개 있어요. | Dans un jjimjilbang, il y a plusieurs salles à des températures différentes. | A jjimjilbang has several rooms at different temperatures.
+- 아주 뜨거운 방도 있고, 얼음처럼 차가운 방도 있어요. | Il y a des salles très chaudes et d'autres froides comme de la glace. | There are very hot rooms, and rooms as cold as ice.
+- 뜨거운 방에서 땀을 흘린 다음에 차가운 방에 들어가면 정말 시원해요. | Après avoir transpiré dans une salle chaude, entrer dans la salle froide, c'est vraiment rafraîchissant. | After sweating in a hot room, going into a cold room feels really refreshing.
+- 찜질방에 가면 꼭 먹어야 하는 게 있어요. | Quand on va au jjimjilbang, il y a quelque chose qu'il faut absolument manger. | When you go to a jjimjilbang, there's something you have to eat.
+- 바로 구운 계란과 식혜예요. | Ce sont les œufs cuits au four et le sikhye. | It's baked eggs and sikhye.
+- 식혜는 쌀로 만든 달콤한 음료예요. | Le sikhye est une boisson sucrée à base de riz. | Sikhye is a sweet drink made from rice.
+- 계란을 먹을 때 이마에 대고 깨는 사람도 있어요. | Certains cassent l'œuf en le tapant contre leur front. | Some people crack the egg against their forehead.
+- 드라마에 자주 나오는 장면이라서 한번 해 보고 싶어지죠. | C'est une scène qu'on voit souvent dans les dramas, alors on a envie d'essayer. | It's a scene that often appears in dramas, so you feel like trying it.
+- 그리고 수건으로 양머리를 만드는 것도 유명해요. | Et faire une « tête de mouton » avec sa serviette, c'est aussi célèbre. | And making a "sheep head" with your towel is famous too.
+- 수건을 돌돌 말아서 양의 귀처럼 머리에 쓰는 거예요. | On roule la serviette et on la pose sur la tête comme des oreilles de mouton. | You roll up the towel and wear it on your head like sheep's ears.
+- 찜질방은 이십사 시간 문을 여는 곳이 많아요. | Beaucoup de jjimjilbang sont ouverts vingt-quatre heures sur vingt-quatre. | Many jjimjilbangs are open twenty-four hours a day.
+- 그래서 막차를 놓쳤을 때 잠을 자러 가는 사람도 있어요. | Alors certains y vont pour dormir quand ils ont raté le dernier train. | So some people go there to sleep when they've missed the last train.
+- 바닥이 따뜻해서 생각보다 잘 잘 수 있어요. | Le sol est chaud, donc on dort mieux qu'on ne le pense. | The floor is warm, so you can sleep better than you'd think.
+- 물론 코를 고는 사람이 옆에 있으면 좀 힘들지만요. | Bien sûr, c'est un peu dur si quelqu'un ronfle à côté. | Of course, it's a bit hard if someone next to you snores.
+- 요즘은 만화책을 읽거나 영화를 볼 수 있는 곳도 있어요. | Aujourd'hui, il y a aussi des endroits où l'on peut lire des BD ou regarder des films. | These days, there are also places where you can read comics or watch movies.
+- 가격도 비싸지 않아서 주말에 가족끼리 많이 가요. | Ce n'est pas cher non plus, donc beaucoup de familles y vont le week-end. | It's not expensive either, so lots of families go on weekends.
+- 저는 추운 겨울에 찜질방에 가는 걸 제일 좋아해요. | Moi, ce que je préfère, c'est aller au jjimjilbang en plein hiver. | What I like most is going to the jjimjilbang in the cold winter.
+- 따뜻한 방에 누워 있으면 피곤이 다 풀려요. | Allongé dans une salle chaude, toute la fatigue s'en va. | Lying in a warm room, all your tiredness melts away.
+- 여러분 나라에도 이런 곳이 있나요? | Est-ce qu'il y a ce genre d'endroit dans votre pays ? | Is there a place like this in your country?
+- 한국에 오면 꼭 한번 가 보세요. 그럼 다음에 또 만나요! | Si vous venez en Corée, allez-y absolument une fois. À la prochaine ! | If you come to Korea, be sure to go once. See you next time!
