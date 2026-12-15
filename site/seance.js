@@ -65,6 +65,7 @@ function seanceAfter(s){
   // sinon la séance reproposait toujours la même). Lue = étape lecture finie sur elle, ou ≥ 2 min passées dessus.
   if(seanceAfter.lv==="story"&&(s.v!=="story"||s.id!==seanceAfter.lid)&&seanceAfter.lid&&Date.now()-(seanceAfter.t0||0)>=120000)markRead(seanceAfter.lid);
   if(s.v==="story"&&(seanceAfter.lv!=="story"||s.id!==seanceAfter.lid)){seanceAfter.t0=Date.now();seanceAfter.lid=s.id}
+  if(s.v==="pod"&&(seanceAfter.lv!=="pod"||s.id!==seanceAfter.pid)){seanceAfter.pt0=Date.now();seanceAfter.pid=s.id}
   seanceAfter.lv=s.v;
   {const pl=document.getElementById("pdflist");if(pl&&!pl.dataset.ok&&typeof pdfList==="function")pdfList()}
   if(s.v==="story"||s.v==="pod")trackStart(1);else if(s.v==="speak")trackStart(2);else trackStop();
@@ -130,7 +131,7 @@ function markRead(id){if(!id||isRead(id))return;S.read=S.read||{};S.read[id]=tod
 function markHeard(id){if(!id||isHeard(id))return;S.heard=S.heard||{};S.heard[id]=today();save()}
 function tick(){const s=cur(),b=blkOfView(s.v);pill();
   if(b===1&&blkDone(1)&&seanceAfter.lid===s.id&&Date.now()-(seanceAfter.t0||0)>=60000){if(s.v==="story")markRead(s.id)}
-  if(s.v==="pod"&&b===1&&blkDone(1)&&FLOW)markHeard(s.id);
+  if(s.v==="pod"&&b===1&&blkDone(1)&&FLOW&&seanceAfter.pid===s.id&&Date.now()-(seanceAfter.pt0||0)>=60000)markHeard(s.id);
   if(b>0&&FLOW&&!BANNER&&blkDone(b)&&!(s.stay)){
     const n=firstUndone(),to=n==null?"🎉 Résultat":BLK[n].ic+" "+BLK[n].ko;let k=8;
     const el=document.createElement("div");el.id="nxban";el.className="nxban";document.body.appendChild(el);

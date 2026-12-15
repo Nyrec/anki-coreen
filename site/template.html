@@ -1352,6 +1352,10 @@ function vStories(){
   const done=STORIES.filter(x=>isRead(x.id)).length;
   $("#view").innerHTML=`<h1>이야기 · Histoires<small>읽고 듣기 · Lire en écoutant. Des dialogues en épisodes, phrase par phrase, avec traduction, vocabulaire et questions. ${done} lue${done>1?"s":""} sur ${STORIES.length}.</small></h1>`+series.map(g=>`<section><h2>${g.l?g.l+" · ":""}${esc(g.key)} <span class="ko" style="text-transform:none;letter-spacing:0">${esc(g.ko)}</span></h2><div class="covers">${g.items.map(x=>`<button class="cover lv-${x.l}" data-story="${x.id}"><span class="id">${x.ep||x.l}</span><span class="tx"><span class="ko" style="font-size:19px;font-weight:700">${esc(x.ko)}</span><small>${esc(x.t)}</small></span><span class="n">${isRead(x.id)?'<b class="due">lu</b>':x.lines.length+" phrases"}</span></button>`).join("")}</div></section>`).join("");
 }
+// 15 déc. : suite proposée après une histoire ou une émission : épisode suivant de la série, sinon la première pas encore faite, sinon la plus ancienne.
+function nextStory(st){const i=STORIES.indexOf(st),n=STORIES[i+1];if(st.serie&&n&&n.serie===st.serie)return n;
+  const o=STORIES.filter(x=>x!==st);return o.find(x=>!isRead(x.id))||oldest(o,S.read||{})}
+function nextPod(p){const o=PODCASTS.filter(x=>x!==p);return o.find(x=>!isHeard(x.id)&&x.d===p.d)||o.find(x=>!isHeard(x.id))||oldest(o,S.heard||{})}
 let playing=null;
 function stopStory(){playing=null;stopAudio();document.querySelectorAll(".line.now").forEach(x=>x.classList.remove("now"))}
 function playStory(st,i){
@@ -1364,7 +1368,7 @@ function playStory(st,i){
 function vStory(s){
   const st=STORIES.find(x=>x.id===s.id);s.open=s.open||{};s.ans=s.ans||{};
   if(st.q&&!s.qo)s.qo=st.q.map(q=>shuffle([0,1,2]));
-  const idx=STORIES.indexOf(st),next=STORIES[idx+1]&&STORIES[idx+1].serie===st.serie&&st.serie?STORIES[idx+1]:null;
+  const next=nextStory(st),rd=isRead(st.id),sameS=next&&st.serie&&next.serie===st.serie;
   const cast=[...new Set(st.lines.map(r=>lineOf(r)[0]).filter(x=>x!=="N"))];
   $("#view").innerHTML=`${backBtn()}<h1 class="sthead lv-${st.l}"><span class="eyebrow">${st.serie?esc(st.serieKo||"")+" · "+esc(st.serie)+" · "+st.ep+"화":"짧은 이야기 · Lecture courte"}</span><span class="ko">${esc(st.ko)}</span><small>${esc(st.t)} · <span class="lvl ${st.l}">${st.l}</span> · ${st.lines.length} phrases</small>
    ${cast.length?`<span class="cast">${cast.map(c=>`<i class="av v-${SPK[c]||"injoon"}" title="${esc(c)}">${esc(c[0])}</i>`).join("")}</span>`:""}</h1>
@@ -1377,7 +1381,7 @@ function vStory(s){
   ${st.gram&&st.gram.length?`<section><h2><span class="ko">문법</span> · Grammaire</h2><div class="tablebox"><table class="f">${st.gram.map(v=>`<tr><td class="k">${esc(v[0])}</td><td>${esc(v[1])}</td></tr>`).join("")}</table></div></section>`:""}
   ${st.q&&st.q.length?`<section><h2><span class="ko">이해 문제</span> · Compréhension</h2><p class="count">Réponds en coréen ; la traduction apparaît après ta réponse (ou avec « 번역 · Traductions »).</p>${st.q.map((q,qi)=>{const [qk,qf,qe]=kf(q[0]),done=s.ans[qi]!=null,show=done||s.all;
     return `<div class="panel qz"><div class="qh"><button class="mini" data-say="${esc(qk)}">▶</button><div><div class="ko qk">${esc(qk)}</div>${show&&qf?`<div class="qf">${esc(qf)}${qe?`<span class="en">${esc(qe)}</span>`:""}</div>`:""}</div></div>${s.qo[qi].map(o=>{const [ak,af,ae]=kf(q[1+o]);return `<button class="opt${done?(o===0?" good":s.ans[qi]===o?" bad":""):""}" data-q="${qi}" data-o="${o}" ${done?"disabled":""}><b class="ko">${esc(ak)}</b>${show&&af?`<span>${esc(af)}</span>${ae?`<span class="en">${esc(ae)}</span>`:""}`:""}</button>`}).join("")}${done?`<div class="qres ${s.ans[qi]===0?"ok":"ko2"}">${s.ans[qi]===0?"맞아요! · Bonne réponse":"아쉬워요 · La bonne réponse : "+esc(kf(q[1])[0])}</div>`:""}</div>`}).join("")}</section>`:""}
-  <div class="actions"><button class="btn${isRead(st.id)?" ghost":""}" data-act="read">${isRead(st.id)?"✓ 읽었어요 · J'ai lu":"다 읽었어요 · J'ai tout lu"}</button>${next?`<button class="btn ghost" data-story="${next.id}">다음 화 · Épisode suivant : ${esc(next.ko)}</button>`:""}<button class="btn ghost" data-node="s:${esc(st.id)}">뇌 · Réseau</button></div>`;
+  <div class="actions"><button class="btn${rd?" ghost":""}" data-act="read" data-on="${rd?1:0}">${rd?"✓ 읽었어요 · J'ai lu":"다 읽었어요 · J'ai tout lu"}</button>${next?`<button class="btn${rd?"":" ghost"}" data-story="${next.id}">${sameS?"다음 화 · Épisode suivant":"다음 이야기 · Histoire suivante"} : ${esc(next.ko)} ▶</button>`:""}<button class="btn ghost" data-node="s:${esc(st.id)}">뇌 · Réseau</button></div>`;
 }
 const DEPOT="https://claude.ai/artifact/PYyPNYjCzEo99qZ3ac45kv"; // page de dépôt des PDF (오늘의 단어)
 /* ---------- écoute : épisodes audio ---------- */
@@ -1388,13 +1392,13 @@ function vPods(){
   $("#view").innerHTML=`<h1>듣기 · Écoute<small>귀로만 · Rien qu'avec les oreilles. Des émissions d'une seule traite, pour le métro ou la marche, écran éteint ; le texte reste caché tant que tu ne le demandes pas. ${done} écoutée${done>1?"s":""} sur ${PODCASTS.length}.</small></h1>`+[["court","짧은 방송","Émissions courtes, environ 1 minute"],["moyen","조금 긴 방송","Émissions un peu plus longues, environ 2 minutes"],["cinq","5분 방송","Émissions de 5 minutes"],["dix","10분 방송","Émissions de 10 minutes"]].map(([k,ko,fr])=>{const ps=PODCASTS.filter(p=>p.d===k);return ps.length?`<section><h2><span class="ko">${ko}</span> · ${fr}</h2><div class="covers">${ps.map(p=>`<button class="cover lv-${p.l}" data-pod="${p.id}"><span class="id">${p.l}</span><span class="tx"><span class="ko" style="font-size:19px;font-weight:700">${esc(p.ko)}</span><small>${esc(p.t)}</small></span><span class="n">${isHeard(p.id)?'<b class="due">écouté</b>':"≈ "+podDur(p)+" min"}</span></button>`).join("")}</div></section>`:""}).join("");
 }
 function vPod(s){
-  const p=PODCASTS.find(x=>x.id===s.id);s.open=s.open||{};
+  const p=PODCASTS.find(x=>x.id===s.id);s.open=s.open||{};const next=nextPod(p),hd=isHeard(p.id);
   $("#view").innerHTML=`${backBtn()}<h1>${esc(p.ko)}<small>${esc(p.t)} · <span class="lvl ${p.l}">${p.l}</span> · ≈ ${podDur(p)} min</small></h1>
   ${HAS_AUDIO?`<audio id="podau" controls preload="metadata" src="${afile(p.v,"pod2:"+p.id)}" style="width:100%"></audio><p class="count" id="poderr"></p>`:`<div class="actions"><button class="btn" data-act="podtts">듣기 · Écouter</button></div>`}
   <div class="actions"><button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">천천히 · Lent</button><button class="chip" aria-pressed="${!!s.text}" data-act="podtext">글 보기 · Voir le texte</button><button class="chip" aria-pressed="${!!s.all}" data-act="alltr">번역 · Traductions</button></div>
   ${s.text?`<p class="count">Touche un mot pour le retrouver dans tes cartes.</p><div class="rows story">${p.lines.map((l,i)=>`<div class="line"><p class="s">${l[0].split(" ").map(w=>`<span>${esc(w)}</span>`).join(" ")}</p>${s.all||s.open[i]?`<p class="tr"><b>${esc(l[1])}</b>${l[2]?esc(l[2]):""}</p>`:`<div class="meta"><button class="mini" data-tr="${i}">번역 · Traduction</button></div>`}</div>`).join("")}</div>`:`<p class="intro">Écoute d'abord sans le texte. Affiche-le ensuite pour vérifier ce que tu as compris.</p>`}
-  <div class="actions"><button class="btn ghost" data-node="p:${esc(p.id)}">뇌 · Réseau</button><button class="btn${isHeard(p.id)?" ghost":""}" data-act="heard">${isHeard(p.id)?"들었어요 · J'ai écouté":"다 들었어요 · J'ai tout écouté"}</button></div>`;
-  const au=$("#podau");if(au){au.playbackRate=S.cfg.slow?.8:1;au.onerror=()=>{const e=$("#poderr");if(e)e.textContent="L'audio de cet épisode n'est pas encore enregistré. Réessaie plus tard."};au.onended=()=>{S.heard=S.heard||{};S.heard[p.id]=today();save()};
+  <div class="actions"><button class="btn ghost" data-node="p:${esc(p.id)}">뇌 · Réseau</button><button class="btn${hd?" ghost":""}" data-act="heard" data-on="${hd?1:0}">${hd?"✓ 들었어요 · J'ai écouté":"다 들었어요 · J'ai tout écouté"}</button>${next?`<button class="btn${hd?"":" ghost"}" data-pod="${next.id}">다음 방송 · Émission suivante : ${esc(next.ko)} ▶</button>`:""}</div>`;
+  const au=$("#podau");if(au){au.playbackRate=S.cfg.slow?.8:1;au.onerror=()=>{const e=$("#poderr");if(e)e.textContent="L'audio de cet épisode n'est pas encore enregistré. Réessaie plus tard."};au.onended=()=>{S.heard=S.heard||{};S.heard[p.id]=today();save();if(cur()===s){s.keepScroll=true;render();s.keepScroll=false}};
     try{if("mediaSession" in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:p.ko,artist:"한국어 노트",album:p.t})}catch(e){}}
 }
 const HEADS=CARDS.filter(c=>c.p!=="gram"&&!/[?\s\/(]/.test(c.k)).map(c=>({c,stem:c.k.replace(/하다$/,"").replace(/다$/,"")})).filter(h=>h.stem.length>=1);
@@ -1475,10 +1479,10 @@ document.addEventListener("click",e=>{
     if(act==="sv"){stopStory();S.cfg.sv=storyDev()?"rec":"dev";save();s.keepScroll=true;render();s.keepScroll=false;return}
     if(act==="slow"){S.cfg.slow=!S.cfg.slow;save();document.querySelectorAll("[data-act=slow]").forEach(x=>x.setAttribute("aria-pressed",!!S.cfg.slow));if(player)player.playbackRate=S.cfg.slow?.8:1;const pa=$("#podau");if(pa)pa.playbackRate=S.cfg.slow?.8:1;return}
     if(act==="podtext"){s.text=!s.text;s.keepScroll=true;const pa=$("#podau"),tm=pa?pa.currentTime:0,pl=pa&&!pa.paused;render();s.keepScroll=false;const nb=$("#podau");if(nb&&tm){nb.currentTime=tm;if(pl)nb.play().catch(()=>{})}return}
-    if(act==="heard"){S.heard=S.heard||{};if(S.heard[s.id])delete S.heard[s.id];else S.heard[s.id]=today();save();s.keepScroll=true;render();s.keepScroll=false;return}
+    if(act==="heard"){S.heard=S.heard||{};if(a.dataset.on==="1")delete S.heard[s.id];else S.heard[s.id]=today();save();s.keepScroll=true;render();s.keepScroll=false;return}
     if(act==="podtts"){const p=PODCASTS.find(x=>x.id===s.id);let i=0;const nx=()=>{if(cur()!==s||i>=p.lines.length)return;speak(p.lines[i++][0],p.v,()=>setTimeout(nx,300))};nx();return}
     if(act==="hide"){stopStory();s.hide=!s.hide;s.open={};s.keepScroll=true;render();s.keepScroll=false;return}
-    if(act==="read"){S.read=S.read||{};if(S.read[s.id])delete S.read[s.id];else S.read[s.id]=today();save();s.keepScroll=true;render();s.keepScroll=false;return}
+    if(act==="read"){S.read=S.read||{};if(a.dataset.on==="1")delete S.read[s.id];else S.read[s.id]=today();save();s.keepScroll=true;render();s.keepScroll=false;return}
     if(act==="dl"){downloadAudio();return}
     if(act==="snd"){const o=["front","back","off"];S.cfg.snd=o[(o.indexOf(sndMode())+1)%3];if(S.cfg.snd==="off")stopAudio();save();s.keepScroll=true;if(s.v==="study")s.spoken=cur().queue&&cur().queue[0]?"x":null;render();s.keepScroll=false;return}
     if(act==="undo"&&s.v==="study"&&s.last){const L=s.last;if(L.card)S.c[L.k]=L.card;else delete S.c[L.k];if(L.log)S.log[L.dk]=L.log;else delete S.log[L.dk];const i=s.queue.indexOf(L.k);if(i>=0)s.queue.splice(i,1);if(!L.again)s.done=Math.max(0,s.done-1);s.queue.unshift(L.k);s.last=null;s.rev=false;s.mq=null;s.tw=null;s.cz=null;s.spoken=null;save();render();return}
@@ -1499,8 +1503,8 @@ document.addEventListener("click",e=>{
   const co=t.closest("[data-course]");if(co){keep();go({v:"deck",kind:"course",id:co.dataset.course});return}
   const lv=t.closest("[data-level]");if(lv){keep();go({v:"deck",kind:"level",key:lv.dataset.level});return}
   const fi=t.closest("[data-fiche]");if(fi){keep();go({v:"fiche",id:fi.dataset.fiche});return}
-  const pd=t.closest("[data-pod]");if(pd){keep();go({v:"pod",id:pd.dataset.pod});return}
-  const st=t.closest("[data-story]");if(st){keep();if(s.v==="story"){stack.pop()}go({v:"story",id:st.dataset.story});return}
+  const pd=t.closest("[data-pod]");if(pd){keep();if(s.v==="pod"){stopAudio();stack.pop()}go({v:"pod",id:pd.dataset.pod,stay:blkDone(1)?1:0});return}
+  const st=t.closest("[data-story]");if(st){keep();if(s.v==="story"){stopStory();stack.pop()}go({v:"story",id:st.dataset.story,stay:blkDone(1)?1:0});return}
   for(const f of ["fl","fp","fu"]){const c=t.closest(`[data-${f}]`);if(c&&s.v==="deck"){s[f]=f==="fu"?(s.fu?"":"1"):c.dataset[f];s.limit=120;s.keepScroll=true;render();s.keepScroll=false;return}}
 });
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".flash[data-act]")){e.preventDefault();e.target.click()}});
