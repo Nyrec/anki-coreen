@@ -356,3 +356,34 @@
 - 따뜻한 방에 누워 있으면 피곤이 다 풀려요. | Allongé dans une salle chaude, toute la fatigue s'en va. | Lying in a warm room, all your tiredness melts away.
 - 여러분 나라에도 이런 곳이 있나요? | Est-ce qu'il y a ce genre d'endroit dans votre pays ? | Is there a place like this in your country?
 - 한국에 오면 꼭 한번 가 보세요. 그럼 다음에 또 만나요! | Si vous venez en Corée, allez-y absolument une fois. À la prochaine ! | If you come to Korea, be sure to go once. See you next time!
+
+= pod-baedal | A2 | moyen | sunhi | La livraison de repas en Corée | 한국의 배달 문화
+- 안녕하세요, 여러분. 오늘도 잘 지내셨어요? | Bonjour à tous. Vous avez passé une bonne journée ? | Hello everyone. Have you had a good day?
+- 오늘은 한국의 배달 문화에 대해서 이야기해 볼게요. | Aujourd'hui, je vais vous parler de la culture de la livraison en Corée. | Today I'm going to talk about delivery culture in Korea.
+- 비가 오는 날, 집에서 나가기 싫을 때가 있죠? | Les jours de pluie, il arrive qu'on n'ait pas envie de sortir, n'est-ce pas ? | On rainy days, there are times you don't want to leave the house, right?
+- 그럴 때 한국 사람들은 휴대폰을 꺼내요. | Dans ces moments-là, les Coréens sortent leur téléphone. | At times like that, Koreans take out their phones.
+- 배달 앱을 열고 먹고 싶은 음식을 골라요. | Ils ouvrent une appli de livraison et choisissent ce qu'ils ont envie de manger. | They open a delivery app and choose the food they want to eat.
+- 치킨, 피자, 떡볶이, 김치찌개까지 거의 다 있어요. | Poulet frit, pizza, tteokbokki et même ragoût de kimchi : il y a presque tout. | Fried chicken, pizza, tteokbokki, even kimchi stew: they have almost everything.
+- 커피 한 잔이나 아이스크림도 시킬 수 있어요. | On peut même commander un café ou une glace. | You can even order a cup of coffee or ice cream.
+- 주문하면 보통 한 시간 안에 음식이 와요. | Quand on commande, le repas arrive en général en moins d'une heure. | When you order, the food usually arrives within an hour.
+- 요즘은 배달 기사님을 직접 만나지 않는 경우가 많아요. | Aujourd'hui, bien souvent, on ne voit pas le livreur en personne. | These days, you often don't meet the delivery driver in person.
+- 주문할 때 이렇게 써 보세요. "문 앞에 두고 가 주세요." | En commandant, essayez d'écrire ceci : « Laissez-le devant la porte, s'il vous plaît. » | When you order, try writing this: "Please leave it at the door."
+- 그러면 기사님이 음식을 문 앞에 놓고 가요. | Le livreur dépose alors le repas devant la porte et repart. | Then the driver puts the food in front of the door and leaves.
+- 아주 편하고 쉬운 표현이니까 꼭 기억하세요. | C'est une expression simple et bien pratique, alors retenez-la. | It's a very handy, easy expression, so be sure to remember it.
+- 재미있는 건, 공원에서도 배달을 시킬 수 있다는 거예요. | Ce qui est amusant, c'est qu'on peut se faire livrer même dans un parc. | The fun thing is that you can order delivery even in a park.
+- 날씨가 좋으면 한강 공원에 사람들이 많이 모여요. | Quand il fait beau, beaucoup de monde se retrouve dans les parcs du fleuve Han. | When the weather is nice, lots of people gather in the Han River parks.
+- 돗자리를 펴고 앉아서 치킨을 시켜요. | Ils étalent une natte, s'assoient et commandent du poulet frit. | They spread out a mat, sit down and order fried chicken.
+- 강을 보면서 먹는 치킨은 정말 맛있어요. | Le poulet frit qu'on mange en regardant le fleuve est vraiment délicieux. | Fried chicken eaten while looking at the river is really delicious.
+- 이사하는 날에 자주 시키는 음식도 있어요. | Il y a aussi un plat qu'on commande souvent le jour d'un déménagement. | There's also a dish people often order on moving day.
+- 바로 짜장면이에요. | C'est le jjajangmyeon, les nouilles à la sauce de soja noire. | It's jjajangmyeon, noodles in black bean sauce.
+- 이사하는 날은 바쁘고, 부엌도 아직 쓸 수 없잖아요. | Le jour d'un déménagement, on est occupé et on ne peut pas encore utiliser la cuisine. | On moving day you're busy, and you can't use the kitchen yet, after all.
+- 그래서 빨리 먹을 수 있는 짜장면이 인기가 많아요. | C'est pourquoi le jjajangmyeon, qui se mange vite, a beaucoup de succès. | That's why jjajangmyeon, which you can eat quickly, is so popular.
+- 물론 배달에는 안 좋은 점도 있어요. | Bien sûr, la livraison a aussi des inconvénients. | Of course, delivery has its downsides too.
+- 배달비를 따로 내야 할 때가 많아요. | Il faut souvent payer des frais de livraison en plus. | You often have to pay a separate delivery fee.
+- 그리고 플라스틱 쓰레기도 많이 나와요. | Et cela produit aussi beaucoup de déchets en plastique. | And it creates a lot of plastic waste too.
+- 그래서 저는 가까운 식당에는 직접 가서 음식을 받아 와요. | Alors, quand le restaurant est tout près, je vais chercher mon repas moi-même. | So when a restaurant is close by, I go and pick up the food myself.
+- 이렇게 하는 걸 '포장'이라고 해요. | C'est ce qu'on appelle « pojang », la vente à emporter. | This is called "pojang", or takeout.
+- 식당에서 "포장해 주세요"라고 말하면 돼요. | Au restaurant, il suffit de dire : « À emporter, s'il vous plaît. » | At the restaurant, you just say, "To go, please."
+- 여러분은 배달 음식을 자주 시켜요? 뭘 제일 좋아해요? | Et vous, vous vous faites souvent livrer ? Qu'est-ce que vous préférez ? | Do you often order delivery? What do you like best?
+- 오늘 저녁 메뉴를 한국어로 한번 말해 보세요. | Essayez de dire en coréen ce que vous mangez ce soir. | Try saying tonight's dinner menu in Korean.
+- 오늘도 들어 주셔서 고맙습니다. 맛있게 드세요. 안녕! | Merci de m'avoir écoutée aujourd'hui encore. Bon appétit, et au revoir ! | Thank you for listening again today. Enjoy your meal. Bye!

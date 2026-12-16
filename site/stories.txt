@@ -368,3 +368,31 @@ g V-아/어 줘서 고마워요 | Remercier pour un service rendu : 마중 나�
 g 숫자 + (이)나 | Après une quantité, insiste sur le fait qu'elle est grande : 이십 분이나 = « vingt bonnes minutes ».
 q 루카 씨는 대전에 뭘 타고 왔어요? ~ Comment Luka est-il venu à Daejeon ? ~ How did Luka come to Daejeon? | 기차를 타고 왔어요 ~ En train ~ By train | 버스를 타고 왔어요 ~ En bus ~ By bus | 비행기를 타고 왔어요 ~ En avion ~ By plane
 q 빵집 앞에서 얼마나 기다렸어요? ~ Combien de temps ont-ils attendu devant la boulangerie ? ~ How long did they wait in front of the bakery? | 이십 분 기다렸어요 ~ Vingt minutes ~ Twenty minutes | 한 시간 기다렸어요 ~ Une heure ~ One hour | 오 분 기다렸어요 ~ Cinq minutes ~ Five minutes
+
+= daejeon2 | A2 | Un semestre à Daejeon | 대전에서 보내는 학기 | 2 | Premier jour au labo | 연구실 첫날
+@ 루카 | 오늘은 연구실에 처음 가는 날이에요. 조금 긴장돼요. | Aujourd'hui, c'est mon premier jour au labo. Je suis un peu stressé. | Today is my first day at the lab. I'm a little nervous.
+@ 민호 | 어서 와요, 루카 씨! 여기가 루카 씨 자리예요. | Bienvenue, Luka ! Voici votre place. | Welcome, Luka! This is your desk.
+@ 루카 | 창문 옆이네요! 햇빛이 들어와서 정말 좋아요. | C'est à côté de la fenêtre ! Il y a du soleil, c'est vraiment bien. | It's next to the window! The sunlight comes in, so it's really nice.
+@ 민호 | 이건 출입 카드예요. 나갈 때 꼭 가지고 나가야 해요. | Voici la carte d'accès. Il faut absolument la prendre quand on sort. | This is your access card. You must take it with you when you go out.
+@ 민호 | 문이 자동으로 잠기거든요. | C'est que la porte se verrouille automatiquement. | The door locks automatically, you see.
+@ 루카 | 네, 알겠어요. 잊어버리지 않을게요. | Oui, d'accord. Je n'oublierai pas. | Okay, got it. I won't forget.
+@ N | 오후에 루카 씨는 커피를 사러 혼자 나갔어요. | L'après-midi, Luka est sorti seul acheter du café. | In the afternoon, Luka went out alone to buy coffee.
+@ 루카 | 어? 카드를 책상 위에 두고 나왔어요! 어떡하죠? | Hein ? J'ai laissé la carte sur mon bureau ! Comment faire ? | Huh? I left the card on my desk! What do I do?
+@ N | 문을 두드렸지만 연구실에는 아무도 없었어요. | Il a frappé à la porte, mais il n'y avait personne dans le labo. | He knocked on the door, but there was nobody in the lab.
+@ 루카 | 민호 씨, 지금 어디예요? 문이 잠겨서 못 들어가요. | Minho, vous êtes où, là ? La porte est verrouillée, je ne peux pas entrer. | Minho, where are you right now? The door is locked and I can't get in.
+@ 민호 | 하하, 벌써요? 도서관에 있으니까 오 분만 기다려 주세요. | Haha, déjà ? Je suis à la bibliothèque, attendez-moi juste cinq minutes. | Haha, already? I'm at the library, so please wait just five minutes.
+@ 루카 | 와 줘서 고마워요. 이 커피는 민호 씨 거예요. | Merci d'être venu. Ce café est pour vous. | Thanks for coming. This coffee is for you.
+@ 민호 | 잘 마실게요. 사실 저도 첫날에 똑같은 실수를 했어요. | Merci pour le café. En fait, moi aussi, j'ai fait la même erreur le premier jour. | Thanks for the coffee. Actually, I made the same mistake on my first day too.
+@ 루카 | 정말요? 내일부터는 카드를 목에 걸고 다닐게요! | C'est vrai ? À partir de demain, je porterai ma carte autour du cou ! | Really? From tomorrow, I'll wear my card around my neck!
+v 긴장되다 | être stressé, tendu | to be nervous
+v 자리 | place | seat, spot
+v 출입 카드 | carte d'accès | access card
+v 잠기다 | se verrouiller, être fermé à clé | to be locked
+v 두드리다 | frapper (à la porte) | to knock
+v 똑같다 | être identique | to be exactly the same
+v 목에 걸다 | porter autour du cou | to wear around one's neck
+g V-거든요 | Donner une raison que l'autre ne connaît pas : 문이 자동으로 잠기거든요 = « c'est que la porte se verrouille toute seule ».
+g V-(으)ㄹ게요 | Promettre ou annoncer ce qu'on va faire : 잊어버리지 않을게요 = « je n'oublierai pas, promis ».
+g V-(으)러 가다/나가다 | Se déplacer dans un but : 커피를 사러 나갔어요 = « il est sorti acheter du café ».
+q 루카 씨는 왜 연구실에 못 들어갔어요? ~ Pourquoi Luka n'a-t-il pas pu entrer dans le labo ? ~ Why couldn't Luka get into the lab? | 카드를 안에 두고 나와서요 ~ Parce qu'il avait laissé sa carte à l'intérieur ~ Because he had left his card inside | 카드가 고장 나서요 ~ Parce que sa carte ne marchait plus ~ Because his card was broken | 연구실을 못 찾아서요 ~ Parce qu'il n'a pas trouvé le labo ~ Because he couldn't find the lab
+q 루카 씨가 전화했을 때 민호 씨는 어디에 있었어요? ~ Où était Minho quand Luka l'a appelé ? ~ Where was Minho when Luka called him? | 도서관에 있었어요 ~ À la bibliothèque ~ At the library | 카페에 있었어요 ~ Au café ~ At the café | 집에 있었어요 ~ Chez lui ~ At home
