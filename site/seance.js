@@ -109,7 +109,7 @@ function vStep(s){const n=s.next,last=n===3,B=BLK[s.from];
   <div class="trail">${[0,1,2].map(i=>`<span class="${blkDone(i)?"on":""}${i===n?" nx":""}" style="--c:${BLK[i].col}">${BLK[i].ic}</span>`).join("<b>›</b>")}</div>
   ${last?`<p class="intro">La séance est presque bouclée…</p>`:`<p class="intro">다음 · À suivre : <b>${BLK[n].ic} ${BLK[n].ko} · ${BLK[n].fr}</b> (${preset()[n]} min)</p>`}
   <div class="cd"><i></i></div>
-  <div class="actions"><button class="btn big" data-act="step-go">${last?"🎉 결과 보기 · Voir le résultat":"바로 시작 · Y aller"}</button><button class="btn ghost" data-act="step-stop">그만하기 · Arrêter ici</button></div></div>`;
+  <div class="actions"><button class="btn big" data-act="step-go">${last?"🎉 결과 보기 · Voir le résultat":"바로 시작 · Y aller"}</button><button class="btn ghost" data-act="cards-more">카드 더 · Encore des cartes</button><button class="btn ghost" data-act="step-stop">그만하기 · Arrêter ici</button></div></div>`;
   confetti(40);chime(0);
   clearTimeout(s.to);s.to=setTimeout(()=>{if(cur()===s)goBlock(n)},3600)}
 function vFinale(s){
@@ -254,21 +254,22 @@ function vSpeak(s){s.id="sp";if(!s.items){s.items=spPool();s.i=0;s.show=false}
   const recB=(max,lab)=>canRec?`<button class="btn ghost" data-rec="${s.i}" data-max="${max||15000}">🎙 ${lab||"녹음 · M'enregistrer"}</button>${u?`<button class="btn ghost" data-act="sp-mine">▶ 내 목소리 · Ma voix</button>`:""}`:"";
   const cmpB=u&&canRec?`<button class="btn ghost" data-act="sp-cmp">⇄ 비교 · Comparer</button>`:"";
   const slowB=`<button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">천천히 · Lent</button>`;
-  const nextB=lab=>`<button class="btn big" data-act="sp-next">${lab||(s.i+1<n?"다음 · Exercice suivant":"끝 · Terminer")}</button>`;
+  const nextB=(lab,soft)=>`<button class="btn${soft?"":" big"}${soft?" ghost":""}" data-act="sp-next">${lab||(s.i+1<n?"다음 · Exercice suivant":"끝 · Terminer")}</button>`; // 17 déc. : toujours là, même sans avoir vu l'exemple
+  const skipB=nextB(null,1);
   let body="";
   if(it.t==="prod"){const shown=s.show;
     body=`<div class="flash spk"><span class="tag">한국어로 말하기 · Dis-le en coréen</span>
      ${shown?`<div class="ko big2">${esc(it.ko)}</div><div class="hint">${esc(it.fr)}${EN(it.fr,it.en)}</div>`:`<div class="big small">${esc(it.fr)}${EN(it.fr,it.en)}</div><div class="hint">💡 ${esc(it.kw)} · ${esc(it.kwf)}${EN(it.kwf,it.kwe)}</div><p class="count">Dis la phrase à voix haute${canRec?" (ou enregistre-toi)":""}, puis regarde la réponse.</p>`}</div>
-     <div class="actions spact">${shown?`<button class="btn" data-act="sp-play">🔊 듣기 · Écouter</button>${slowB}`:`<button class="btn" data-act="sp-show">정답 보기 · Voir la phrase</button>`}${recB()}${shown?cmpB:""}</div>${shown?nextB():""}`}
+     <div class="actions spact">${shown?`<button class="btn" data-act="sp-play">🔊 듣기 · Écouter</button>${slowB}`:`<button class="btn" data-act="sp-show">정답 보기 · Voir la phrase</button>`}${recB()}${shown?cmpB:""}</div>${shown?nextB():skipB}`}
   else if(it.t==="chain"){const shown=s.show;
     body=`<div class="flash spk"><span class="tag">이어 말하기 · Enchaîne ${it.parts.length} phrases d'un trait</span>
      ${shown?it.parts.map(p=>`<div class="ko big3">${esc(p.ko)}</div><div class="hint">${esc(p.fr)}${EN(p.fr,p.en)}</div>`).join(""):it.parts.map((p,k)=>`<div class="big small">${k+1}. ${esc(p.fr)}${EN(p.fr,p.en)}</div>`).join("")+`<div class="hint">💡 ${it.parts.map(p=>esc(p.kw)).join(" · ")}</div><p class="count">Dis les ${it.parts.length} phrases à la suite, sans t'arrêter, comme si tu racontais quelque chose.</p>`}</div>
-     <div class="actions spact">${shown?`<button class="btn" data-act="sp-play">🔊 듣기 · Écouter</button>${slowB}`:`<button class="btn" data-act="sp-show">정답 보기 · Voir les phrases</button>`}${recB(30000)}${shown?cmpB:""}</div>${shown?nextB():""}`}
+     <div class="actions spact">${shown?`<button class="btn" data-act="sp-play">🔊 듣기 · Écouter</button>${slowB}`:`<button class="btn" data-act="sp-show">정답 보기 · Voir les phrases</button>`}${recB(30000)}${shown?cmpB:""}</div>${shown?nextB():skipB}`}
   else if(it.t==="ask"){const shown=s.show;
     body=`<div class="flash spk"><span class="tag">대답하기 · Réponds à voix haute${it.src?" · "+esc(it.src):""}</span>
      <div class="ko big2">${esc(it.q)}</div><div class="hint">${esc(it.qfr)}${EN(it.qfr,it.qen)}</div>
      ${shown?`<hr><div class="count">예시 · Exemple de réponse</div><div class="ko big3">${esc(it.ex)}</div><div class="hint">${esc(it.exfr)}${EN(it.exfr,it.exen)}</div>`:`<p class="count">Réponds en 2 ou 3 phrases (30 s à 1 min). Pas besoin d'être parfait : parle, avec les mots que tu as.</p>`}</div>
-     <div class="actions spact"><button class="btn" data-act="sp-play">🔊 ${shown?"Écouter l'exemple":"Réécouter la question"}</button>${recB(60000,"녹음 · Enregistrer ma réponse (60 s)")}${shown?"":`<button class="btn ghost" data-act="sp-show">예시 보기 · Voir un exemple</button>`}</div>${shown?nextB():""}`}
+     <div class="actions spact"><button class="btn" data-act="sp-play">🔊 ${shown?"Écouter l'exemple":"Réécouter la question"}</button>${recB(60000,"녹음 · Enregistrer ma réponse (60 s)")}${shown?"":`<button class="btn ghost" data-act="sp-show">예시 보기 · Voir un exemple</button>`}</div>${shown?nextB():skipB}`}
   else if(it.t==="shadow"){const [pk,pf]=SH_PH[it.ph];
     const lines=it.lines.map((l,k)=>`<div class="shl${it.ph===0&&k===it.li?" now":""}${it.ph===0&&k>it.li?" dim":""}"><span class="who">${esc(l.who)}</span><span class="${it.ph<2?"ko":"fr"}">${esc(it.ph<2?l.ko:l.fr)}</span>${it.ph<2?`<small>${esc(l.fr)}${l.en?" · "+esc(l.en):""}</small>`:`<small>${esc(l.en||"")}</small>`}</div>`).join("");
     const ctr=it.ph===0?`<button class="btn" data-act="sh-line">🔊 Réécouter</button>${slowB}<button class="btn big" data-act="sh-nextline">${it.li+1<it.lines.length?"J'ai répété · Réplique suivante":"J'ai répété · Passage ②"}</button>`
@@ -320,7 +321,10 @@ function seancePath(st){const fu=firstUndone();
   <div class="steps">${BLK.map((x,b)=>{const ok=blkDone(b),sub=b===0?(catchingUp()?`${dueAll()} révisions en retard : nouvelles cartes en pause`:`${st.due} à revoir · ${st.newToday} nouvelles`):b===1?(()=>{const g=storyTarget();return g.v==="story"?"📖 "+esc(STORIES.find(y=>y.id===g.id).ko):"🎧 "+esc(PODCASTS.find(y=>y.id===g.id).ko)})():`${spPlan().length} exercices, dont du shadowing`;
     return `<button class="step${ok?" ok":""}${b===fu?" next":""}" data-blkgo="${b}" style="--c:${x.col}"><i>${ok?"✓":x.ic}</i><span><b class="ko">${x.ko}</b> ${x.fr} · ${preset()[b]} min<small>${sub}</small></span><span class="pb"><i style="width:${ok?100:Math.min(100,100*blkMs(b)/blkGoal(b))}%"></i></span></button>`}).join("")}</div>
   <p class="count">Un bouton, trois étapes qui s'enchaînent : on consolide, on lit ou on écoute, puis on parle soi-même, ce qui ancre le plus. Chaque jour travaillé allume la flamme 🔥 ; la séance complète dore la journée.</p></section>`}
-document.addEventListener("click",e=>{const g=e.target.closest("[data-blkgo]");if(g){e.stopPropagation();FLOW={on:1};goBlock(+g.dataset.blkgo);return}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-blkgo]");if(g){e.stopPropagation();const gb=+g.dataset.blkgo;
+  // 17 déc. : étape cartes déjà finie (temps atteint ou plus rien à revoir) : on rouvre les cartes au lieu de sauter à la suite.
+  if(gb===0&&blkDone(0)){FLOW=null;stack=[{v:"accueil"},{v:"study",cards:CARDS,recent:true,more:1,extra:10}];render();return}
+  FLOW={on:1};goBlock(gb);return}
   const f=e.target.closest('[data-act="finale-show"]');if(f){e.stopPropagation();go({v:"finale",again:1});return}},true);
 
 /* ---------- 까치 · la pie, mascotte du site ----------
@@ -404,5 +408,5 @@ function seanceHero(st){
     <button class="pn pn-goal${done?" lit":""}" data-act="${done?"finale-show":"seance"}" style="left:${P[3][0]}%;top:${P[3][1]}%"><span class="pni">${done?"🏆":"🔥"}</span><span class="pnl l"><b class="ko">${done?"끝!":"도착"}</b><small>${done?`${sk} jour${sk>1?"s":""} d'affilée`:"la journée dorée"}</small></span></button>
     <div class="kkpos" style="left:${kx}%;top:calc(${kp[1]}% - 44px)">${kkachi(mood,64)}</div>
    </div>
-   ${done?`<button class="btn big" data-act="cards-more">카드 더 · Encore des cartes</button>`:`<button class="btn big seancebtn" data-act="seance">▶ ${[0,1,2].some(b=>blkMs(b)>0)?"계속하기 · Continuer":"시작하기 · Commencer"}<small>${BLK[cur0]?BLK[cur0].ic+" "+BLK[cur0].fr:""}</small></button>`}
+   ${done?`<button class="btn big" data-act="cards-more">카드 더 · Encore des cartes</button>`:`<button class="btn big seancebtn" data-act="seance">▶ ${[0,1,2].some(b=>blkMs(b)>0)?"계속하기 · Continuer":"시작하기 · Commencer"}<small>${BLK[cur0]?BLK[cur0].ic+" "+BLK[cur0].fr:""}</small></button>${blkDone(0)?`<button class="btn ghost" data-act="cards-more">카드 더 · Encore des cartes</button>`:""}`}
   </section>`}

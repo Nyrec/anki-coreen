@@ -955,6 +955,8 @@ function buildSession(cards,extra,recent){
   while(qi<due.length)out.push(due[qi++]);
   return out;
 }
+// 17 déc. : revoir en plus des cartes déjà apprises mais pas encore dues (les plus proches de l'échéance d'abord).
+function seenSoon(cards,n){return cards.filter(c=>S.c[c.k]&&!isDue(c)).sort((a,b)=>S.c[a.k][0]-S.c[b.k][0]).slice(0,n).map(c=>c.k)}
 function stats(cards){
   const t=today();let nw=0,learn=0,young=0,mature=0,due=0;
   for(const c of cards){const s=S.c[c.k];if(!s){nw++;continue}if(s[0]<=t)due++;if(s[1]===0)learn++;else if(s[1]<21)young++;else mature++}
@@ -1237,7 +1239,7 @@ function vStudy(s){
     if(s.done&&!s.synced&&OFFLINE&&SY){s.synced=1;doSync(true)}
     $("#view").innerHTML=`${backBtn()}<h1 class="fin">${s.done?"수고했어요! · Bien travaillé !":"없어요 · Il n'y en a pas"}<small>${s.done?`${s.done} carte${s.done>1?"s":""} révisée${s.done>1?"s":""} dans cette série.`:"Aucune carte à réviser ici pour aujourd'hui."}</small></h1>
     <p class="intro">${left.nw?`Il reste ${left.nw} nouvelles cartes dans cette liste. ${catchingUp()?`Mode rattrapage : nouvelles cartes en pause tant que plus de ${CATCHUP} révisions t'attendent (${dueAll()} maintenant).`:`La limite du jour est de ${S.cfg.nw}.`}`:"Toutes les cartes de cette liste ont déjà été vues."}</p>
-    <div class="actions">${left.nw?`<button class="btn" data-act="more-new">Apprendre 10 nouvelles cartes de plus</button>`:""}<button class="btn ghost" data-act="back">Revenir</button></div>`;return}
+    <div class="actions">${left.nw?`<button class="btn" data-act="more-new">Apprendre 10 nouvelles cartes de plus</button>`:""}${seenSoon(s.cards,1).length?`<button class="btn${left.nw?" ghost":""}" data-act="more-seen">복습 더 · Revoir 15 cartes déjà vues</button>`:""}<button class="btn ghost" data-act="back">Revenir</button></div>`;return}
   const c=CARDIDX[s.queue[0]],cs=S.c[c.k];
   // 10 déc. : passer à la carte suivante coupe le son de la précédente.
   if(s.audK!==c.k){if(s.audK)stopAudio();s.audK=c.k}
@@ -1450,6 +1452,7 @@ document.addEventListener("click",e=>{
     if(act==="study"||act==="quiz"){const cs=filtered(s);if(cs.length){s.scroll=$("#main").scrollTop;go({v:act,cards:cs})}return}
     if(act==="all-study"||act==="calm-study"){go({v:"study",cards:CARDS,recent:true,calm:act==="calm-study",extra:stats(CARDS).due+stats(CARDS).newToday?0:10});return}
     if(act==="bulk"){if(!s.bulk){s.bulk=1;s.keepScroll=true;render();s.keepScroll=false;return}const cs=filtered(s).filter(isNew),t0=today();cs.forEach(c=>{S.c[c.k]=[t0+7+Math.floor(Math.random()*50),30,2.5,1,0]});save();s.bulk=0;s.keepScroll=true;render();s.keepScroll=false;return}
+    if(act==="more-seen"){s.queue=seenSoon(s.cards,15);s.more=1;s.keepScroll=true;render();s.keepScroll=false;return}
     if(act==="more-new"){s.extra=(s.extra||0)+10+Math.max(0,logToday()[3]-S.cfg.nw);delete s.queue;render();return}
     if(act==="nw-"||act==="nw+"){S.cfg.nw=Math.max(0,Math.min(100,S.cfg.nw+(act==="nw+"?5:-5)));save();s.keepScroll=true;render();s.keepScroll=false;return}
     if(act==="auto"){S.cfg.auto=!S.cfg.auto;save();s.keepScroll=true;render();s.keepScroll=false;return}
