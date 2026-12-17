@@ -67,6 +67,8 @@ function seanceAfter(s){
   if(s.v==="story"&&(seanceAfter.lv!=="story"||s.id!==seanceAfter.lid)){seanceAfter.t0=Date.now();seanceAfter.lid=s.id}
   if(s.v==="pod"&&(seanceAfter.lv!=="pod"||s.id!==seanceAfter.pid)){seanceAfter.pt0=Date.now();seanceAfter.pid=s.id}
   seanceAfter.lv=s.v;
+  // 17 déc. : pendant la séance, on peut toujours arrêter ici (histoire / émission), sans enchaîner sur le parler.
+  if((s.v==="story"||s.v==="pod")&&FLOW&&!document.getElementById("stopfl")){const v=$("#view");if(v)v.insertAdjacentHTML("beforeend",`<div class="actions" id="stopfl"><button class="btn ghost" data-act="ban-stop">그만하기 · Arrêter la séance ici</button></div>`)}
   {const pl=document.getElementById("pdflist");if(pl&&!pl.dataset.ok&&typeof pdfList==="function")pdfList()}
   if(s.v==="story"||s.v==="pod")trackStart(1);else if(s.v==="speak")trackStart(2);else trackStop();
   pill();celebrate();
@@ -135,7 +137,7 @@ function tick(){const s=cur(),b=blkOfView(s.v);pill();
   if(b>0&&FLOW&&!BANNER&&blkDone(b)&&!(s.stay)){
     const n=firstUndone(),to=n==null?"🎉 Résultat":BLK[n].ic+" "+BLK[n].ko;let k=8;
     const el=document.createElement("div");el.id="nxban";el.className="nxban";document.body.appendChild(el);
-    const draw=()=>{el.innerHTML=`<b>✓ ${BLK[b].ko} · étape terminée !</b><span>${to} dans ${k} s</span><button class="mini" data-act="ban-stay">Rester ici</button><button class="mini on" data-act="ban-go">Y aller</button>`};draw();
+    const draw=()=>{el.innerHTML=`<b>✓ ${BLK[b].ko} · étape terminée !</b><span>${to} dans ${k} s</span><button class="mini" data-act="ban-stay">Rester ici</button><button class="mini" data-act="ban-stop">그만 · Arrêter</button><button class="mini on" data-act="ban-go">Y aller</button>`};draw();
     BANNER={iv:setInterval(()=>{k--;if(k<=0){clearInterval(BANNER.iv);BANNER=null;el.remove();if(cur()===s)afterBlock(b)}else draw()},1000)};chime(0)}
   celebrate()}
 setInterval(tick,1000);
@@ -234,10 +236,11 @@ const spW=it=>SP_W[it.t]||1;
 const EN=(f,e)=>e&&e!==f?`<span class="en">${esc(e)}</span>`:""; // anglais sous le français
 let SPSEQ=0;
 let CMPTOK=0;
-function spStop(){SPSEQ++;CMPTOK++;try{stopAudio()}catch(e){}if(typeof REC!=="undefined"&&REC){try{REC.mr.stop()}catch(e){}}}
+let SEQON=false;
+function spStop(){SEQON=false;SPSEQ++;CMPTOK++;try{stopAudio()}catch(e){}if(typeof REC!=="undefined"&&REC){try{REC.mr.stop()}catch(e){}}}
 // Lit une suite de répliques, avec la voix de chaque personnage ; onIdx(i) à chaque réplique.
-function spSeq(lines,onIdx,done,gap){const tok=++SPSEQ;let i=0;
-  const nx=()=>{if(tok!==SPSEQ)return;if(i>=lines.length){onIdx(-1);if(done)done();return}onIdx(i);const l=lines[i++];sayStory(l.ko,l.role,()=>setTimeout(nx,gap==null?350:gap))};nx()}
+function spSeq(lines,onIdx,done,gap){const tok=++SPSEQ;let i=0;SEQON=true;
+  const nx=()=>{if(tok!==SPSEQ)return;if(i>=lines.length){SEQON=false;onIdx(-1);if(done)done();return}onIdx(i);const l=lines[i++];sayStory(l.ko,l.role,()=>setTimeout(nx,gap==null?350:gap))};nx()}
 function spSayIt(it,then){
   if(it.t==="chain"){spSeq(it.parts.map(p=>({ko:p.ko,role:"injoon"})),()=>{},then,500);return}
   if(it.t==="shadow"){spSeq(it.lines,()=>{},then);return}
@@ -285,7 +288,7 @@ function vSpeak(s){s.id="sp";if(!s.items){s.items=spPool();s.i=0;s.show=false}
 document.addEventListener("click",e=>{const t=e.target,s=cur();
   const rc=t.closest("[data-rec]");if(rc&&s.v==="speak"){e.stopPropagation();const it=s.items&&s.items[s.i];if(it&&it.t==="shadow"&&it.ph===2&&!REC){recToggle(+rc.dataset.rec,rc,+rc.dataset.max);setTimeout(()=>spSeq(it.lines,spHL,()=>{it.runs=(it.runs||0)+1}),700);return}spStop();recToggle(+rc.dataset.rec,rc,+rc.dataset.max);return}
   const ac=t.closest("[data-act]");if(!ac)return;const a=ac.dataset.act;
-  const mine=["sfxtap","sfx","sfxv","seance","blk-next","step-go","step-stop","ban-stay","ban-go","cards-more","next-block","sp-play","sp-show","sp-next","sp-mine","sp-cmp","sp-again","dur","speak","sh-line","sh-nextline","sh-run","sh-ph"];if(!mine.includes(a))return;e.stopPropagation();
+  const mine=["sfxtap","sfx","sfxv","seance","blk-next","step-go","step-stop","ban-stay","ban-stop","ban-go","cards-more","next-block","sp-play","sp-show","sp-next","sp-mine","sp-cmp","sp-again","dur","speak","sh-line","sh-nextline","sh-run","sh-ph"];if(!mine.includes(a))return;e.stopPropagation();
   if(a==="sfxtap"){const st=ac.dataset.st;if(st==="off")S.cfg.sfxtap=false;else{S.cfg.sfxtap=true;S.cfg.tapst=st;sfxLoad();setTimeout(()=>sfx("tap"),30)}save();s.keepScroll=true;render();s.keepScroll=false;return}
   if(a==="sfx"){S.cfg.sfx=!sfxOn();save();if(sfxOn())sfx("ok");s.keepScroll=true;render();s.keepScroll=false;return}
   if(a==="sfxv"){S.cfg.sfxv=+ac.dataset.v;save();sfx("step");s.keepScroll=true;render();s.keepScroll=false;return}
@@ -295,14 +298,15 @@ document.addEventListener("click",e=>{const t=e.target,s=cur();
   if(a==="step-go"){clearTimeout(s.to);goBlock(s.next);return}
   if(a==="step-stop"){clearTimeout(s.to);FLOW=null;tab("accueil");return}
   if(a==="ban-stay"){if(BANNER){clearInterval(BANNER.iv);BANNER=null}const o=$("#nxban");if(o)o.remove();s.stay=1;return}
+  if(a==="ban-stop"){if(BANNER){clearInterval(BANNER.iv);BANNER=null}const o=$("#nxban");if(o)o.remove();stopAudio();FLOW=null;tab("accueil");return}
   if(a==="ban-go"){const b=blkOfView(s.v);if(BANNER){clearInterval(BANNER.iv);BANNER=null}const o=$("#nxban");if(o)o.remove();afterBlock(b);return}
   if(a==="cards-more"){FLOW=null;stack=[{v:"accueil"},{v:"study",cards:CARDS,recent:true,more:1,extra:10}];render();return}
   if(a==="dur"){const d=+ac.dataset.d;S.cfg.dur=d;S.cfg.nw=PRESETS[d][3];save();s.keepScroll=true;render();s.keepScroll=false;return}
-  if(a==="sp-play"){spSayIt(s.items[s.i]);return}
+  if(a==="sp-play"){if(isSaying()){spStop();return}spSayIt(s.items[s.i]);return}
   if(a==="sp-show"){spStop();s.show=true;s.said=null;s.items[s.i].show=true;render();return}
   if(a==="sp-mine"){const u=RECS["sp:"+s.i];if(u){spStop();playMine(u)}return}
   if(a==="sp-cmp"){const u=RECS["sp:"+s.i],it=s.items[s.i];if(!u)return;spStop();let tok=-1;const mine=()=>setTimeout(()=>{if(tok===CMPTOK&&cur()===s&&s.items[s.i]===it)playMine(u)},300);if(it.t==="shadow")spSeq(it.lines,spHL,mine);else spSayIt(it,mine);tok=CMPTOK;return}
-  if(a==="sh-line"){const it=s.items[s.i],l=it.lines[it.li];spStop();sayStory(l.ko,l.role);return}
+  if(a==="sh-line"){const it=s.items[s.i],l=it.lines[it.li];if(isSaying()){spStop();return}spStop();sayStory(l.ko,l.role);return}
   if(a==="sh-nextline"){const it=s.items[s.i];spStop();sfx("tap");if(it.li+1<it.lines.length){it.li++}else{it.ph=1;it.runs=0}s.said=null;s.keepScroll=true;render();s.keepScroll=false;return}
   if(a==="sh-run"){const it=s.items[s.i];spStop();spSeq(it.lines,spHL,()=>{it.runs=(it.runs||0)+1;s.keepScroll=true;render();s.keepScroll=false});return}
   if(a==="sh-ph"){const it=s.items[s.i];spStop();if(it.ph<2){it.ph++;it.runs=0;sfx("step");s.keepScroll=true;render();s.keepScroll=false}else{sfx("next");addLog(7,spW(it));s.i++;s.show=false;s.said=null;render()}return}

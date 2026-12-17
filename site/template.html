@@ -1036,6 +1036,8 @@ function spoken(t){const c=String(t).replace(/\s+\([^()]*\)\s*$/,"").replace(/[(
 const sp=c=>c.p==="gram"?"":spoken(c.k);
 let AUDTOK=0;
 function stopAudio(){AUDTOK++;try{if(typeof stopMine==="function")stopMine()}catch(e){}try{if(player){player.onended=null;player.onerror=null;player.pause();player=null}if(canSpeak)speechSynthesis.cancel()}catch(e){}}
+// 17 déc. : un son est en cours ? (pour que toucher « écouter » une 2e fois l'arrête)
+function isSaying(){try{return !!(player&&!player.paused&&!player.ended)||(canSpeak&&speechSynthesis.speaking)||(typeof SEQON!=="undefined"&&SEQON)}catch(e){return false}}
 function speak(t,voice,onend){
   stopAudio();let done=false;const rate=S.cfg.slow?.8:1;
   const tts=()=>{if(done)return;done=true;if(!canSpeak){if(onend)onend();return}
@@ -1440,7 +1442,7 @@ document.addEventListener("click",e=>{
     if(typeof fx==="function")fx(g===3);s.last.again=again;if(again)s.queue.splice(Math.min(s.queue.length,3+Math.floor(Math.random()*4)),0,k);else s.done++;s.rev=false;s.tw=null;s.cz=null;render();return}
   const rt=t.closest("[data-ret]");if(rt){S.cfg.ret=+rt.dataset.ret;save();s.keepScroll=true;render();s.keepScroll=false;return}
   const mo=t.closest("[data-mq]");if(mo&&s.v==="study"&&s.mq&&s.mq.pick==null&&!mo.disabled){s.mq.pick=+mo.dataset.mq;s.keepScroll=true;render();s.keepScroll=false;const nx=document.querySelector('[data-act="mcq-next"]');if(nx)try{nx.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}return}
-  const say=t.closest("[data-say]");if(say){stopStory();if(s.v==="story")sayStory(say.dataset.say,"injoon");else speak(say.dataset.say);return}
+  const say=t.closest("[data-say]");if(say){if(isSaying()&&s.v!=="story"){if(typeof spStop==="function")spStop();else stopAudio();return}stopStory();if(s.v==="story")sayStory(say.dataset.say,"injoon");else speak(say.dataset.say);return}
   const ln=t.closest("[data-line]");if(ln&&s.v==="story"){stopStory();const l=lineOf(STORIES.find(x=>x.id===s.id).lines[+ln.dataset.line]);sayStory(l[1],SPK[l[0]]||"injoon");return}
   const qb=t.closest("[data-q]");if(qb&&s.v==="story"){s.ans[+qb.dataset.q]=+qb.dataset.o;s.keepScroll=true;render();s.keepScroll=false;return}
   if(t.closest(".line .s span")){const sp=t.closest(".line .s span");let res=lookup(sp.textContent);if(!res.length){const g=wordGloss(sp.textContent);if(g)res=[{k:g[0],e:g[1],l:""}]}showSheet(sp.textContent,res);sp.classList.add("on");hideTip();return}
