@@ -1,0 +1,5 @@
+#separator:tab
+#html:true
+#deck:Coréen::Du jour
+#tags column:5
+골고루	evenly, a bit of everything<br><i>de manière équilibrée, un peu de tout ; uniformément</i>	건강하려면 음식을 골고루 먹어야 해요.<br>To stay healthy, you have to eat a bit of everything.<br><i>Pour être en bonne santé, il faut manger un peu de tout.</i>	[golgoru] Contraction of 고루고루. Most common with 먹다 (to eat a balanced diet); also 골고루 섞다 (to mix evenly), 골고루 나누다 (to share out evenly). Opposite habit: 편식하다 (to be a picky eater).	quotidien::2026-12-17 부사 niveau::B1
