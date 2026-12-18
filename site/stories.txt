@@ -396,3 +396,31 @@ g V-(으)ㄹ게요 | Promettre ou annoncer ce qu'on va faire : 잊어버리지 �
 g V-(으)러 가다/나가다 | Se déplacer dans un but : 커피를 사러 나갔어요 = « il est sorti acheter du café ».
 q 루카 씨는 왜 연구실에 못 들어갔어요? ~ Pourquoi Luka n'a-t-il pas pu entrer dans le labo ? ~ Why couldn't Luka get into the lab? | 카드를 안에 두고 나와서요 ~ Parce qu'il avait laissé sa carte à l'intérieur ~ Because he had left his card inside | 카드가 고장 나서요 ~ Parce que sa carte ne marchait plus ~ Because his card was broken | 연구실을 못 찾아서요 ~ Parce qu'il n'a pas trouvé le labo ~ Because he couldn't find the lab
 q 루카 씨가 전화했을 때 민호 씨는 어디에 있었어요? ~ Où était Minho quand Luka l'a appelé ? ~ Where was Minho when Luka called him? | 도서관에 있었어요 ~ À la bibliothèque ~ At the library | 카페에 있었어요 ~ Au café ~ At the café | 집에 있었어요 ~ Chez lui ~ At home
+
+= daejeon3 | A2 | Un semestre à Daejeon | 대전에서 보내는 학기 | 3 | Un samedi à vélo | 자전거 타는 토요일
+@ 루카 | 대전에 온 지 벌써 이 주가 됐어요. | Ça fait déjà deux semaines que je suis à Daejeon. | It's already been two weeks since I came to Daejeon.
+@ 루카 | 오늘은 토요일이라서 연구실에 안 가요. | Aujourd'hui, c'est samedi, alors je ne vais pas au labo. | Today is Saturday, so I'm not going to the lab.
+@ 민호 | 루카 씨, 날씨도 좋은데 자전거 타러 갈래요? | Luka, il fait beau, ça vous dit d'aller faire du vélo ? | Luka, the weather's nice. Do you want to go for a bike ride?
+@ 루카 | 좋아요! 그런데 저는 자전거가 없어요. | D'accord ! Mais je n'ai pas de vélo. | Sure! But I don't have a bike.
+@ 민호 | 걱정하지 마세요. 휴대폰으로 빌리면 돼요. | Ne vous inquiétez pas. Il suffit d'en louer un avec le téléphone. | Don't worry. You can just rent one with your phone.
+@ 민호 | 대전에는 '타슈'라는 공공 자전거가 있어요. | À Daejeon, il y a des vélos en libre-service qui s'appellent « Tashu ». | Daejeon has public bikes called "Tashu".
+@ 루카 | '타슈'요? 그게 무슨 뜻이에요? | « Tashu » ? Qu'est-ce que ça veut dire ? | "Tashu"? What does that mean?
+@ 민호 | 충청도 사투리로 "타세요"라는 뜻이에요. | Dans le dialecte du Chungcheong, ça veut dire « montez ». | In the Chungcheong dialect, it means "hop on".
+@ N | 두 사람은 강을 따라 한 시간쯤 달렸어요. | Ils ont roulé tous les deux le long de la rivière pendant environ une heure. | The two of them rode along the river for about an hour.
+@ 루카 | 바람이 시원해서 기분이 정말 좋네요! | Le vent est frais, ça fait vraiment du bien ! | The breeze is cool, it feels really good!
+@ 민호 | 어, 비가 와요! 빨리 저 다리 밑으로 가요! | Oh, il pleut ! Vite, allons sous ce pont, là-bas ! | Oh, it's raining! Quick, let's go under that bridge!
+@ N | 비가 그칠 때까지 기다리는 동안 배가 고파졌어요. | En attendant que la pluie s'arrête, ils ont commencé à avoir faim. | While they waited for the rain to stop, they got hungry.
+@ 민호 | 이런 날에는 따뜻한 칼국수가 최고예요. 같이 먹으러 가요. | Un jour comme ça, rien de mieux que des kalguksu bien chaudes. Allons en manger ensemble. | On a day like this, warm kalguksu is the best. Let's go eat some together.
+@ 루카 | 제가 살게요. 오늘은 카드를 잘 가지고 왔어요! | C'est moi qui invite. Aujourd'hui, j'ai bien pris ma carte ! | It's on me. Today I remembered to bring my card!
+v 빌리다 | louer, emprunter | to rent, to borrow
+v 공공 자전거 | vélo en libre-service | public bike
+v 사투리 | dialecte, parler régional | dialect
+v 다리 | pont (aussi : jambe) | bridge (also: leg)
+v 그치다 | s'arrêter (pluie, bruit) | to stop (rain, noise)
+v 칼국수 | nouilles coupées au couteau, en bouillon | knife-cut noodle soup
+v 사다 | acheter ; ici : inviter, payer pour l'autre | to buy; here: to treat someone
+g V-(으)ㄴ 지 + durée + 되다 | Temps écoulé depuis une action : 대전에 온 지 이 주가 됐어요 = « ça fait deux semaines que je suis arrivé à Daejeon ».
+g V-(으)면 되다 | Il suffit de : 휴대폰으로 빌리면 돼요 = « il suffit d'en louer un avec le téléphone ».
+g N을/를 따라 | Le long de : 강을 따라 달렸어요 = « ils ont roulé le long de la rivière ».
+q 루카 씨는 자전거를 어떻게 빌렸어요? ~ Comment Luka a-t-il loué un vélo ? ~ How did Luka rent a bike? | 휴대폰으로 빌렸어요 ~ Avec son téléphone ~ With his phone | 친구한테서 빌렸어요 ~ Il l'a emprunté à un ami ~ He borrowed it from a friend | 자전거 가게에서 빌렸어요 ~ Dans un magasin de vélos ~ At a bike shop
+q 비가 왔을 때 두 사람은 어디로 갔어요? ~ Où sont-ils allés quand il a plu ? ~ Where did they go when it rained? | 다리 밑으로 갔어요 ~ Sous un pont ~ Under a bridge | 연구실로 갔어요 ~ Au labo ~ To the lab | 지하철역으로 갔어요 ~ À la station de métro ~ To the subway station
