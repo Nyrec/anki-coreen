@@ -220,14 +220,22 @@ function spRecent(){const t=today(),r=[];
 function spStory(){const ids=Object.keys(S.read||{}).sort((a,b)=>S.read[b]-S.read[a]);
   return STORIES.find(x=>x.id===ids[0])||STORIES.find(x=>!isRead(x.id))||STORIES[0]}
 function spPool(){const rec=spRecent(),used=new Set(),st=spStory(),day=today();
-  const pickProd=()=>{const c=shuffle(rec.slice(0,30)).find(c=>!used.has(c.k));if(!c)return null;used.add(c.k);return {t:"prod",ko:c.x,fr:c.z||c.y,en:c.y,kw:c.k,kwf:c.f||c.e,kwe:c.e}};
-  const pickChain=()=>{for(const c0 of shuffle(rec.slice(0,40))){if(used.has(c0.k))continue;
+  // 18 déc. : les phrases à dire tournent : on prend d'abord les cartes dites il y a le plus longtemps (S.spu), au hasard à égalité.
+  const fresh=()=>{const u=S.spu||{};return shuffle(rec).sort((a,b)=>(u[a.k]||0)-(u[b.k]||0))};
+  const pickProd=()=>{const c=fresh().find(c=>!used.has(c.k));if(!c)return null;used.add(c.k);return {t:"prod",ko:c.x,fr:c.z||c.y,en:c.y,kw:c.k,kwf:c.f||c.e,kwe:c.e}};
+  const pickChain=()=>{for(const c0 of fresh().slice(0,40)){if(used.has(c0.k))continue;
       const sib=shuffle(CARDS.filter(c=>c.c===c0.c&&c!==c0&&c.x&&(c.z||c.y)&&c.p!=="gram"&&!used.has(c.k)&&c.x.length<=30&&(S.c[c.k]||c.c===c0.c))).slice(0,c0.x.length>22?1:2);
       if(!sib.length)continue;const ps=[c0].concat(sib);ps.forEach(c=>used.add(c.k));
       return {t:"chain",parts:ps.map(c=>({ko:c.x,fr:c.z||c.y,en:c.y,kw:c.k}))}}return pickProd()};
-  const pickShadow=()=>{const ls=st.lines.map(lineOf).filter(l=>l[0]!=="N"&&l[1].length>=4&&l[1].length<=48);if(ls.length<2)return pickProd();
-      const n=Math.min(4,ls.length),o=(day*3)%Math.max(1,ls.length-n+1);
-      return {t:"shadow",ph:0,li:0,src:st.ko,lines:ls.slice(o,o+n).map(l=>({ko:l[1],fr:l[2]||l[3],en:l[3],role:SPK[l[0]]||"injoon",who:l[0]}))}};
+  // 18 déc. : le shadowing ne reprend plus toujours la même histoire. On choisit, parmi toutes les histoires lues (ou la plus récente),
+  // le passage de 4 répliques utilisé il y a le plus longtemps ; il est noté dans S.shd quand l'exercice est fini.
+  const pickShadow=()=>{S.shd=S.shd||{};const chunks=[];
+    const src=STORIES.filter(x=>isRead(x.id)||x===st);
+    for(const sx of src){const ls=sx.lines.map(lineOf).filter(l=>l[0]!=="N"&&l[1].length>=4&&l[1].length<=48);if(ls.length<2)continue;
+      for(let o=0;o<ls.length;o+=4){const part=ls.slice(o,o+4);if(part.length<2)continue;chunks.push({key:sx.id+":"+o,sx,part,last:S.shd[sx.id+":"+o]||0})}}
+    if(!chunks.length)return pickProd();
+    const m=Math.min(...chunks.map(c=>c.last)),best=shuffle(chunks.filter(c=>c.last===m))[0];
+    return {t:"shadow",ph:0,li:0,key:best.key,src:best.sx.ko,lines:best.part.map(l=>({ko:l[1],fr:l[2]||l[3],en:l[3],role:SPK[l[0]]||"injoon",who:l[0]}))}};
   const pickAsk=()=>{const qs=(st.q||[]).map(q=>{const [qk,qf,qe]=kf(q[0]),[ak,af,ae]=kf(q[1]);return [qk,qf,ak,af,qe,ae]});
       const bank=(day%2&&qs.length?qs:[]).concat([SP_ASK[day%SP_ASK.length]]);const q=bank[0];return {t:"ask",q:q[0],qfr:q[1],ex:q[2],exfr:q[3],qen:q[4]||"",exen:q[5]||"",src:qs.includes(q)?st.ko:""}};
   const mk={prod:pickProd,chain:pickChain,shadow:pickShadow,ask:pickAsk};
@@ -309,8 +317,8 @@ document.addEventListener("click",e=>{const t=e.target,s=cur();
   if(a==="sh-line"){const it=s.items[s.i],l=it.lines[it.li];if(isSaying()){spStop();return}spStop();sayStory(l.ko,l.role);return}
   if(a==="sh-nextline"){const it=s.items[s.i];spStop();sfx("tap");if(it.li+1<it.lines.length){it.li++}else{it.ph=1;it.runs=0}s.said=null;s.keepScroll=true;render();s.keepScroll=false;return}
   if(a==="sh-run"){const it=s.items[s.i];spStop();spSeq(it.lines,spHL,()=>{it.runs=(it.runs||0)+1;s.keepScroll=true;render();s.keepScroll=false});return}
-  if(a==="sh-ph"){const it=s.items[s.i];spStop();if(it.ph<2){it.ph++;it.runs=0;sfx("step");s.keepScroll=true;render();s.keepScroll=false}else{sfx("next");addLog(7,spW(it));s.i++;s.show=false;s.said=null;render()}return}
-  if(a==="sp-next"){spStop();sfx("next");addLog(7,spW(s.items[s.i]));s.i++;s.show=false;s.said=null;render();return}
+  if(a==="sh-ph"){const it=s.items[s.i];spStop();if(it.ph<2){it.ph++;it.runs=0;sfx("step");s.keepScroll=true;render();s.keepScroll=false}else{sfx("next");if(it.key){S.shd=S.shd||{};S.shd[it.key]=today();save()}addLog(7,spW(it));s.i++;s.show=false;s.said=null;render()}return}
+  if(a==="sp-next"){spStop();sfx("next");{const it0=s.items[s.i],ks=it0.t==="prod"?[it0.kw]:it0.t==="chain"?it0.parts.map(p=>p.kw):[];if(ks.length){S.spu=S.spu||{};const d0=today();ks.forEach(k=>{S.spu[k]=d0});save()}}addLog(7,spW(s.items[s.i]));s.i++;s.show=false;s.said=null;render();return}
   if(a==="sp-again"){s.items=null;render();return}
 },true);
 

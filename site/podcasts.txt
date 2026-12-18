@@ -405,3 +405,27 @@
 - 내려야 하는데 앞이 막혀 있으면 "저 내릴게요"라고 말해 보세요. | Si vous devez descendre et que le passage est bloqué, dites : « Je descends ». | If you need to get off and the way is blocked, try saying, "I'm getting off."
 - 여러분 나라의 지하철에는 어떤 예절이 있어요? | Et dans votre pays, quelles sont les règles de politesse dans le métro ? | What kind of etiquette is there on the subway in your country?
 - 오늘도 들어 주셔서 감사합니다. 다음에 또 만나요! | Merci de m'avoir écouté aujourd'hui encore. À la prochaine ! | Thank you for listening again today. See you next time!
+
+= pod-hangeul | A2 | court | injoon | La fête de l'écriture coréenne | 한글날 이야기
+- 안녕하세요, 여러분. 오늘은 한글에 대해서 이야기해 볼게요. | Bonjour à tous. Aujourd'hui, je vais vous parler du hangeul. | Hello everyone. Today I'll tell you about Hangeul.
+- 한글은 세종대왕이 만든 글자예요. | Le hangeul est l'écriture créée par le roi Sejong. | Hangeul is the alphabet created by King Sejong.
+- 옛날에는 한자를 썼는데 너무 어려웠어요. | Autrefois, on utilisait les caractères chinois, mais c'était trop difficile. | In the old days people used Chinese characters, but they were too hard.
+- 그래서 왕은 쉬운 글자를 만들고 싶었어요. | Alors le roi a voulu créer une écriture facile. | So the king wanted to make an easy alphabet.
+- 한글은 자음과 모음을 합쳐서 한 글자를 만들어요. | En hangeul, on assemble consonnes et voyelles pour former une syllabe. | In Hangeul, you combine consonants and vowels to make one syllable.
+- 그래서 하루나 이틀이면 읽는 법을 배울 수 있어요. | C'est pourquoi on peut apprendre à lire en un jour ou deux. | That's why you can learn how to read in a day or two.
+- 매년 시월 구 일은 한글날이에요. | Chaque année, le neuf octobre, c'est le jour du hangeul. | Every year, October 9th is Hangeul Day.
+- 이날은 쉬는 날이라서 사람들이 한글을 생각해 봐요. | C'est un jour férié, donc les gens pensent un peu au hangeul. | It's a day off, so people take a moment to think about Hangeul.
+- 여러분도 한글을 배워서 정말 대단해요. | Vous aussi, vous avez appris le hangeul, c'est vraiment formidable. | You learned Hangeul too, which is really impressive.
+- 그럼 다음에 또 만나요. | Alors, à la prochaine. | See you next time.
+
+= pod-gimjang | B1 | court | sunhi | Le jour où l'on fait le kimchi de l'hiver | 김장하는 날
+- 안녕하세요, 여러분. 오늘은 김장 이야기를 해 볼게요. | Bonjour à tous. Aujourd'hui, je vais vous parler du kimjang. | Hello everyone. Today I'll talk about kimjang.
+- 김장은 겨울 동안 먹을 김치를 한꺼번에 담그는 일이에요. | Le kimjang, c'est préparer d'un seul coup le kimchi qu'on mangera pendant l'hiver. | Kimjang means making all the kimchi you'll eat during winter in one go.
+- 보통 십일월 말이나 십이월 초에 해요. | On le fait en général fin novembre ou début décembre. | It's usually done in late November or early December.
+- 배추가 백 포기가 넘는 집도 있어요. | Certaines familles préparent plus de cent choux. | Some households make more than a hundred cabbages.
+- 혼자서는 할 수 없어서 가족과 이웃이 모두 모여요. | On ne peut pas le faire seul, alors famille et voisins se réunissent. | You can't do it alone, so family and neighbors all gather.
+- 어떤 사람은 배추를 씻고, 어떤 사람은 양념을 발라요. | Les uns lavent les choux, les autres étalent l'assaisonnement. | Some people wash the cabbages, others spread the seasoning.
+- 일이 끝나면 갓 담근 김치에 따뜻한 밥과 수육을 먹어요. | Quand c'est fini, on mange du kimchi tout juste préparé avec du riz chaud et du porc bouilli. | When it's done, people eat freshly made kimchi with warm rice and boiled pork.
+- 그 맛은 정말 잊을 수 없어요. | On ne peut vraiment pas oublier ce goût. | You really can't forget that taste.
+- 김장 문화는 유네스코 무형유산이 되기도 했어요. | La culture du kimjang est même devenue patrimoine immatériel de l'UNESCO. | Kimjang culture even became UNESCO intangible heritage.
+- 김치를 먹을 때 그 안에 담긴 이야기도 한번 생각해 보세요. | En mangeant du kimchi, pensez aussi à l'histoire qu'il contient. | When you eat kimchi, think about the story inside it too.
