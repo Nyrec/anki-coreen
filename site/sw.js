@@ -17,11 +17,21 @@ self.addEventListener("fetch", e => {
     // Audio : cache d'abord, puis réseau en gardant une copie. Réponse complète même si le lecteur demande un extrait.
     e.respondWith(caches.open(AUDIO).then(c => c.match(url.pathname).then(r => r || fetch(url.pathname).then(resp => { if (resp.ok) c.put(url.pathname, resp.clone()); return resp; }))));
   } else if (same) {
-    // Réseau d'abord (pour récupérer les nouveaux cours), cache si pas de réseau.
-    e.respondWith(
-      fetch(req, { cache: "no-store" }).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return r; })
-        .catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match("index.html")))
-    );
+    // Réseau d'abord (pour récupérer les nouveaux cours). Si le réseau est lent (plus de 3,5 s), on ouvre tout de suite la copie locale :
+    // l'appli reste instantanée avec un mauvais signal, et la copie se met à jour en arrière-plan.
+    e.respondWith(new Promise(res => {
+      let done = false;
+      const local = () => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match("index.html"));
+      const timer = setTimeout(() => { local().then(r => { if (r && !done) { done = true; res(r); } }); }, 3500);
+      fetch(req, { cache: "no-store" }).then(r => {
+        clearTimeout(timer);
+        if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+        if (!done) { done = true; res(r); }
+      }).catch(() => {
+        clearTimeout(timer);
+        if (!done) local().then(r => { done = true; res(r || Response.error()); });
+      });
+    }));
   } else if (/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
     // Polices : cache d'abord. Tout le reste (dont la synchronisation GitHub) passe directement par le réseau.
     e.respondWith(

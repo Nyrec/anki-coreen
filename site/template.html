@@ -27,6 +27,16 @@
 html,body{height:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;cursor:pointer}
+/* Confort d'appli : pas de rafraîchissement par tirage, pas de zoom au double toucher, pas de texte sélectionné par erreur sur les boutons. */
+html{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+body{overscroll-behavior:none;-webkit-touch-callout:none}
+main{overscroll-behavior-y:contain}
+button,.tile,.rowbtn,.chip,.mini,.btn,nav.tabs button,.flash{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+input,textarea,select{font-size:max(16px,1em)}
+.crash{display:flex;flex-direction:column;gap:12px;align-items:flex-start;padding:24px 16px;max-width:560px;margin:0 auto}
+.crash h1{font-size:24px}
+.crash .btn{width:100%}
+.crash small{color:var(--muted);word-break:break-word}
 button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--chija);outline-offset:2px}
 .ko{font-family:var(--ko)}
 #app{display:flex;flex-direction:column;height:100%}
@@ -838,11 +848,12 @@ const dstr=n=>new Date(n*DAY).toISOString().slice(0,10);
 // Étape d'une carte : pas de S.c = 처음 (découverte, tout est montré) ; 0 et 1 = QCM à 4 choix (reconnaissance) ; 2 ou absente = rappel libre.
 // QCM réussi deux fois → rappel libre ; rappel libre raté → retour au QCM une fois.
 let S={c:{},log:{},cfg:{nw:10,auto:true}};
-try{const r=JSON.parse(localStorage.getItem("hgn-srs")||"null");if(r&&r.c){S=Object.assign(S,r)}S.cfg=Object.assign({nw:10,auto:true},S.cfg||{});if(!S.cfg.m10){S.cfg.nw=10;S.cfg.m10=1;S.cfg.m30=1}}catch(e){}
+try{let r=null;for(const k of ["hgn-srs","hgn-srs-bak","hgn-srs-bak-d"]){try{const x=JSON.parse(localStorage.getItem(k)||"null");if(x&&x.c){r=x;break}}catch(e){}}if(r&&r.c){S=Object.assign(S,r)}S.cfg=Object.assign({nw:10,auto:true},S.cfg||{});if(!S.cfg.m10){S.cfg.nw=10;S.cfg.m10=1;S.cfg.m30=1}}catch(e){}
 try{const old=JSON.parse(localStorage.getItem("hgn-known")||"[]");if(old.length&&!S.mig){old.forEach(k=>{if(!S.c[k])S.c[k]=[today()+1+Math.floor(Math.random()*30),30,2.5,1,0]});S.mig=1}}catch(e){}
 let inSync=false,syT=0;
 let syDirty=true,syEtag=null,sySha=null;
-function save(){try{localStorage.setItem("hgn-srs",JSON.stringify(S))}catch(e){}if(!inSync){syDirty=true;if(typeof autoSync==="function")autoSync(3000)}}
+function snap(){try{const c=localStorage.getItem("hgn-srs");if(!c||c.length<20)return;const n=Date.now();if(n-(+localStorage.getItem("hgn-srs-bak-t")||0)>600000){localStorage.setItem("hgn-srs-bak",c);localStorage.setItem("hgn-srs-bak-t",n)}const d=dstr(today());if(localStorage.getItem("hgn-srs-bak-dd")!==d){localStorage.setItem("hgn-srs-bak-d",c);localStorage.setItem("hgn-srs-bak-dd",d)}}catch(e){}} // copies de sécurité : toutes les 10 min et une par jour
+function save(){snap();try{localStorage.setItem("hgn-srs",JSON.stringify(S))}catch(e){}if(!inSync){syDirty=true;if(typeof autoSync==="function")autoSync(3000)}}
 const known={has:k=>!!S.c[k]};
 const isNew=c=>!S.c[c.k];
 const isDue=c=>!!S.c[c.k]&&S.c[c.k][0]<=today();
@@ -1071,9 +1082,28 @@ let stack=[];
 let offMsg="";
 function go(v,push){if(push!==false)stack.push(v);render()}
 function back(){stack.pop();if(!stack.length)stack=[{v:"accueil"}];render()}
-function tab(name){stack=[{v:name}];try{history.replaceState(null,"","#"+name)}catch(e){location.hash=name}render()}
+function tab(name){stack=[{v:name}];try{history.replaceState(history.state,"","#"+name)}catch(e){location.hash=name}render()}
 function cur(){return stack[stack.length-1]}
-function render(){
+/* Le bouton Retour du téléphone (et le geste de bord sur iPhone) remonte d'un écran au lieu de fermer l'appli. L'historique du navigateur suit toujours la hauteur de la pile. */
+const SID=Math.random().toString(36).slice(2);let HD=0,IGN=0;
+try{history.replaceState({s:SID,d:0},"")}catch(e){}
+function syncHist(){if(IGN>0)return;const want=Math.max(0,stack.length-1);
+  try{if(HD<want){while(HD<want){HD++;history.pushState({s:SID,d:HD},"")}}else if(HD>want){const n=HD-want;HD=want;IGN++;history.go(-n)}}catch(e){IGN=0}}
+window.addEventListener("popstate",e=>{
+  if(IGN>0){IGN--;if(!IGN){try{history.replaceState({s:SID,d:0},"","#"+stack[0].v)}catch(x){}syncHist()}return}
+  const st=e.state;
+  if(!st||st.s!==SID){if(stack.length<=1&&HD===0){try{history.back()}catch(x){}}return} // entrée d'une session précédente : on quitte l'appli
+  let n=HD-st.d;HD=st.d;
+  if(n>0){while(n-->0&&stack.length>1)stack.pop();render()}else syncHist()});
+function crash(err){try{console.error(err)}catch(e){}
+  const v=document.getElementById("view");if(!v)return;
+  v.innerHTML=`<div class="crash"><h1>앗! · Oups<small>Cet écran a eu un souci. Ta progression n'est pas perdue.</small></h1>
+    <button class="btn" data-crash="home">홈 · Retour à l'accueil</button>
+    <button class="btn" data-crash="reload">다시 불러오기 · Recharger l'appli</button>
+    <button class="btn" data-crash="restore">Restaurer la dernière sauvegarde automatique</button>
+    <small>${String(err&&err.message||err).replace(/[<>&]/g,"")}</small></div>`}
+function render(){try{renderView()}catch(err){crash(err)}try{syncHist()}catch(e){}}
+function renderView(){
   if(typeof seanceBefore==="function")seanceBefore();
   document.querySelectorAll("#view audio").forEach(a=>{try{a.pause()}catch(e){}});
   if(typeof stopStory==="function")stopStory();
@@ -1159,6 +1189,7 @@ function vHome(){capJourHome();
     <div class="setrow"><span>Copier ma progression vers un autre appareil</span><span class="stepper"><button class="mini" data-act="export">Copier le code</button><button class="mini" data-act="import">Coller un code</button></span></div>
     <div id="xfer"></div>
     <p class="count">La progression est enregistrée sur cet appareil. Pour la retrouver ailleurs, copie le code ici et colle-le sur l'autre appareil.</p>
+    ${typeof appRows==="function"?appRows():""}
     <div class="setrow"><span>버전 · Version du ${BUILD}</span>${OFFLINE?`<button class="mini" data-act="update">업데이트 · Mettre à jour</button>`:""}</div>
     <p class="count" id="off">${offMsg}</p>
   </div></section>`;
@@ -1556,6 +1587,7 @@ document.addEventListener("keydown",e=>{
 let tsx=null,tsy=null;
 document.addEventListener("touchstart",e=>{const f=e.target.closest&&e.target.closest(".flash");if(f&&cur().v==="study"&&cur().rev){tsx=e.touches[0].clientX;tsy=e.touches[0].clientY}else tsx=null},{passive:true});
 document.addEventListener("touchend",e=>{if(tsx==null)return;const dx=e.changedTouches[0].clientX-tsx,dy=e.changedTouches[0].clientY-tsy;tsx=null;if(Math.abs(dx)>80&&Math.abs(dx)>2*Math.abs(dy)){const b=document.querySelector(dx>0?'[data-grade="3"]':'[data-grade="1"]');if(b)b.click()}},{passive:true});
+/*APPLI*/
 /*PRATIQUE*/
 /*SFXDATA*/
 /*SEANCE*/
