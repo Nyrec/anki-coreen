@@ -29,6 +29,7 @@ const isStandalone=()=>{try{return matchMedia("(display-mode: standalone)").matc
 function bakDate(){const t=+localStorage.getItem("hgn-srs-bak-t")||0;return t?new Date(t).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):""}
 function appRows(){let h="";
   try{
+    h+=lockRows();
     if(!isStandalone()){
       if(DEFERRED)h+=`<div class="setrow"><span>Installer sur cet appareil comme une appli</span><button class="mini" data-ap="install">Installer</button></div>`;
       else if(/iphone|ipad/i.test(navigator.userAgent))h+=`<p class="count">Pour l'avoir comme une appli : bouton Partager de Safari, puis « Sur l'écran d'accueil ».</p>`;
@@ -57,3 +58,43 @@ document.addEventListener("click",e=>{
     if(b.dataset.sure!=="1"){b.dataset.sure="1";b.dataset.was=b.textContent;b.textContent="Confirmer ? (revient à la dernière copie)";setTimeout(()=>{if(b.isConnected){b.dataset.sure="";b.textContent=b.dataset.was}},5000);return}
     if(restoreBackup()){b.textContent="Restauré. Rechargement…";setTimeout(()=>location.reload(),500)}else b.textContent="Aucune sauvegarde disponible pour l'instant."}
 });
+
+/* Verrou par code (facultatif) : sans le code, personne ne peut, sur cet appareil, changer la synchronisation,
+   coller une autre progression, restaurer une sauvegarde ni envoyer de PDF vers GitHub.
+   Le code n'est jamais stocké en clair (empreinte SHA-256 salée). Déverrouillé 10 min après saisie. */
+const LOCKK="hgn-lock";let UNLOCK_UNTIL=0,LOCKFAIL=0,LOCKWAIT=0;
+function lockOn(){try{return !!JSON.parse(localStorage.getItem(LOCKK)||"null")}catch(e){return false}}
+async function pinHash(pin,salt){const d=new TextEncoder().encode(salt+":"+pin);const h=await crypto.subtle.digest("SHA-256",d);return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("")}
+async function pinOk(pin){try{const o=JSON.parse(localStorage.getItem(LOCKK)||"null");return !!o&&o.h===await pinHash(pin,o.s)}catch(e){return false}}
+async function pinSet(pin){const s=crypto.getRandomValues(new Uint32Array(2)).join("-");localStorage.setItem(LOCKK,JSON.stringify({s,h:await pinHash(pin,s)}))}
+const SENSITIVE='[data-act="sync-cfg"],[data-act="sync-save"],[data-act="sync-off"],[data-act="import"],[data-act="import-ok"],[data-crash="restore"],label[for="pdfin"],#pdfin,[data-lock="off"],[data-lock="change"]';
+function pinSheet(title,cb){
+  const o=document.createElement("div");o.className="pinov";
+  o.innerHTML=`<form class="pinbox"><b>🔒 ${title}</b><input type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Code" aria-label="Code"><p class="count" id="pinmsg"></p><div class="actions"><button type="button" class="mini" data-pin="x">Annuler</button><button class="btn">OK</button></div></form>`;
+  document.body.appendChild(o);const i=o.querySelector("input");setTimeout(()=>{try{i.focus()}catch(e){}},50);
+  const close=()=>o.remove();o.querySelector('[data-pin="x"]').onclick=close;o.onclick=e=>{if(e.target===o)close()};
+  o.querySelector("form").onsubmit=async e=>{e.preventDefault();const m=o.querySelector("#pinmsg");const r=await cb(i.value.trim(),m);if(r)close();else{i.value="";i.focus()}};
+}
+function askUnlock(then){
+  pinSheet("Code de l'appli",async(pin,m)=>{
+    if(Date.now()<LOCKWAIT){m.textContent="Trop d'essais. Réessaie dans une minute.";return false}
+    if(await pinOk(pin)){LOCKFAIL=0;UNLOCK_UNTIL=Date.now()+600000;then();return true}
+    if(++LOCKFAIL>=5){LOCKFAIL=0;LOCKWAIT=Date.now()+60000}
+    m.textContent="Code incorrect.";return false})}
+// Interception avant les autres gestionnaires (phase de capture).
+document.addEventListener("click",e=>{
+  const el=e.target.closest&&e.target.closest(SENSITIVE);if(!el)return;
+  if(el.dataset.lock==="off"||el.dataset.lock==="change"){e.preventDefault();e.stopImmediatePropagation();
+    askUnlock(()=>{if(el.dataset.lock==="off"){localStorage.removeItem(LOCKK);syToast("Verrou retiré.");try{render()}catch(x){}}else newPin()});return}
+  if(!lockOn()||Date.now()<UNLOCK_UNTIL)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  askUnlock(()=>{const t=el.tagName==="LABEL"?document.getElementById(el.htmlFor):el;if(t)t.click()});
+},true);
+function newPin(){pinSheet("Choisis un code (4 chiffres ou plus)",async(pin,m)=>{
+  if(!/^\d{4,12}$/.test(pin)){m.textContent="4 à 12 chiffres.";return false}
+  pinSheet("Retape le code",async(p2,m2)=>{if(p2!==pin){m2.textContent="Les deux codes sont différents.";return false}
+    await pinSet(pin);UNLOCK_UNTIL=Date.now()+600000;syToast("🔒 Verrou activé sur cet appareil.");try{render()}catch(x){}return true});return true})}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-lock="on"]');if(b)newPin()});
+function lockRows(){return lockOn()
+  ?`<div class="setrow"><span>🔒 Verrou par code · activé</span><span class="stepper"><button class="mini" data-lock="change">Changer</button><button class="mini" data-lock="off">Retirer</button></span></div><p class="count">Le code est demandé pour régler la synchronisation, coller une autre progression, restaurer une sauvegarde ou envoyer un PDF.</p>`
+  :`<div class="setrow"><span>🔓 Verrou par code</span><button class="mini" data-lock="on">Activer</button></div><p class="count">Facultatif : empêche quelqu'un qui a ton appareil en main de modifier ta synchronisation ou tes envois.</p>`}
