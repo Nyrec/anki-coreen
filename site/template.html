@@ -828,6 +828,11 @@ nav.tabs button[aria-current="page"] b{color:var(--jjok)}
 @media (min-width:820px){nav.tabs button b{font-size:14px!important}}
 .calm2 small{color:var(--muted)!important}
 .calm2{background:var(--card)!important;color:var(--jjok)!important;border:1px solid var(--line)!important}
+.seg{display:flex;gap:4px;padding:4px;background:var(--line);border-radius:12px;margin:-4px 0 2px;position:sticky;top:0;z-index:5}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:9px 6px;font-size:14px;color:var(--muted);transition:background .2s,color .2s}
+.seg button b{font-size:15px}
+.seg button[aria-selected="true"]{background:var(--card);color:var(--jjok);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+nav.tabs button{min-width:0}
 </style>
 </head>
 <body>
@@ -839,13 +844,11 @@ nav.tabs button[aria-current="page"] b{color:var(--jjok)}
   <main id="main"><div class="wrap" id="view"></div></main>
   <nav class="tabs" id="tabs" aria-label="Sections">
     <button data-tab="accueil"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><b>홈</b>Accueil</button>
-    <button data-tab="themes"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><b>주제</b>Thèmes</button>
+    <button data-tab="themes"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><b>단어</b>Vocabulaire</button>
     <button data-tab="cours"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5C5.5 5 9 5 12 7c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z"/><path d="M12 7v12.5"/></svg><b>수업</b>Cours</button>
     <button data-tab="pratique"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/></svg><b>연습</b>Pratique</button>
-    <button data-tab="histoires"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h10.5A1.5 1.5 0 0 1 18 5v15.5H7.5A2.5 2.5 0 0 1 5 18V4.5a1 1 0 0 1 1-1z"/><path d="M5 18a2.5 2.5 0 0 1 2.5-2.5H18"/><path d="M9 8h6"/></svg><b>이야기</b>Histoires</button>
-    <button data-tab="ecoute"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4" height="6" rx="1.5"/><rect x="16.5" y="14" width="4" height="6" rx="1.5"/></svg><b>듣기</b>Écoute</button>
-    <button data-tab="cerveau"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="12" cy="13" r="2.4"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M7.8 8.3l2.5 3M16.3 7.5l-2.6 3.6M10.4 14.6l-2.6 2.6M13.8 14.6l2.6 2"/></svg><b>뇌</b>Cerveau</button>
-  </nav>
+    <button data-tab="histoires"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h10.5A1.5 1.5 0 0 1 18 5v15.5H7.5A2.5 2.5 0 0 1 5 18V4.5a1 1 0 0 1 1-1z"/><path d="M5 18a2.5 2.5 0 0 1 2.5-2.5H18"/><path d="M9 8h6"/></svg><b>읽기·듣기</b>Lire · Écouter</button>
+    </nav>
 </div>
 <script>
 const DATA=/*DATA*/;
@@ -1109,6 +1112,9 @@ function courseLabel(id){return id==="jour"?"Mots du jour":id==="moi"?"Mon journ
 
 /* ---------- navigation ---------- */
 let stack=[];
+/* 5 onglets (20 déc.) : certaines parties partagent un onglet, avec un sélecteur en haut. */
+const TABOF={cerveau:"themes",ecoute:"histoires"};
+const SEGS={themes:[["themes","주제","Thèmes"],["cerveau","뇌","Cerveau"]],histoires:[["histoires","이야기","Histoires"],["ecoute","듣기","Écoute"]]};
 let offMsg="";
 function go(v,push){if(push!==false)stack.push(v);render()}
 function back(){stack.pop();if(!stack.length)stack=[{v:"accueil"}];render()}
@@ -1140,14 +1146,19 @@ function renderView(){
   if(typeof seanceBefore==="function")seanceBefore();
   document.querySelectorAll("#view audio").forEach(a=>{try{a.pause()}catch(e){}});
   if(typeof stopStory==="function")stopStory();
-  const s=cur();const root=["accueil","themes","cours","pratique","histoires","ecoute","cerveau"].includes(s.v)?s.v:stack[0].v;
+  const s=cur();const root0=["accueil","themes","cours","pratique","histoires","ecoute","cerveau"].includes(s.v)?s.v:stack[0].v;const root=TABOF[root0]||root0;
   document.querySelectorAll("#tabs button").forEach(b=>b.dataset.tab===root?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   closeSheet();
   ({accueil:vHome,themes:vThemes,cours:vCours,fiches:vFiches,histoires:vStories,ecoute:vPods,pod:vPod,cerveau:vCerveau,node:vNode,pratique:vPratique,journal:vJournal,dictee:vDictee,irreg:vIrreg,hanja:vHanja,deck:vDeck,fiche:vFiche,story:vStory,study:vStudy,quiz:vQuiz,exam:vExam,speak:vSpeak,step:vStep,finale:vFinale,room:vRoom,topik:vTopik,village:vVillage})[s.v](s);
+  if(stack.length===1&&SEGS[root]){const v=$("#view");v.insertAdjacentHTML("afterbegin",`<div class="seg" role="tablist">${SEGS[root].map(([k,ko,fr])=>`<button role="tab" data-seg="${k}" aria-selected="${k===s.v}"><b class="ko">${ko}</b> ${fr}</button>`).join("")}</div>`)}
   if(!s.keepScroll)$("#main").scrollTop=s.scroll||0;
   if(typeof seanceAfter==="function")seanceAfter(s);
 }
-$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)tab(b.dataset.tab)});
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.tab,s0=stack[0].v;
+  // retoucher l'onglet déjà ouvert garde la partie choisie (ex. 듣기) ; venir d'ailleurs rouvre la dernière partie utilisée
+  tab(SEGS[k]?(TABOF[s0]===k||s0===k?s0:(LASTSEG[k]||k)):k)});
+const LASTSEG={};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-seg]");if(!b)return;const k=b.dataset.seg;LASTSEG[TABOF[k]||k]=k;if(typeof sfx==="function")try{sfx("tap")}catch(x){}tab(k)});
 const backBtn=()=>stack.length>1?'<button class="back" data-act="back">‹ 뒤로 · Retour</button>':"";
 
 /* ---------- accueil : tableau de bord ---------- */
@@ -1629,7 +1640,7 @@ document.addEventListener("touchend",e=>{if(tsx==null)return;const dx=e.changedT
 /*VILLAGE*/
 /*BRAIN*/
 const start=(location.hash||"").slice(1);
-tab(["accueil","themes","cours","fiches","histoires","ecoute"].includes(start)?start:"accueil");
+tab(["accueil","themes","cours","fiches","histoires","ecoute","cerveau","pratique"].includes(start)?start:"accueil");
 </script>
 </body>
 </html>
