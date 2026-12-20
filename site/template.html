@@ -37,6 +37,25 @@ input,textarea,select{font-size:max(16px,1em)}
 .crash h1{font-size:24px}
 .crash .btn{width:100%}
 .crash small{color:var(--muted);word-break:break-word}
+/* ---- 20 déc. : finition « appli de langues » ---- */
+nav.tabs{position:relative;z-index:30;box-shadow:0 -6px 20px rgba(0,0,0,.05)}
+nav.tabs button{gap:2px;padding:7px 1px 8px;font-size:9.5px;line-height:1.1;position:relative;transition:color .2s}
+nav.tabs button b{font-size:12.5px;font-weight:700}
+nav.tabs .ti{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;padding:3px 14px;box-sizing:content-box;border-radius:99px;transition:background .25s,transform .25s}
+nav.tabs button[aria-current="page"] .ti{background:var(--jjok-soft);stroke-width:2.2;transform:translateY(-1px)}
+nav.tabs button:active .ti{transform:scale(.9)}
+@media (min-width:820px){nav.tabs .ti{width:26px;height:26px}nav.tabs button b{font-size:15px}}
+#view.enter{animation:vin .22s cubic-bezier(.2,.7,.3,1)}
+@keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#view.enter{animation:none}}
+.btn,.mini,.chip,.tile,.rowbtn{transition:transform .12s ease,box-shadow .2s,background .2s}
+.btn:active,.mini:active,.chip:active,.tile:active,.rowbtn:active{transform:scale(.97)}
+.sessrow{display:flex;align-items:center;gap:10px;margin:2px 0 4px}
+.sessrow .bar.sess{flex:1;height:12px;margin:0;border-radius:99px}
+.sessrow .bar.sess i{border-radius:99px;transition:width .45s cubic-bezier(.2,.8,.2,1);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),inset 0 3px 0 rgba(255,255,255,.25)}
+.sessn{font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;min-width:42px;text-align:right}
+.sopts{display:none;gap:6px;flex-wrap:wrap}.sopts.open{display:contents}
+.sopt-t[aria-expanded="true"]{background:var(--jjok-soft);color:var(--jjok)}
 .pinov{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .pinbox{background:var(--card);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;width:min(320px,100%)}
 .pinbox input{font-size:22px;letter-spacing:6px;text-align:center;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
@@ -802,6 +821,13 @@ body.th-royal{--jjok:#5b2a86;--jjok-soft:#efe5f7;--chija:#d4a72c;--a1:#b3122f}
  .stepscr .btn.big{font-size:16px;padding:12px 20px}.stepscr .btn{font-size:14px}
  .nxban{font-size:14px;padding:10px 12px}.nxban b{font-size:15px}.nxban .mini{font-size:13px}}
 .pdfl{list-style:none;padding:0;margin:8px 0 0}.pdfl li{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;gap:8px;align-items:baseline}.pdfl li small{color:var(--muted);margin-left:auto}
+/* Onglets à icônes (20 déc.) : remplace les anciens libellés en pastille. */
+nav.tabs button b{font-size:12px!important;padding:0!important;width:auto!important;background:none!important;box-shadow:none!important;border-radius:0!important;font-family:var(--ko)}
+nav.tabs button[aria-current="page"] b:after{display:none!important}
+nav.tabs button[aria-current="page"] b{color:var(--jjok)}
+@media (min-width:820px){nav.tabs button b{font-size:14px!important}}
+.calm2 small{color:var(--muted)!important}
+.calm2{background:var(--card)!important;color:var(--jjok)!important;border:1px solid var(--line)!important}
 </style>
 </head>
 <body>
@@ -812,13 +838,13 @@ body.th-royal{--jjok:#5b2a86;--jjok-soft:#efe5f7;--chija:#d4a72c;--a1:#b3122f}
 <div id="app">
   <main id="main"><div class="wrap" id="view"></div></main>
   <nav class="tabs" id="tabs" aria-label="Sections">
-    <button data-tab="accueil"><b>홈</b>Accueil</button>
-    <button data-tab="themes"><b>주제</b>Thèmes</button>
-    <button data-tab="cours"><b>수업</b>Cours</button>
-    <button data-tab="pratique"><b>연습</b>Pratique</button>
-    <button data-tab="histoires"><b>이야기</b>Histoires</button>
-    <button data-tab="ecoute"><b>듣기</b>Écoute</button>
-    <button data-tab="cerveau"><b>뇌</b>Cerveau</button>
+    <button data-tab="accueil"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><b>홈</b>Accueil</button>
+    <button data-tab="themes"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><b>주제</b>Thèmes</button>
+    <button data-tab="cours"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5C5.5 5 9 5 12 7c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z"/><path d="M12 7v12.5"/></svg><b>수업</b>Cours</button>
+    <button data-tab="pratique"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/></svg><b>연습</b>Pratique</button>
+    <button data-tab="histoires"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h10.5A1.5 1.5 0 0 1 18 5v15.5H7.5A2.5 2.5 0 0 1 5 18V4.5a1 1 0 0 1 1-1z"/><path d="M5 18a2.5 2.5 0 0 1 2.5-2.5H18"/><path d="M9 8h6"/></svg><b>이야기</b>Histoires</button>
+    <button data-tab="ecoute"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4" height="6" rx="1.5"/><rect x="16.5" y="14" width="4" height="6" rx="1.5"/></svg><b>듣기</b>Écoute</button>
+    <button data-tab="cerveau"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="12" cy="13" r="2.4"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M7.8 8.3l2.5 3M16.3 7.5l-2.6 3.6M10.4 14.6l-2.6 2.6M13.8 14.6l2.6 2"/></svg><b>뇌</b>Cerveau</button>
   </nav>
 </div>
 <script>
@@ -1106,7 +1132,10 @@ function crash(err){try{console.error(err)}catch(e){}
     <button class="btn" data-crash="reload">다시 불러오기 · Recharger l'appli</button>
     <button class="btn" data-crash="restore">Restaurer la dernière sauvegarde automatique</button>
     <small>${String(err&&err.message||err).replace(/[<>&]/g,"")}</small></div>`}
-function render(){try{renderView()}catch(err){crash(err)}try{syncHist()}catch(e){}}
+let LASTV=null;
+function render(){const s=cur(),nv=s!==LASTV;LASTV=s;try{renderView()}catch(err){crash(err)}
+  if(nv&&!s.keepScroll){const v=document.getElementById("view");if(v){v.classList.remove("enter");void v.offsetWidth;v.classList.add("enter")}}
+  try{syncHist()}catch(e){}}
 function renderView(){
   if(typeof seanceBefore==="function")seanceBefore();
   document.querySelectorAll("#view audio").forEach(a=>{try{a.pause()}catch(e){}});
@@ -1295,8 +1324,8 @@ function vStudy(s){
   if(cs[1]>=7)modes.push(wOK?"write":c.p!=="gram"?"fr":"");if(earOK)modes.push("ear");dir=modes[cs[3]%modes.length]}
   const front=dir==="fr"?biH(c):dir==="ear"||dir==="ctx"?"":esc(c.k);
   const qn=s.queue.filter(k=>!S.c[k]).length,ql=s.queue.filter(k=>S.c[k]&&S.c[k][1]===0).length,qr=s.queue.length-qn-ql;
-  const head=`${backBtn()}<div class="study"><div class="meta">${s.combo>=3?`<span class="combo${s.comboNew?" pop":""}">🔥 ${s.combo} 연속 · d'affilée</span>`:""}<span class="qc"><b style="color:var(--jjok)">${qn}</b> 새 카드 · <b style="color:var(--chija)">${ql}</b> 배우는 중 · <b style="color:var(--a1)">${qr}</b> 복습<br>nouvelles · en apprentissage · révisions</span><button class="mini" data-act="dir">${s.dir==="fr"?"번역 → 한국어 · Traduction → coréen":s.dir==="ko"?"한국어 → 번역 · Coréen → traduction":s.dir==="ear"?"듣기 → 뜻 · Écoute → sens":s.dir==="ctx"?"빈칸 · Phrase à trou":"방향 : 자동 · Sens : automatique"}</button><button class="mini${s.calm?" on":""}" data-act="calm" aria-pressed="${!!s.calm}">${s.calm?"✍️ 조용히 · Au calme : écouter et écrire":"✍️ 조용히 · Au calme"}</button>${canPlay?`<button class="mini snd ${sndMode()}" data-act="snd">${SND[sndMode()]}</button>`:""}${s.last?`<button class="mini" data-act="undo">되돌리기 · Annuler</button>`:""}</div>
-  <div class="bar sess" style="--c:var(--a1)"><i style="width:${s.done+s.queue.length?Math.round(100*s.done/(s.done+s.queue.length)):0}%"></i></div>`;
+  const head=`${backBtn()}<div class="study"><div class="meta">${s.combo>=3?`<span class="combo${s.comboNew?" pop":""}">🔥 ${s.combo} 연속 · d'affilée</span>`:""}<span class="qc"><b style="color:var(--jjok)">${qn}</b> 새 카드 · <b style="color:var(--chija)">${ql}</b> 배우는 중 · <b style="color:var(--a1)">${qr}</b> 복습<br>nouvelles · en apprentissage · révisions</span><button class="mini sopt-t" data-sopt="1" aria-expanded="${!!s.optsOpen}" title="Réglages de la série">⚙︎</button><span class="sopts${s.optsOpen?" open":""}"><button class="mini" data-act="dir">${s.dir==="fr"?"번역 → 한국어 · Traduction → coréen":s.dir==="ko"?"한국어 → 번역 · Coréen → traduction":s.dir==="ear"?"듣기 → 뜻 · Écoute → sens":s.dir==="ctx"?"빈칸 · Phrase à trou":"방향 : 자동 · Sens : automatique"}</button><button class="mini${s.calm?" on":""}" data-act="calm" aria-pressed="${!!s.calm}">${s.calm?"✍️ 조용히 · Au calme : écouter et écrire":"✍️ 조용히 · Au calme"}</button>${canPlay?`<button class="mini snd ${sndMode()}" data-act="snd">${SND[sndMode()]}</button>`:""}</span>${s.last?`<button class="mini" data-act="undo">되돌리기 · Annuler</button>`:""}</div>
+  <div class="sessrow"><div class="bar sess" style="--c:var(--a1)"><i style="width:${s.done+s.queue.length?Math.round(100*s.done/(s.done+s.queue.length)):0}%"></i></div><span class="sessn">${s.done}/${s.done+s.queue.length}</span></div>`;
   const listen=(word,ex)=>canPlay?`<div class="actions center">${word&&sp(c)?`<button class="mini" data-say="${esc(sp(c))}">단어 듣기 · Écouter le mot</button>`:""}${ex&&c.x?`<button class="mini" data-say="${esc(c.x)}">문장 듣기 · Écouter la phrase</button>`:""}</div>`:"";
   const backSide=()=>`<div class="ans">${biH(c)}</div>${c.x?`<div class="ko exx">${esc(c.x)}</div><div class="hint">${biS(c)}</div>`:""}${c.n?`<div class="hint">${esc(c.n)}</div>`:""}`;
   const stg=stage(c.k);

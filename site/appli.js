@@ -98,3 +98,11 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 function lockRows(){return lockOn()
   ?`<div class="setrow"><span>🔒 Verrou par code · activé</span><span class="stepper"><button class="mini" data-lock="change">Changer</button><button class="mini" data-lock="off">Retirer</button></span></div><p class="count">Le code est demandé pour régler la synchronisation, coller une autre progression, restaurer une sauvegarde ou envoyer un PDF.</p>`
   :`<div class="setrow"><span>🔓 Verrou par code</span><button class="mini" data-lock="on">Activer</button></div><p class="count">Facultatif : empêche quelqu'un qui a ton appareil en main de modifier ta synchronisation ou tes envois.</p>`}
+
+// Réglages de la série de cartes repliés derrière ⚙︎ (moins d'encombrement), ouverts à la demande.
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sopt]");if(!b)return;
+  const s=cur();s.optsOpen=!s.optsOpen;b.setAttribute("aria-expanded",s.optsOpen);const o=b.nextElementSibling;if(o)o.classList.toggle("open",s.optsOpen)});
+
+// Vibrations légères sur Android (iPhone ne les permet pas sur le web), avec les sons de l'appli.
+const VIB={tap:6,next:10,ok:14,good:14,coin:12,step:[12,40,18],streak:[15,50,25,50,35],fanfare:[20,60,30,60,45],buy:[10,30,10],chirp:8,ko:[35,45,35],bad:[35,45,35],err:[35,45,35]};
+try{if(typeof sfx==="function"&&navigator.vibrate){const _sfx=sfx;sfx=function(n){try{if((typeof sfxOn!=="function"||sfxOn())&&S.cfg.vib!==false){const k=Object.keys(VIB).find(x=>String(n).startsWith(x));if(k)navigator.vibrate(VIB[k])}}catch(e){}return _sfx.apply(this,arguments)}}}catch(e){}
