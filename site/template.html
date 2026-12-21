@@ -833,6 +833,18 @@ nav.tabs button[aria-current="page"] b{color:var(--jjok)}
 .seg button b{font-size:15px}
 .seg button[aria-selected="true"]{background:var(--card);color:var(--jjok);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 nav.tabs button{min-width:0}
+.vyline{position:relative;display:flex;flex-direction:column;gap:10px;margin:8px 0 14px;padding-left:6px}
+.vyline:before{content:"";position:absolute;left:24px;top:20px;bottom:20px;width:4px;border-radius:2px;background:repeating-linear-gradient(var(--line) 0 8px,transparent 8px 14px)}
+.vyrow{position:relative;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;opacity:.6}
+.vyrow.open,.vyrow.done{opacity:1}.vyrow.open{border-color:var(--jjok)}
+.vydot{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--paper);border:2px solid var(--line);font-size:18px;z-index:1}
+.vyrow.open .vydot{border-color:var(--jjok)}.vyrow.done .vydot{background:var(--jjok);color:#fff;border-color:var(--jjok)}
+.vyinfo{flex:1;min-width:0;display:flex;flex-direction:column}.vyinfo small{color:var(--muted);font-size:12px}
+.vypass{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.vypass span{width:64px;height:64px;border-radius:50%;border:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;color:var(--muted)}
+.vypass span.on{border:2px solid var(--chija,#c8102e);color:var(--chija,#c8102e);transform:rotate(-8deg)}.vypass small{font-size:10px}
+.vytext p{margin:10px 0;font-size:17px;line-height:1.5}.vytext p .mini{margin-right:4px;vertical-align:middle}.vytext p small{display:block;color:var(--muted);font-size:13px;margin-left:44px}
+.vyq{display:grid;gap:8px;margin:10px 0}.vyq .good{background:#2e8b57!important;color:#fff!important}.vyq .bad{background:#c8102e!important;color:#fff!important}
+.vlist .setrow{gap:8px}.vlist .setrow small{display:block;color:var(--muted);font-size:12px}
 </style>
 </head>
 <body>
@@ -1022,7 +1034,7 @@ function mergeS(a,b){
   const o=Object.assign({},a,{c:{},log:{},read:{},heard:{}});
   for(const k of new Set([...Object.keys(a.c||{}),...Object.keys(b.c||{})])){const x=(a.c||{})[k],y=(b.c||{})[k];o.c[k]=!x?y:!y?x:(y[3]>x[3]||(y[3]===x[3]&&y[0]>x[0])?y:x)}
   for(const d of new Set([...Object.keys(a.log||{}),...Object.keys(b.log||{})])){const x=(a.log||{})[d]||[0,0,0,0],y=(b.log||{})[d]||[0,0,0,0];o.log[d]=[0,1,2,3,4,5,6,7,8,9].map(i=>Math.max(x[i]||0,y[i]||0))}
-  Object.assign(o.read,b.read||{},a.read||{});for(const f of ["notes","jr","my"]){o[f]={};for(const k of new Set([...Object.keys(a[f]||{}),...Object.keys(b[f]||{})])){const x=(a[f]||{})[k],y=(b[f]||{})[k];o[f][k]=!x?y:!y?x:((y.u||0)>(x.u||0)?y:x)}}o.dict=a.dict&&b.dict?(a.dict.n>=b.dict.n?a.dict:b.dict):(a.dict||b.dict);Object.assign(o.heard,b.heard||{},a.heard||{});o.exam=(a.exam||[]).length>=(b.exam||[]).length?a.exam:b.exam;o.rl=(a.rl||[]).length>=(b.rl||[]).length?a.rl:b.rl;o.mig=a.mig||b.mig;if(a.topik||b.topik)o.topik=typeof mergeTopik==="function"?mergeTopik(a.topik,b.topik):(a.topik||b.topik);if(a.vil||b.vil)o.vil=typeof mergeVil==="function"?mergeVil(a.vil,b.vil):(a.vil||b.vil);if(a.shop||b.shop)o.shop=typeof mergeShop==="function"?mergeShop(a.shop,b.shop):(a.shop||b.shop);return o;
+  Object.assign(o.read,b.read||{},a.read||{});for(const f of ["notes","jr","my"]){o[f]={};for(const k of new Set([...Object.keys(a[f]||{}),...Object.keys(b[f]||{})])){const x=(a[f]||{})[k],y=(b[f]||{})[k];o[f][k]=!x?y:!y?x:((y.u||0)>(x.u||0)?y:x)}}o.dict=a.dict&&b.dict?(a.dict.n>=b.dict.n?a.dict:b.dict):(a.dict||b.dict);Object.assign(o.heard,b.heard||{},a.heard||{});o.exam=(a.exam||[]).length>=(b.exam||[]).length?a.exam:b.exam;o.rl=(a.rl||[]).length>=(b.rl||[]).length?a.rl:b.rl;o.mig=a.mig||b.mig;if(a.topik||b.topik)o.topik=typeof mergeTopik==="function"?mergeTopik(a.topik,b.topik):(a.topik||b.topik);if(a.voy||b.voy)o.voy={st:Object.assign({},(b.voy||{}).st||{},(a.voy||{}).st||{})};if(a.vil||b.vil)o.vil=typeof mergeVil==="function"?mergeVil(a.vil,b.vil):(a.vil||b.vil);if(a.shop||b.shop)o.shop=typeof mergeShop==="function"?mergeShop(a.shop,b.shop):(a.shop||b.shop);return o;
 }
 // Synchronisation quasi instantanée : envoi 3 s après un changement, vérification toutes les 8 s. La lecture ajoute ?t= pour passer outre le cache de l API GitHub (sinon jusqu à 1 min de retard).
 // La vérification utilise l'ETag : une réponse « rien de neuf » (304) ne compte pas dans le quota GitHub.
@@ -1149,7 +1161,7 @@ function renderView(){
   const s=cur();const root0=["accueil","themes","cours","pratique","histoires","ecoute","cerveau"].includes(s.v)?s.v:stack[0].v;const root=TABOF[root0]||root0;
   document.querySelectorAll("#tabs button").forEach(b=>b.dataset.tab===root?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   closeSheet();
-  ({accueil:vHome,themes:vThemes,cours:vCours,fiches:vFiches,histoires:vStories,ecoute:vPods,pod:vPod,cerveau:vCerveau,node:vNode,pratique:vPratique,journal:vJournal,dictee:vDictee,irreg:vIrreg,hanja:vHanja,deck:vDeck,fiche:vFiche,story:vStory,study:vStudy,quiz:vQuiz,exam:vExam,speak:vSpeak,step:vStep,finale:vFinale,room:vRoom,topik:vTopik,village:vVillage})[s.v](s);
+  ({accueil:vHome,themes:vThemes,cours:vCours,fiches:vFiches,histoires:vStories,ecoute:vPods,pod:vPod,cerveau:vCerveau,node:vNode,pratique:vPratique,journal:vJournal,dictee:vDictee,irreg:vIrreg,hanja:vHanja,deck:vDeck,fiche:vFiche,story:vStory,study:vStudy,quiz:vQuiz,exam:vExam,speak:vSpeak,step:vStep,finale:vFinale,room:vRoom,topik:vTopik,village:vVillage,voyage:vVoyage})[s.v](s);
   if(stack.length===1&&SEGS[root]){const v=$("#view");v.insertAdjacentHTML("afterbegin",`<div class="seg" role="tablist">${SEGS[root].map(([k,ko,fr])=>`<button role="tab" data-seg="${k}" aria-selected="${k===s.v}"><b class="ko">${ko}</b> ${fr}</button>`).join("")}</div>`)}
   if(!s.keepScroll)$("#main").scrollTop=s.scroll||0;
   if(typeof seanceAfter==="function")seanceAfter(s);
@@ -1638,6 +1650,7 @@ document.addEventListener("touchend",e=>{if(tsx==null)return;const dx=e.changedT
 /*BOUTIQUE*/
 /*TOPIK*/
 /*VILLAGE*/
+/*VOYAGE*/
 /*BRAIN*/
 const start=(location.hash||"").slice(1);
 tab(["accueil","themes","cours","fiches","histoires","ecoute","cerveau","pratique"].includes(start)?start:"accueil");

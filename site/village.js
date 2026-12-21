@@ -32,6 +32,14 @@ function mktStock(){const x=vil().b.market;if(!x||!bLv("market"))return 0;const 
 const fmtLeft=ms=>{const m=Math.ceil(ms/6e4);return m>=60?Math.floor(m/60)+" h "+(m%60?String(m%60).padStart(2,"0"):""):m+" min"};
 const rushCost=ms=>Math.max(5,Math.ceil(ms/6e4/3));
 
+// Une ligne par bâtiment, avec son bouton : tout se fait sans toucher la carte.
+function vRow(id,bal,free){const b=BLD[id],lv=bLv(id),x=vil().b[id],busy=bBusy(id);let btn,info;
+  if(busy){const left=x.until-Date.now(),rc=rushCost(left);info=`🔨 niveau ${x.lv} dans ${fmtLeft(left)}`;btn=`<button class="mini" data-vact="rush" data-id="${id}" ${bal>=rc?"":"disabled"}>⚡ ${rc} ${COIN}</button>`}
+  else if(lv<3&&typeof bldLocked==="function"&&bldLocked(id)){const st=BLDNEED[id];info=`🔒 tampon de ${st.ko} (${st.fr})`;btn=`<button class="mini" data-act="voyage">🧭 Voyage</button>`}
+  else if(lv<3){const c=b[3][lv];info=lv?`niveau ${lv}/3 · améliorer : ${c} ${COIN}`:`à construire : ${c} ${COIN} · ${fmtLeft(b[4][lv]*6e4)}`;btn=`<button class="mini${bal>=c&&free>0?" on":""}" data-vact="up" data-id="${id}" ${bal>=c&&free>0?"":"disabled"}>${lv?"⬆ Améliorer":"🏗 Construire"}</button>`}
+  else{info="niveau 3/3 ✓";btn=""}
+  if(id==="market"&&lv&&!busy&&mktStock())btn=`<button class="mini on" data-vact="collect" data-id="market">🪙 Récolter ${mktStock()}</button>`+btn;
+  return `<div class="setrow"><span><b class="ko">${b[0]}</b> · ${b[1]}<small>${info}</small></span><span class="stepper"><button class="mini" data-vb="${id}" aria-label="Voir sur la carte">👁</button>${btn}</span></div>`}
 /* ---- dessins des bâtiments (base au point 0,0) ---- */
 const ROOF=(w,y,c)=>`<path d="M${-w} ${y} Q0 ${y-14} ${w} ${y} L${w-6} ${y-9} Q0 ${y-24} ${-w+6} ${y-9} Z" fill="${c||"#3a3f4a"}"/><path d="M${-w-3} ${y+1} q4 -2 6 -6 M${w+3} ${y+1} q-4 -2 -6 -6" stroke="${c||"#3a3f4a"}" stroke-width="3" fill="none"/>`;
 function bldArt(id,lv){const L=Math.max(1,lv);
@@ -71,6 +79,7 @@ function villageSVG(sel){const sc=vScene(),S0=SCENES[sc],now=Date.now();
 function vVillage(s){const v=vil(),sel=s.sel||"hanok",b=BLD[sel],lv=bLv(sel),x=v.b[sel],busy=bBusy(sel),bal=balance(),free=v.bu-buildersBusy();
   let act="";
   if(busy){const left=x.until-Date.now(),rc=rushCost(left);act=`<p class="count">🔨 Chantier vers le niveau ${x.lv} : encore ${fmtLeft(left)}.</p><button class="btn${bal>=rc?"":" ghost"}" data-vact="rush" ${bal>=rc?"":"disabled"}>⚡ 지금 완료 · Finir maintenant (${rc} ${COIN})</button>`}
+  else if(lv<3&&typeof bldLocked==="function"&&bldLocked(sel)){const st=BLDNEED[sel];act=`<p class="count">🔒 Gagne le tampon de <b class="ko">${st.ko}</b> (${st.fr}) dans le voyage pour le construire.</p><button class="btn ghost" data-act="voyage">🧭 여행 · Voir le voyage</button>`}
   else if(lv<3){const c=b[3][lv],d=b[4][lv];act=`<button class="btn big${bal>=c&&free>0?"":" ghost"}" data-vact="up" ${bal>=c&&free>0?"":"disabled"}>${lv?`⬆ 레벨 ${lv+1} · Améliorer`:"🏗 짓기 · Construire"} — ${c} ${COIN} · ${fmtLeft(d*6e4)}</button>${free<=0?`<p class="count">Tous tes ouvriers sont occupés.</p>`:bal<c?`<p class="count">Il te manque ${c-bal} ${COIN}.</p>`:""}`}
   else act=`<p class="tagok">✓ Niveau maximum</p>`;
   const mk=sel==="market"&&lv?`<div class="mkbox"><b>🪙 ${mktStock()} en stock</b><small>+${MKT_RATE[lv]} par jour travaillé · réserve max ${MKT_RATE[lv]*MKT_CAP}</small><button class="btn" data-vact="collect" ${mktStock()?"":"disabled"}>수확 · Récolter</button></div>`:"";
@@ -80,13 +89,14 @@ function vVillage(s){const v=vil(),sel=s.sel||"hanok",b=BLD[sel],lv=bLv(sel),x=v
   <div class="vwrap">${villageSVG(sel)}</div>
   <section class="vpanel"><div class="vph"><b class="ko">${b[0]}</b><span>${b[1]} · ${lv?`niveau ${lv}/3`:"pas encore construit"}</span></div><p class="count">${b[2]}</p>${mk}${act}</section>
   ${v.bu<2?`<section class="vpanel"><b>👷 두 번째 일꾼 · 2e ouvrier</b><p class="count">Deux chantiers en même temps.</p><button class="btn${bal>=BUILDER2?"":" ghost"}" data-vact="builder" ${bal>=BUILDER2?"":"disabled"}>${s.cb?"Confirmer ? ":""}${BUILDER2} ${COIN}</button></section>`:""}
+  <section class="vlist"><h2><span class="ko">건물</span> · Tous les bâtiments</h2>${Object.keys(BLD).map(id=>vRow(id,bal,free)).join("")}</section>
   <section><h2><span class="ko">마을 풍경</span> · Décor du village</h2><div class="chips">${scenes}</div><p class="count">D'autres décors (hiver, automne, nuit aux lanternes, cerisiers) sont dans la boutique, catégorie « 마을 ».</p></section>`;
   clearTimeout(s.tm);if(Object.keys(BLD).some(bBusy))s.tm=setTimeout(()=>{if(cur()===s){s.keepScroll=true;render();s.keepScroll=false}},20000)}
 document.addEventListener("click",e=>{const s=cur();if(s.v!=="village")return;const t=e.target;
   const g=t.closest("[data-vb]");if(g){e.stopPropagation();s.sel=g.dataset.vb;sfx("next");s.keepScroll=true;render();s.keepScroll=false;return}
   const sc=t.closest("[data-vsc]");if(sc){e.stopPropagation();const v=vil();v.sc=sc.dataset.vsc;v.scu=Date.now();save();s.keepScroll=true;render();s.keepScroll=false;return}
-  const a=t.closest("[data-vact]");if(!a)return;e.stopPropagation();const v=vil(),id=s.sel||"hanok",k=a.dataset.vact,bal=balance();
-  if(k==="up"){const lv=bLv(id);if(lv>=3||bBusy(id)||v.bu-buildersBusy()<=0)return;const c=BLD[id][3][lv];if(bal<c)return;
+  const a=t.closest("[data-vact]");if(!a)return;e.stopPropagation();const v=vil(),id=a.dataset.id||s.sel||"hanok",k=a.dataset.vact,bal=balance();s.sel=id;
+  if(k==="up"){const lv=bLv(id);if(typeof bldLocked==="function"&&bldLocked(id))return;if(lv>=3||bBusy(id)||v.bu-buildersBusy()<=0)return;const c=BLD[id][3][lv];if(bal<c)return;
     const x=v.b[id]||(v.b[id]={lv:0,r:0});x.lv=lv+1;x.t0=Date.now();x.until=Date.now()+BLD[id][4][lv]*6e4;if(id==="market"&&lv===0)x.done=x.until;save();sfx("buy");confetti(30);syToast(`🔨 Chantier lancé : ${BLD[id][0]} niveau ${x.lv}, prêt dans ${fmtLeft(x.until-Date.now())}`)}
   else if(k==="rush"){const x=v.b[id];if(!x||!bBusy(id))return;const rc=rushCost(x.until-Date.now());if(bal<rc)return;x.r=(x.r||0)+rc;x.until=Date.now()-1;if(id==="market"&&x.lv===1)x.done=Date.now();save();sfx("fanfare");confetti(90);syToast(`✨ ${BLD[id][0]} niveau ${x.lv} terminé !`)}
   else if(k==="collect"){const n=mktStock();if(!n)return;v.coll[Date.now()]=n;save();sfx("coin");confetti(40);syToast(`🪙 Récolte du marché : +${n} ${COIN}`)}

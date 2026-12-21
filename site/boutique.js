@@ -327,6 +327,7 @@ function earnedRaw(){let n=0;const g=preset();
     n+=dbl[d]?2*m:m}
   n+=5*(Object.keys(S.read||{}).length+Object.keys(S.heard||{}).length);
   if(typeof vilCollected==="function")n+=vilCollected();
+  if(typeof voyCoins==="function")n+=voyCoins();
   const so=shop();n+=Object.keys(so.gift).reduce((x,d)=>x+giftAmt(d),0);n+=SETS.filter(setDone).reduce((x,st)=>x+st[4],0);
   n+=25*ACH.filter(achDone).length;n+=TK_COINS[typeof tkBest==="function"?tkBest():0]||0;const b=bestStreak();n+=MILES.filter(m=>b>=m).reduce((x,m)=>x+3*m,0);return n}
 function spent(){const o=shop();return Object.keys(o.own).reduce((x,id)=>x+(ITEM[id]?(o.boxed&&o.boxed[id]?0:(o.paid[id]!=null?o.paid[id]:ITEM[id][4])):0),0)+o.fzb*ITEM.freeze[4]+Object.keys(o.dbl).length*ITEM.double[4]+(o.box||0)*ITEM.mystery[4]+Object.values(o.rr).reduce((x,n)=>x+n,0)*ITEM.reroll[4]+(typeof vilSpent==="function"?vilSpent():0)+offSpent()}
@@ -390,7 +391,7 @@ function lockOf(it){const c=it[5];if(!c)return null;
 /* ---- accueil : pastilles pièces + niveau, quêtes ---- */
 function coinChip(){const L=level();return `<button class="coinchip" data-act="room" id="coinchip"><span class="cn">${COIN}</span><b>${balance()}</b><small>Nv ${L.lv}</small></button>`}
 function questsHTML(){const d=dstr(today()),qs=questsFor(d);
-  return `<section class="quests">${shop().gift[d]?"":`<button class="giftbtn" data-act="gift"><span class="gbox">🎁</span><span><b class="ko">까치의 선물</b><small>Le cadeau du jour de 까치 : touche pour l'ouvrir</small></span></button>`}<h2><span class="ko">오늘의 퀘스트</span> · Quêtes du jour <span class="qlinks"><button class="mini" data-act="village">🏯 마을</button><button class="mini" data-act="room" data-tabr="shop">🛍️ 상점</button></span></h2>
+  return `<section class="quests">${shop().gift[d]?"":`<button class="giftbtn" data-act="gift"><span class="gbox">🎁</span><span><b class="ko">까치의 선물</b><small>Le cadeau du jour de 까치 : touche pour l'ouvrir</small></span></button>`}<h2><span class="ko">오늘의 퀘스트</span> · Quêtes du jour <span class="qlinks"><button class="mini" data-act="village">🏯 마을</button><button class="mini" data-act="voyage">🧭 여행</button><button class="mini" data-act="room" data-tabr="shop">🛍️ 상점</button></span></h2>
   ${qs.map(q=>{const v=Math.min(qVal(q,d),q.goal),ok=v>=q.goal;return `<div class="qrow${ok?" ok":""}"><span class="qi">${ok?"✓":q.ic}</span><span class="qt">${q.txt}<span class="pb"><i style="width:${100*v/q.goal}%"></i></span></span><span class="qr">${ok?"":v+"/"+q.goal+" · "}+${q.r} ${COIN}</span></div>`}).join("")}</section>`}
 
 /* ---- 까치의 방 ---- */
@@ -431,7 +432,7 @@ function vRoom(s){s.tabr=s.tabr||"shop";const o=shop(),L=level(),bal=balance(),W
    <div class="stage">${heroBgFor(prev.bg)}${decoHTML(s.try&&ITEM[s.try][1]==="deco"?s.try:null)}${kkachi(s.cheer?"cheer":"idle",170,prev)}${s.try?`<p class="trying">Essai : ${ITEM[s.try][2]} · <button class="mini" data-try="">Enlever</button></p>`:""}</div>
    <h1 style="word-break:keep-all">까치의 방<small>La chambre de 까치 · Tes ${COIN} 엽전 (pièces anciennes) s'achètent en révisant. Touche un objet pour l'essayer.</small></h1>
    <div class="roomstats"><div><b>${COIN} ${bal}</b><span>엽전 · pièces</span></div><div><b>Nv ${L.lv}</b><span class="pb"><i style="width:${Math.round(L.p*100)}%"></i></span><small>encore ${L.next} ${COIN} gagnés pour le niveau ${L.lv+1}</small></div><div><b>🔥 ${streak()}</b><span>série · record ${bestStreak()}${fzLeft()>0?` · 🧊 ${fzLeft()}`:""}</span></div></div>
-   <div class="chips rtabs">${tab("shop","상점","Boutique")}${tab("wear","옷장","Garde-robe")}<button class="chip vlink" data-act="village">🏯 마을 · Village</button>${tab("evo","진화","Évolution")}${tab("col","도감","Collection")}${tab("quests","퀘스트","Quêtes")}${tab("ach","업적","Succès")}</div>
+   <div class="chips rtabs">${tab("shop","상점","Boutique")}${tab("wear","옷장","Garde-robe")}<button class="chip vlink" data-act="village">🏯 마을 · Village</button><button class="mini" data-act="voyage">🧭 여행 · Voyage</button>${tab("evo","진화","Évolution")}${tab("col","도감","Collection")}${tab("quests","퀘스트","Quêtes")}${tab("ach","업적","Succès")}</div>
    ${body}</div>`;
   s.cheer=0}
 const USE={suit:["Enfiler","Porté"],vscene:["Mettre","En place"],title:["Afficher","Affiché"],theme:["Appliquer","Appliqué"],deco:["Placer","Placé"],dance:["Choisir","Choisie"],bg:["Mettre","En place"]};
