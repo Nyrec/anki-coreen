@@ -110,10 +110,8 @@ function vStep(s){const n=s.next,last=n===3,B=BLK[s.from];
   <h1>${["카드 끝!","잘 읽었어요!","잘 말했어요!"][s.from]}<small>${["Étape cartes terminée","Étape histoire terminée","Étape parler terminée"][s.from]}</small></h1>
   <div class="trail">${[0,1,2].map(i=>`<span class="${blkDone(i)?"on":""}${i===n?" nx":""}" style="--c:${BLK[i].col}">${BLK[i].ic}</span>`).join("<b>›</b>")}</div>
   ${last?`<p class="intro">La séance est presque bouclée…</p>`:`<p class="intro">다음 · À suivre : <b>${BLK[n].ic} ${BLK[n].ko} · ${BLK[n].fr}</b> (${preset()[n]} min)</p>`}
-  <div class="cd"><i></i></div>
   <div class="actions"><button class="btn big" data-act="step-go">${last?"🎉 결과 보기 · Voir le résultat":"바로 시작 · Y aller"}</button><button class="btn ghost" data-act="cards-more">카드 더 · Encore des cartes</button><button class="btn ghost" data-act="step-stop">그만하기 · Arrêter ici</button></div></div>`;
-  confetti(40);chime(0);
-  clearTimeout(s.to);s.to=setTimeout(()=>{if(cur()===s)goBlock(n)},3600)}
+  confetti(40);chime(0)}
 function vFinale(s){
   const L=logToday(),first=!L[8];if(first){L[8]=1;S.log[dstr(today())]=L;save()}
   FLOW=null;const sk=streak(),best=bestStreak(),mile=MILES.includes(sk)?sk:0;
@@ -132,14 +130,17 @@ function vFinale(s){
 function markRead(id){if(!id||isRead(id))return;S.read=S.read||{};S.read[id]=today();save()}
 function markHeard(id){if(!id||isHeard(id))return;S.heard=S.heard||{};S.heard[id]=today();save()}
 function tick(){const s=cur(),b=blkOfView(s.v);pill();
+  if(BANNER&&BANNER.b!=null&&b!==BANNER.b){const o=$("#nxban");if(o)o.remove();BANNER=null} // on a quitté l'étape : le bandeau s'en va
   if(b===1&&blkDone(1)&&seanceAfter.lid===s.id&&Date.now()-(seanceAfter.t0||0)>=60000){if(s.v==="story")markRead(s.id)}
   if(s.v==="pod"&&b===1&&blkDone(1)&&FLOW&&seanceAfter.pid===s.id&&Date.now()-(seanceAfter.pt0||0)>=60000)markHeard(s.id);
   if(b>0&&FLOW&&!BANNER&&blkDone(b)&&!(s.stay)){
-    const n=firstUndone(),to=n==null?"🎉 Résultat":BLK[n].ic+" "+BLK[n].ko;let k=8;
+    if(STAYB[b]===dstr(today()))return celebrate();
+    const n=firstUndone(),to=n==null?"🎉 Résultat":BLK[n].ic+" "+BLK[n].ko;
     const el=document.createElement("div");el.id="nxban";el.className="nxban";document.body.appendChild(el);
-    const draw=()=>{el.innerHTML=`<b>✓ ${BLK[b].ko} · étape terminée !</b><span>${to} dans ${k} s</span><button class="mini" data-act="ban-stay">Rester ici</button><button class="mini" data-act="ban-stop">그만 · Arrêter</button><button class="mini on" data-act="ban-go">Y aller</button>`};draw();
-    BANNER={iv:setInterval(()=>{k--;if(k<=0){clearInterval(BANNER.iv);BANNER=null;el.remove();if(cur()===s)afterBlock(b)}else draw()},1000)};chime(0)}
+    el.innerHTML=`<b>✓ ${BLK[b].ko} · étape terminée !</b><span>Ensuite : ${to}, quand tu veux.</span><button class="mini" data-act="ban-stay">Rester ici</button><button class="mini" data-act="ban-stop">그만 · Arrêter</button><button class="mini on" data-act="ban-go">Y aller</button>`;
+    BANNER={iv:0,b};chime(0)}
   celebrate()}
+const STAYB={}; // étape où il a choisi « Rester ici » → plus de bandeau pour elle aujourd'hui
 setInterval(tick,1000);
 
 /* ---- fêtes ---- */
@@ -305,7 +306,7 @@ document.addEventListener("click",e=>{const t=e.target,s=cur();
   if(a==="blk-next"||a==="next-block"){const b=blkOfView(s.v);if(b>=0&&blkDone(b)){FLOW=FLOW||{on:1};afterBlock(b)}else{const n=firstUndone();FLOW=FLOW||{on:1};goBlock(n==null?3:n)}return}
   if(a==="step-go"){clearTimeout(s.to);goBlock(s.next);return}
   if(a==="step-stop"){clearTimeout(s.to);FLOW=null;tab("accueil");return}
-  if(a==="ban-stay"){if(BANNER){clearInterval(BANNER.iv);BANNER=null}const o=$("#nxban");if(o)o.remove();s.stay=1;return}
+  if(a==="ban-stay"){const bb=BANNER&&BANNER.b!=null?BANNER.b:blkOfView(s.v);if(bb>0)STAYB[bb]=dstr(today());if(BANNER){clearInterval(BANNER.iv);BANNER=null}const o=$("#nxban");if(o)o.remove();s.stay=1;return}
   if(a==="ban-stop"){if(BANNER){clearInterval(BANNER.iv);BANNER=null}const o=$("#nxban");if(o)o.remove();stopAudio();FLOW=null;tab("accueil");return}
   if(a==="ban-go"){const b=blkOfView(s.v);if(BANNER){clearInterval(BANNER.iv);BANNER=null}const o=$("#nxban");if(o)o.remove();afterBlock(b);return}
   if(a==="cards-more"){FLOW=null;stack=[{v:"accueil"},{v:"study",cards:CARDS,recent:true,more:1,extra:10}];render();return}
