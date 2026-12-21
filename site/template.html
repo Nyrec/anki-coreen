@@ -845,6 +845,18 @@ nav.tabs button{min-width:0}
 .vytext p{margin:10px 0;font-size:17px;line-height:1.5}.vytext p .mini{margin-right:4px;vertical-align:middle}.vytext p small{display:block;color:var(--muted);font-size:13px;margin-left:44px}
 .vyq{display:grid;gap:8px;margin:10px 0}.vyq .good{background:#2e8b57!important;color:#fff!important}.vyq .bad{background:#c8102e!important;color:#fff!important}
 .vlist .setrow{gap:8px}.vlist .setrow small{display:block;color:var(--muted);font-size:12px}
+.world{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 12px}
+.wt{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:9px 4px 8px;border-radius:16px;border:0;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2),0 6px 14px rgba(0,0,0,.08);position:relative;min-width:0}
+.wt:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.wt-bird{background:linear-gradient(160deg,#3a6fb8,#1b3f78)}.wt-vil{background:linear-gradient(160deg,#8a5832,#4b2c18)}
+.wt-voy{background:linear-gradient(160deg,#36907b,#1c4f44)}.wt-shop{background:linear-gradient(160deg,#c33349,#701526)}
+.wic{width:46px;height:46px;display:grid;place-items:center;font-size:30px;background:rgba(255,255,255,.18);border-radius:50%}
+.wic svg{width:46px;height:46px}
+.wtx{display:flex;flex-direction:column;font-size:10.5px;line-height:1.15;min-width:0;width:100%}.wtx b{font-size:16px;display:block}
+.wtx small{font-size:9.5px;opacity:.92;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wt.hot:after{content:"";position:absolute;top:6px;right:8px;width:11px;height:11px;border-radius:50%;background:#ffd33d;box-shadow:0 0 0 3px rgba(255,211,61,.35);animation:wpulse 1.6s infinite}
+@keyframes wpulse{50%{box-shadow:0 0 0 7px rgba(255,211,61,0)}}
+@media (min-width:820px){.wt{flex-direction:row;text-align:left;padding:12px}.wic{width:56px;height:56px}.wtx{font-size:13px}.wtx b{font-size:19px}.wtx small{font-size:11.5px;white-space:normal}}
 </style>
 </head>
 <body>
@@ -1208,6 +1220,7 @@ function vHome(){capJourHome();
   const lastC=COURSES.filter(c=>c.id[0]==="C").slice(-1)[0],lastJ=COURSES.filter(c=>c.id[0]==="J").slice(-1)[0];
   $("#view").innerHTML=`
   <header class="top"><div class="hchips"><button class="skchip${activeDay(L)?" lit":""}" data-act="finale-show" title="Série de jours"><span class="fl">🔥</span><b>${sk}</b><small>${sk>1?"jours":"jour"}</small></button>${coinChip()}</div><h1>안녕하세요, 막상스 씨!<small>Bonjour, Maxence !${typeof titleHTML==="function"?titleHTML():""}</small></h1></header>
+  ${typeof worldTiles==="function"?worldTiles():""}
   ${seanceHero(st)}
   ${questsHTML()}
   ${st.due+st.newToday&&!dayDone()?`<button class="btn ghost calmbtn calm2" data-act="calm-study">✍️ 조용히 복습 · Réviser au calme<small>tu écoutes chaque mot et tu l'écris (hors séance)</small></button>`:""}

@@ -388,10 +388,26 @@ function lockOf(it){const c=it[5];if(!c)return null;
   if(c.ach){const a=ACH.find(x=>x.id===c.ach);if(a&&!achDone(a))return `🔒 succès « ${a.fr} » (${Math.min(a.cur(),a.goal)} / ${a.goal})`}
   return null}
 
+/* ---- accueil : 4 grandes tuiles bien visibles (oiseau, village, voyage, boutique) ---- */
+function worldTiles(){let vl="",vt="",vy="",vi="";
+  try{const L=level();vl=`Niveau ${L.lv} · ${balance()} ${COIN}`}catch(e){}
+  try{const v=vil(),n=Object.keys(BLD).reduce((a,k)=>a+bLv(k),0),busy=Object.keys(BLD).filter(k=>bBusy(k)).length,st=typeof mktStock==="function"&&bLv("market")?mktStock():0;
+    vt=st?`🪙 ${st} à récolter !`:busy?`🔨 ${busy} chantier${busy>1?"s":""} en cours`:n?`Village niveau ${n}`:"Construis ta 1re maison";vi=st||(!busy&&n===0)?" hot":""}catch(e){}
+  try{const pts=voyPts(),n=Object.keys(voy().st).length,nx=VOY.find(x=>!voyOpen(x)),todo=VOY.find(x=>voyOpen(x)&&!hasStamp(x.id));
+    vy=todo?`🛂 ${todo.ko} t'attend !`:nx?`${n}/${VOY.length} tampons · ${nx.ko} dans ${nx.need-pts} pas`:`${n}/${VOY.length} tampons`;if(todo)vy+="\u0000"}catch(e){}
+  const hotV=vy.includes("\u0000");vy=vy.replace("\u0000","");
+  let bird="";try{bird=kkachi("idle",54,typeof kkWearNow==="function"?kkWearNow():null)}catch(e){bird="🐦"}
+  return `<section class="world">
+   <button class="wt wt-bird" data-act="room"><span class="wic">${bird}</span><span class="wtx"><b class="ko">까치</b> Mon oiseau<small>${vl}</small></span></button>
+   <button class="wt wt-vil${vi}" data-act="village"><span class="wic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="34" width="30" height="5" fill="#c9c3b6"/><rect x="12" y="23" width="24" height="11" fill="#f1ebdf"/><rect x="15" y="25" width="6" height="7" fill="#efe0bd" stroke="#6b4426" stroke-width=".8"/><rect x="27" y="25" width="6" height="7" fill="#efe0bd" stroke="#6b4426" stroke-width=".8"/><path d="M12 23v11M24 23v11M36 23v11" stroke="#6b4426" stroke-width="1.6"/><path d="M4 21 Q14 26 24 26 Q34 26 44 21 Q38 18 35 12 H13 Q10 18 4 21Z" fill="#454a53" stroke="#25282e"/><path d="M11 12 Q12 13.5 14 12.6 H34 Q36 13.5 37 12" stroke="#25282e" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg></span><span class="wtx"><b class="ko">마을</b> Village<small>${vt}</small></span></button>
+   <button class="wt wt-voy${hotV?" hot":""}" data-act="voyage"><span class="wic">🧭</span><span class="wtx"><b class="ko">여행</b> Voyage<small>${vy}</small></span></button>
+   <button class="wt wt-shop" data-act="room" data-tabr="shop"><span class="wic">🛍️</span><span class="wtx"><b class="ko">상점</b> Boutique<small>Tenues, décors, packs</small></span></button>
+  </section>`}
+
 /* ---- accueil : pastilles pièces + niveau, quêtes ---- */
 function coinChip(){const L=level();return `<button class="coinchip" data-act="room" id="coinchip"><span class="cn">${COIN}</span><b>${balance()}</b><small>Nv ${L.lv}</small></button>`}
 function questsHTML(){const d=dstr(today()),qs=questsFor(d);
-  return `<section class="quests">${shop().gift[d]?"":`<button class="giftbtn" data-act="gift"><span class="gbox">🎁</span><span><b class="ko">까치의 선물</b><small>Le cadeau du jour de 까치 : touche pour l'ouvrir</small></span></button>`}<h2><span class="ko">오늘의 퀘스트</span> · Quêtes du jour <span class="qlinks"><button class="mini" data-act="village">🏯 마을</button><button class="mini" data-act="voyage">🧭 여행</button><button class="mini" data-act="room" data-tabr="shop">🛍️ 상점</button></span></h2>
+  return `<section class="quests">${shop().gift[d]?"":`<button class="giftbtn" data-act="gift"><span class="gbox">🎁</span><span><b class="ko">까치의 선물</b><small>Le cadeau du jour de 까치 : touche pour l'ouvrir</small></span></button>`}<h2><span class="ko">오늘의 퀘스트</span> · Quêtes du jour</h2>
   ${qs.map(q=>{const v=Math.min(qVal(q,d),q.goal),ok=v>=q.goal;return `<div class="qrow${ok?" ok":""}"><span class="qi">${ok?"✓":q.ic}</span><span class="qt">${q.txt}<span class="pb"><i style="width:${100*v/q.goal}%"></i></span></span><span class="qr">${ok?"":v+"/"+q.goal+" · "}+${q.r} ${COIN}</span></div>`}).join("")}</section>`}
 
 /* ---- 까치의 방 ---- */
