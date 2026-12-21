@@ -1003,10 +1003,11 @@ function answer(k,g,ms){
   const nx=fsrsNext(s,g,t);let d=g===1?0:fIvl(nx.st);
   if(d>7)d+=Math.round((Math.random()-.5)*d*.1);
   if(!s)s=S.c[k]=[t,0,2.5,0,0];
+  const firstToday=!wasNew&&s[8]!==t;
   s[3]++;s[6]=+nx.st.toFixed(3);s[7]=+nx.df.toFixed(3);s[8]=t;
   if(g===1){if(s[1]>0)s[4]++;s[1]=0;s[0]=t}
   else{s[1]=d;s[0]=t+d}
-  const key=dstr(t),L=S.log[key]||(S.log[key]=[0,0,0,0]);L[0]++;if(g===1)L[1]++;L[2]+=Math.min(ms||0,60000);if(wasNew)L[3]++;
+  const key=dstr(t),L=S.log[key]||(S.log[key]=[0,0,0,0]);L[0]++;if(g===1)L[1]++;L[2]+=Math.min(ms||0,60000);if(wasNew)L[3]++;if(firstToday)L[10]=(L[10]||0)+1;
   save();return d===0;
 }
 // Mots du jour (choisis au hasard, hors cours) : 2 nouveaux au plus par semaine (7 derniers jours),
@@ -1021,6 +1022,11 @@ function capJourHome(){const t=today();let n=0;for(const k in S.c){const c=CARDI
 // Mode rattrapage : quand plus de 40 révisions attendent (après un jour sauté…), les nouvelles cartes sont en pause
 // jusqu'à ce que le retard redescende. On peut toujours en demander à la main (« Apprendre 10 nouvelles cartes de plus »).
 const CATCHUP=60;
+/* 21 déc. : plafond de révisions par jour (S.cfg.maxrev, 0 = sans limite). Les cartes au-delà restent pour demain ;
+   les plus en retard par rapport à leur intervalle (donc les plus à risque d'être oubliées) passent en premier. */
+const maxRev=()=>S.cfg.maxrev===undefined?50:S.cfg.maxrev;
+const revLeft=()=>maxRev()?Math.max(0,maxRev()-(logToday()[10]||0)):1e9;
+const revRisk=k=>{const s=S.c[k];return (today()-s[0]+1)/Math.max(1,s[1])};
 function dueAll(){const t=today();let n=0;for(const k in S.c)if(S.c[k][0]<=t&&CARDIDX[k])n++;return n}
 const catchingUp=()=>dueAll()>CATCHUP;
 const newQuota=()=>catchingUp()?0:Math.max(0,S.cfg.nw-logToday()[3]);
@@ -1040,7 +1046,9 @@ function buildSession(cards,extra,recent){
     const jq=Math.min(Math.max(0,JOUR_WEEK-jourWeek()),slots,quota),jour=jourAll.slice(0,jq);
     fr=course.slice(0,quota-jour.length).concat(jour);
   }
-  const due=shuffle(cards.filter(isDue)).map(c=>c.k);
+  // cartes déjà en cours aujourd'hui (ratées puis revues) : toujours gardées ; les autres dans la limite du plafond, les plus à risque d'abord
+  const tdy=today(),dueAllK=cards.filter(isDue).map(c=>c.k),again=dueAllK.filter(k=>S.c[k][8]===tdy),rest=dueAllK.filter(k=>S.c[k][8]!==tdy).sort((a,b)=>revRisk(b)-revRisk(a));
+  const due=shuffle(again.concat(rest.slice(0,revLeft())));
   const fresh=fr.slice(0,quota).map(c=>c.k);
   const out=[],step=fresh.length?Math.max(1,Math.min(4,Math.floor(due.length/fresh.length))):0;let qi=0;
   for(const k of fresh){for(let i=0;i<step&&qi<due.length;i++)out.push(due[qi++]);out.push(k)}
@@ -1052,7 +1060,7 @@ function seenSoon(cards,n){return cards.filter(c=>S.c[c.k]&&!isDue(c)).sort((a,b
 function stats(cards){
   const t=today();let nw=0,learn=0,young=0,mature=0,due=0;
   for(const c of cards){const s=S.c[c.k];if(!s){nw++;continue}if(s[0]<=t)due++;if(s[1]===0)learn++;else if(s[1]<21)young++;else mature++}
-  return {nw,learn,young,mature,due,total:cards.length,newToday:Math.min(nw,newQuota())};
+  return {nw,learn,young,mature,due:Math.min(due,revLeft()),dueRaw:due,total:cards.length,newToday:Math.min(nw,newQuota())};
 }
 function fmtTime(ms){const m=Math.round(ms/6e4);return m<60?m+" min":Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")}
 /* ---------- synchronisation entre appareils : un fichier dans un dépôt GitHub privé ---------- */
@@ -1066,7 +1074,7 @@ let syncMsg="";
 function mergeS(a,b){
   const o=Object.assign({},a,{c:{},log:{},read:{},heard:{}});
   for(const k of new Set([...Object.keys(a.c||{}),...Object.keys(b.c||{})])){const x=(a.c||{})[k],y=(b.c||{})[k];o.c[k]=!x?y:!y?x:(y[3]>x[3]||(y[3]===x[3]&&y[0]>x[0])?y:x)}
-  for(const d of new Set([...Object.keys(a.log||{}),...Object.keys(b.log||{})])){const x=(a.log||{})[d]||[0,0,0,0],y=(b.log||{})[d]||[0,0,0,0];o.log[d]=[0,1,2,3,4,5,6,7,8,9].map(i=>Math.max(x[i]||0,y[i]||0))}
+  for(const d of new Set([...Object.keys(a.log||{}),...Object.keys(b.log||{})])){const x=(a.log||{})[d]||[0,0,0,0],y=(b.log||{})[d]||[0,0,0,0];o.log[d]=[0,1,2,3,4,5,6,7,8,9,10].map(i=>Math.max(x[i]||0,y[i]||0))}
   Object.assign(o.read,b.read||{},a.read||{});for(const f of ["notes","jr","my"]){o[f]={};for(const k of new Set([...Object.keys(a[f]||{}),...Object.keys(b[f]||{})])){const x=(a[f]||{})[k],y=(b[f]||{})[k];o[f][k]=!x?y:!y?x:((y.u||0)>(x.u||0)?y:x)}}o.dict=a.dict&&b.dict?(a.dict.n>=b.dict.n?a.dict:b.dict):(a.dict||b.dict);Object.assign(o.heard,b.heard||{},a.heard||{});o.exam=(a.exam||[]).length>=(b.exam||[]).length?a.exam:b.exam;o.rl=(a.rl||[]).length>=(b.rl||[]).length?a.rl:b.rl;o.mig=a.mig||b.mig;if(a.topik||b.topik)o.topik=typeof mergeTopik==="function"?mergeTopik(a.topik,b.topik):(a.topik||b.topik);if(a.voy||b.voy)o.voy={st:Object.assign({},(b.voy||{}).st||{},(a.voy||{}).st||{})};if(a.vil||b.vil)o.vil=typeof mergeVil==="function"?mergeVil(a.vil,b.vil):(a.vil||b.vil);if(a.shop||b.shop)o.shop=typeof mergeShop==="function"?mergeShop(a.shop,b.shop):(a.shop||b.shop);return o;
 }
 // Synchronisation quasi instantanée : envoi 3 s après un changement, vérification toutes les 8 s. La lecture ajoute ?t= pour passer outre le cache de l API GitHub (sinon jusqu à 1 min de retard).
@@ -1268,6 +1276,8 @@ function vHome(){capJourHome();
   <section><h2><span class="ko">설정</span> · Réglages</h2><div class="panel">
     <div class="setrow"><span>세션 · Durée de la séance du jour</span><span class="stepper">${[10,15,20].map(d=>`<button class="chip" aria-pressed="${S.cfg.dur===d}" data-act="dur" data-d="${d}">${d} min</button>`).join("")}</span></div>
     <p class="count">${BLK.map((x,i)=>`${x.ko} ${preset()[i]} min`).join(" · ")}. Changer la durée règle aussi les nouvelles cartes par jour (${PRESETS[10][3]}, ${PRESETS[15][3]} ou ${PRESETS[20][3]}).</p>
+    <div class="setrow"><span>복습 상한 · Révisions max par jour</span><span class="stepper">${[30,50,80,0].map(n=>`<button class="chip" aria-pressed="${maxRev()===n}" data-maxrev="${n}">${n||"∞"}</button>`).join("")}</span></div>
+    <p class="count">Aujourd'hui : ${logToday()[10]||0} révision${(logToday()[10]||0)>1?"s":""} faite${(logToday()[10]||0)>1?"s":""}${maxRev()?` sur ${maxRev()} au plus`:""}. Au-delà, les cartes restent pour demain ; les plus à risque d'être oubliées passent en premier.</p>
     <div class="setrow"><span>Nouvelles cartes par jour</span><span class="stepper"><button class="mini" data-act="nw-">−</button><b>${S.cfg.nw}</b><button class="mini" data-act="nw+">+</button></span></div>
     <div class="setrow"><span>기억 목표 · Rétention visée (FSRS)</span><span class="stepper">${[0.85,0.9,0.95].map(r=>`<button class="chip" aria-pressed="${(S.cfg.ret||0.9)===r}" data-ret="${r}">${Math.round(r*100)} %</button>`).join("")}</span></div>
     <p class="count">90 % est le bon équilibre. 85 % : moins de révisions, un peu plus d'oublis. 95 % : beaucoup plus de révisions. ${S.cfg.fm?`FSRS est ajusté à ta mémoire (${S.cfg.fmN} révisions) : tu retiens ${S.cfg.fm>=1.05?"mieux que":S.cfg.fm<=0.95?"un peu moins bien que":"comme"} la moyenne, intervalles × ${String(S.cfg.fm).replace(".",",")}.`:`FSRS s'ajustera à ta mémoire après 300 révisions (${(S.rl||[]).length} pour l'instant).`}</p>

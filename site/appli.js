@@ -117,3 +117,7 @@ function deskLayout(){if(!DESK.matches||cur().v!=="accueil")return;const v=docum
   [...v.children].forEach(n=>{if(n!==head)main.appendChild(n)});
   grid.append(main,side);v.appendChild(grid)}
 try{DESK.addEventListener("change",()=>{try{render()}catch(e){}})}catch(e){}
+
+// Réglage du plafond de révisions par jour.
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-maxrev]");if(!b)return;e.stopPropagation();
+  S.cfg.maxrev=+b.dataset.maxrev;save();const s=cur();s.keepScroll=true;render();s.keepScroll=false;try{syToast(S.cfg.maxrev?`Au plus ${S.cfg.maxrev} révisions par jour.`:"Révisions sans limite.")}catch(x){}},true);
