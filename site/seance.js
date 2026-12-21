@@ -310,8 +310,8 @@ document.addEventListener("click",e=>{const t=e.target,s=cur();
   if(a==="ban-stay"){const bb=BANNER&&BANNER.b!=null?BANNER.b:blkOfView(s.v);if(bb>0)STAYB[bb]=dstr(today());if(BANNER){clearInterval(BANNER.iv);BANNER=null}const o=$("#nxban");if(o)o.remove();s.stay=1;return}
   if(a==="ban-stop"){if(BANNER){clearInterval(BANNER.iv);BANNER=null}const o=$("#nxban");if(o)o.remove();stopAudio();FLOW=null;tab("accueil");return}
   if(a==="ban-go"){const b=blkOfView(s.v);if(BANNER){clearInterval(BANNER.iv);BANNER=null}const o=$("#nxban");if(o)o.remove();afterBlock(b);return}
-  if(a==="cards-more"){FLOW=null;stack=[{v:"accueil"},{v:"study",cards:CARDS,recent:true,more:1,extra:10}];render();return}
-  if(a==="dur"){const d=+ac.dataset.d;S.cfg.dur=d;S.cfg.nw=PRESETS[d][3];save();s.keepScroll=true;render();s.keepScroll=false;return}
+  if(a==="cards-more"){FLOW=null;stack=[{v:"accueil"},{v:"study",cards:CARDS,recent:true,more:1}];render();return}
+  if(a==="dur"){const d=+ac.dataset.d;S.cfg.dur=d;save();s.keepScroll=true;render();s.keepScroll=false;return}
   if(a==="sp-play"){if(isSaying()){spStop();return}spSayIt(s.items[s.i]);return}
   if(a==="sp-show"){spStop();s.show=true;s.said=null;s.items[s.i].show=true;render();return}
   if(a==="sp-mine"){const u=RECS["sp:"+s.i];if(u){spStop();playMine(u)}return}
@@ -337,7 +337,7 @@ function seancePath(st){const fu=firstUndone();
   <p class="count">Un bouton, trois étapes qui s'enchaînent : on consolide, on lit ou on écoute, puis on parle soi-même, ce qui ancre le plus. Chaque jour travaillé allume la flamme 🔥 ; la séance complète dore la journée.</p></section>`}
 document.addEventListener("click",e=>{const g=e.target.closest("[data-blkgo]");if(g){e.stopPropagation();const gb=+g.dataset.blkgo;
   // 17 déc. : étape cartes déjà finie (temps atteint ou plus rien à revoir) : on rouvre les cartes au lieu de sauter à la suite.
-  if(gb===0&&blkDone(0)){FLOW=null;stack=[{v:"accueil"},{v:"study",cards:CARDS,recent:true,more:1,extra:10}];render();return}
+  if(gb===0&&blkDone(0)){FLOW=null;stack=[{v:"accueil"},{v:"study",cards:CARDS,recent:true,more:1}];render();return}
   FLOW={on:1};goBlock(gb);return}
   const f=e.target.closest('[data-act="finale-show"]');if(f){e.stopPropagation();go({v:"finale",again:1});return}},true);
 

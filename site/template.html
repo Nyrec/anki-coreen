@@ -1028,8 +1028,10 @@ const maxRev=()=>S.cfg.maxrev===undefined?50:S.cfg.maxrev;
 const revLeft=()=>maxRev()?Math.max(0,maxRev()-(logToday()[10]||0)):1e9;
 const revRisk=k=>{const s=S.c[k];return (today()-s[0]+1)/Math.max(1,s[1])};
 function dueAll(){const t=today();let n=0;for(const k in S.c)if(S.c[k][0]<=t&&CARDIDX[k])n++;return n}
-const catchingUp=()=>dueAll()>CATCHUP;
-const newQuota=()=>catchingUp()?0:Math.max(0,S.cfg.nw-logToday()[3]);
+const catchingUp=()=>false; // 21 déc. : plus de pause des nouvelles cartes (le plafond de révisions gère la charge)
+// 21 déc. : un seul réglage décide des nouvelles cartes, toujours le même nombre chaque jour
+// (plus de pause « rattrapage » ni de cartes en plus : le plafond de révisions gère la charge).
+const newQuota=()=>Math.max(0,S.cfg.nw-logToday()[3]);
 function buildSession(cards,extra,recent){
   const quota=newQuota()+(extra||0);
   let fr=cards.filter(isNew);
@@ -1275,10 +1277,10 @@ function vHome(){capJourHome();
   <section class="two-col"><div><h2><span class="ko">지난 복습</span> · Révisions passées (14 jours)</h2><div class="panel">${bars(hist,hl,"var(--jjok)")}</div></div><div><h2><span class="ko">복습 예정</span> · Révisions prévues (14 jours)</h2><div class="panel">${bars(fc,fl,"var(--a1)")}</div></div></section>
   <section><h2><span class="ko">설정</span> · Réglages</h2><div class="panel">
     <div class="setrow"><span>세션 · Durée de la séance du jour</span><span class="stepper">${[10,15,20].map(d=>`<button class="chip" aria-pressed="${S.cfg.dur===d}" data-act="dur" data-d="${d}">${d} min</button>`).join("")}</span></div>
-    <p class="count">${BLK.map((x,i)=>`${x.ko} ${preset()[i]} min`).join(" · ")}. Changer la durée règle aussi les nouvelles cartes par jour (${PRESETS[10][3]}, ${PRESETS[15][3]} ou ${PRESETS[20][3]}).</p>
+    <p class="count">${BLK.map((x,i)=>`${x.ko} ${preset()[i]} min`).join(" · ")}. La durée ne change pas le nombre de nouvelles cartes.</p>
     <div class="setrow"><span>복습 상한 · Révisions max par jour</span><span class="stepper">${[30,50,80,0].map(n=>`<button class="chip" aria-pressed="${maxRev()===n}" data-maxrev="${n}">${n||"∞"}</button>`).join("")}</span></div>
     <p class="count">Aujourd'hui : ${logToday()[10]||0} révision${(logToday()[10]||0)>1?"s":""} faite${(logToday()[10]||0)>1?"s":""}${maxRev()?` sur ${maxRev()} au plus`:""}. Au-delà, les cartes restent pour demain ; les plus à risque d'être oubliées passent en premier.</p>
-    <div class="setrow"><span>Nouvelles cartes par jour</span><span class="stepper"><button class="mini" data-act="nw-">−</button><b>${S.cfg.nw}</b><button class="mini" data-act="nw+">+</button></span></div>
+    <div class="setrow"><span>새 단어 · Nouvelles cartes par jour (toujours ce nombre)</span><span class="stepper"><button class="mini" data-act="nw-">−</button><b>${S.cfg.nw}</b><button class="mini" data-act="nw+">+</button></span></div>
     <div class="setrow"><span>기억 목표 · Rétention visée (FSRS)</span><span class="stepper">${[0.85,0.9,0.95].map(r=>`<button class="chip" aria-pressed="${(S.cfg.ret||0.9)===r}" data-ret="${r}">${Math.round(r*100)} %</button>`).join("")}</span></div>
     <p class="count">90 % est le bon équilibre. 85 % : moins de révisions, un peu plus d'oublis. 95 % : beaucoup plus de révisions. ${S.cfg.fm?`FSRS est ajusté à ta mémoire (${S.cfg.fmN} révisions) : tu retiens ${S.cfg.fm>=1.05?"mieux que":S.cfg.fm<=0.95?"un peu moins bien que":"comme"} la moyenne, intervalles × ${String(S.cfg.fm).replace(".",",")}.`:`FSRS s'ajustera à ta mémoire après 300 révisions (${(S.rl||[]).length} pour l'instant).`}</p>
     <div class="setrow"><span>복습 중 소리 · Son pendant la révision</span><button class="mini snd ${sndMode()}" data-act="snd">${SND[sndMode()]}</button></div>
@@ -1363,7 +1365,7 @@ document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches(
 /* ---------- révision ---------- */
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function vStudy(s){
-  if(!s.queue){s.queue=buildSession(s.cards,s.extra,s.recent);s.done=0;s.rev=false;s.spoken=null}
+  if(!s.queue){s.queue=buildSession(s.cards,0,s.recent);s.done=0;s.rev=false;s.spoken=null}
   const left=stats(s.cards);
   if(!s.queue.length&&s.flow&&FLOW){afterBlock(0);return}
   // Séance enchaînée : quand le temps de l'étape cartes est atteint, on s'arrête entre deux cartes et on passe à la suite.
@@ -1376,7 +1378,7 @@ function vStudy(s){
     if(s.done&&!s.synced&&OFFLINE&&SY){s.synced=1;doSync(true)}
     $("#view").innerHTML=`${backBtn()}<h1 class="fin">${s.done?"수고했어요! · Bien travaillé !":"없어요 · Il n'y en a pas"}<small>${s.done?`${s.done} carte${s.done>1?"s":""} révisée${s.done>1?"s":""} dans cette série.`:"Aucune carte à réviser ici pour aujourd'hui."}</small></h1>
     <p class="intro">${left.nw?`Il reste ${left.nw} nouvelles cartes dans cette liste. ${catchingUp()?`Mode rattrapage : nouvelles cartes en pause tant que plus de ${CATCHUP} révisions t'attendent (${dueAll()} maintenant).`:`La limite du jour est de ${S.cfg.nw}.`}`:"Toutes les cartes de cette liste ont déjà été vues."}</p>
-    <div class="actions">${left.nw?`<button class="btn" data-act="more-new">Apprendre 10 nouvelles cartes de plus</button>`:""}${seenSoon(s.cards,1).length?`<button class="btn${left.nw?" ghost":""}" data-act="more-seen">복습 더 · Revoir 15 cartes déjà vues</button>`:""}<button class="btn ghost" data-act="back">Revenir</button></div>`;return}
+    <div class="actions">${seenSoon(s.cards,1).length?`<button class="btn${left.nw?" ghost":""}" data-act="more-seen">복습 더 · Revoir 15 cartes déjà vues</button>`:""}<button class="btn ghost" data-act="back">Revenir</button></div>`;return}
   const c=CARDIDX[s.queue[0]],cs=S.c[c.k];
   // 10 déc. : passer à la carte suivante coupe le son de la précédente.
   if(s.audK!==c.k){if(s.audK)stopAudio();s.audK=c.k}
@@ -1599,7 +1601,7 @@ document.addEventListener("click",e=>{
     if(act==="bulk"){if(!s.bulk){s.bulk=1;s.keepScroll=true;render();s.keepScroll=false;return}const cs=filtered(s).filter(isNew),t0=today();cs.forEach(c=>{S.c[c.k]=[t0+7+Math.floor(Math.random()*50),30,2.5,1,0]});save();s.bulk=0;s.keepScroll=true;render();s.keepScroll=false;return}
     if(act==="more-seen"){s.queue=seenSoon(s.cards,15);s.more=1;s.keepScroll=true;render();s.keepScroll=false;return}
     if(act==="more-new"){s.extra=(s.extra||0)+10+Math.max(0,logToday()[3]-S.cfg.nw);delete s.queue;render();return}
-    if(act==="nw-"||act==="nw+"){S.cfg.nw=Math.max(0,Math.min(100,S.cfg.nw+(act==="nw+"?5:-5)));save();s.keepScroll=true;render();s.keepScroll=false;return}
+    if(act==="nw-"||act==="nw+"){S.cfg.nw=Math.max(0,Math.min(40,S.cfg.nw+(act==="nw+"?1:-1)));save();s.keepScroll=true;render();s.keepScroll=false;return}
     if(act==="auto"){S.cfg.auto=!S.cfg.auto;save();s.keepScroll=true;render();s.keepScroll=false;return}
     if(act==="export"){const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));const done=m=>{$("#xfer").innerHTML=`<p class="count">${m}</p><textarea class="code" readonly>${code}</textarea>`};try{navigator.clipboard.writeText(code).then(()=>done("Code copié. Colle-le sur l'autre appareil avec « Coller un code »."),()=>done("Copie ce code à la main :"))}catch(e){done("Copie ce code à la main :")}return}
     if(act==="import"){$("#xfer").innerHTML=`<textarea class="code" id="incode" placeholder="Colle ici le code copié sur l'autre appareil"></textarea><button class="btn" data-act="import-ok">Remplacer la progression de cet appareil</button>`;return}
