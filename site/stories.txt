@@ -516,3 +516,29 @@ g 하나도 안 + V | Pas du tout : 하나도 안 무서워요 = « ce n'est pas
 g V-게 되다 | En venir à, finir par : 좋아하게 돼요 = « on finit par aimer ».
 q 아주머니는 루카 씨에게 얼마만큼 줬어요? ~ Combien la vendeuse a-t-elle donné à Luka ? ~ How much did the seller give Luka? | 반 접시를 줬어요 ~ Une demi-assiette ~ Half a plate | 한 접시를 줬어요 ~ Une assiette ~ A whole plate | 두 접시를 줬어요 ~ Deux assiettes ~ Two plates
 q 루카 씨는 회를 먹은 후에 어떻게 생각했어요? ~ Que pense Luka après avoir mangé le poisson cru ? ~ What did Luka think after eating the raw fish? | 하나도 안 무섭고 맛있었어요 ~ Pas du tout effrayant, délicieux ~ Not scary at all, delicious | 너무 매웠어요 ~ Trop épicé ~ Too spicy | 별로 맛이 없었어요 ~ Pas très bon ~ Not very good
+
+= busan3 | A2 | Un week-end à Busan | 부산에서 보내는 주말 | 3 | La capitale provisoire | 임시 수도 부산
+@ N | 다음 날 아침, 지수 씨의 친구 민호 씨가 루카를 만나러 왔어요. | Le lendemain matin, Minho, un ami de Jisu, est venu voir Luka. | The next morning, Minho, a friend of Jisu's, came to meet Luka.
+@ 민호 | 루카 씨, 오늘은 부산의 역사를 보여 줄게요. | Luka, aujourd'hui je vais vous montrer l'histoire de Busan. | Luka, today I'll show you Busan's history.
+@ 루카 | 좋아요! 저는 역사를 정말 좋아해요. | Super ! J'adore vraiment l'histoire. | Great! I really love history.
+@ N | 두 사람은 임시수도기념관에 갔어요. | Tous les deux sont allés au musée de la capitale provisoire. | The two of them went to the Provisional Capital Memorial Hall.
+@ 민호 | 한국 전쟁 때 부산은 한국의 임시 수도였어요. | Pendant la guerre de Corée, Busan était la capitale provisoire du pays. | During the Korean War, Busan was Korea's temporary capital.
+@ 루카 | 정말요? 서울이 아니었어요? | Vraiment ? Ce n'était pas Séoul ? | Really? It wasn't Seoul?
+@ 민호 | 네, 전쟁 때문에 정부가 부산으로 내려왔어요. | Eh non, à cause de la guerre, le gouvernement est descendu à Busan. | That's right, because of the war the government moved down to Busan.
+@ 민호 | 그때 대통령이 바로 이 집에서 살았어요. | À cette époque, le président vivait justement dans cette maison. | Back then, the president lived right in this house.
+@ 루카 | 대통령의 집인데 생각보다 소박하네요. | Pour la maison d'un président, elle est plus simple que je ne pensais. | For a president's house, it's plainer than I thought.
+@ 민호 | 그때 많은 피란민이 부산으로 왔어요. 도시에 사람이 아주 많았어요. | À l'époque, beaucoup de réfugiés sont venus à Busan. La ville était bondée. | At that time many refugees came to Busan. The city was very crowded.
+@ 민호 | 그래서 국제시장도 그때 아주 커졌어요. | C'est pour ça que le marché Gukje s'est beaucoup agrandi à cette époque. | That's why Gukje Market grew a lot at that time.
+@ 루카 | 오후에는 국제시장에도 가 보고 싶어요. | Cet après-midi, j'aimerais aussi aller au marché Gukje. | This afternoon I'd like to go to Gukje Market too.
+@ 민호 | 좋아요. 시장에서 어묵을 꼭 먹어 봐요. 부산 어묵이 유명하거든요. | D'accord. Au marché, goûtez absolument les galettes de poisson. Celles de Busan sont célèbres. | OK. At the market, be sure to try fish cakes. Busan fish cakes are famous.
+v 역사 | histoire (le passé) | history
+v 전쟁 | guerre | war
+v 임시 수도 | capitale provisoire | temporary capital
+v 정부 | gouvernement | government
+v 피란민 | réfugié (de guerre) | war refugee
+v 소박하다 | être simple, modeste | to be simple, plain
+g N 때 | Pendant, au moment de : 전쟁 때 = « pendant la guerre », 그때 = « à ce moment-là ».
+g N 때문에 | À cause de : 전쟁 때문에 = « à cause de la guerre ».
+g A/V-거든요 | Donne une explication que l'autre ne connaît pas : 유명하거든요 = « c'est qu'elles sont célèbres ».
+q 한국 전쟁 때 한국의 임시 수도는 어디였어요? ~ Pendant la guerre de Corée, quelle ville était la capitale provisoire ? ~ During the Korean War, which city was the temporary capital? | 부산이었어요 ~ Busan ~ Busan | 서울이었어요 ~ Séoul ~ Seoul | 인천이었어요 ~ Incheon ~ Incheon
+q 루카 씨는 오후에 어디에 가고 싶어 해요? ~ Où Luka veut-il aller cet après-midi ? ~ Where does Luka want to go this afternoon? | 국제시장에 가고 싶어 해요 ~ Au marché Gukje ~ To Gukje Market | 해운대에 가고 싶어 해요 ~ À Haeundae ~ To Haeundae | 서울에 가고 싶어 해요 ~ À Séoul ~ To Seoul

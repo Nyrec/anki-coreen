@@ -429,3 +429,34 @@
 - 그 맛은 정말 잊을 수 없어요. | On ne peut vraiment pas oublier ce goût. | You really can't forget that taste.
 - 김장 문화는 유네스코 무형유산이 되기도 했어요. | La culture du kimjang est même devenue patrimoine immatériel de l'UNESCO. | Kimjang culture even became UNESCO intangible heritage.
 - 김치를 먹을 때 그 안에 담긴 이야기도 한번 생각해 보세요. | En mangeant du kimchi, pensez aussi à l'histoire qu'il contient. | When you eat kimchi, think about the story inside it too.
+
+= pod-jagyeongnu | B1 | moyen | injoon | Jang Yeong-sil et l'horloge à eau | 장영실과 자격루
+- 안녕하세요, 여러분. 오늘은 조선 시대의 한 과학자 이야기를 해 볼게요. | Bonjour à tous. Aujourd'hui, je vais vous raconter l'histoire d'un scientifique de l'époque Joseon. | Hello everyone. Today I'll tell you about a scientist from the Joseon era.
+- 그 사람의 이름은 장영실이에요. | Il s'appelle Jang Yeong-sil. | His name is Jang Yeong-sil.
+- 장영실은 약 육백 년 전, 세종 대왕 때 활동했어요. | Jang Yeong-sil a été actif il y a environ six cents ans, sous le roi Sejong le Grand. | Jang Yeong-sil was active about six hundred years ago, under King Sejong the Great.
+- 그런데 장영실은 양반이 아니었어요. | Mais Jang Yeong-sil n'était pas un noble. | But Jang Yeong-sil was not a nobleman.
+- 동래, 그러니까 지금의 부산 지역 관청에서 일하던 노비였어요. | C'était un esclave d'État qui travaillait dans un bureau de Dongnae, c'est-à-dire l'actuelle région de Busan. | He was a government slave who worked at an office in Dongnae, that is, today's Busan area.
+- 그때는 신분이 아주 중요한 사회였어요. | À l'époque, le statut social comptait énormément. | Back then, social status mattered enormously.
+- 하지만 장영실은 손재주가 뛰어났고 기계를 잘 만들었어요. | Mais Jang Yeong-sil était très habile de ses mains et savait fabriquer des machines. | But Jang Yeong-sil was very skilled with his hands and good at building machines.
+- 세종은 장영실의 재능을 높이 평가해서 관직을 주었어요. | Sejong appréciait beaucoup son talent et lui a donné un poste officiel. | Sejong valued his talent highly and gave him an official post.
+- 노비가 관직을 받는 건 정말 드문 일이었어요. | Qu'un esclave reçoive un poste officiel était vraiment rare. | It was really rare for a slave to receive an official post.
+- 장영실이 만든 것 중에서 가장 유명한 건 자격루예요. | Parmi ce qu'il a fabriqué, le plus célèbre est le jagyeongnu. | Of the things he made, the most famous is the jagyeongnu.
+- 자격루는 물로 시간을 재는 시계, 그러니까 물시계예요. | Le jagyeongnu mesure le temps avec de l'eau : c'est une horloge à eau. | The jagyeongnu measures time with water: it's a water clock.
+- 천사백삼십사 년에 완성되었어요. | Elle a été achevée en 1434. | It was completed in 1434.
+- 물시계는 그 전에도 있었어요. 그런데 자격루는 특별했어요. | Les horloges à eau existaient déjà avant. Mais le jagyeongnu était spécial. | Water clocks already existed before. But the jagyeongnu was special.
+- 이름처럼 스스로 시간을 알리는 시계였거든요. | Comme son nom l'indique, c'était une horloge qui sonnait l'heure toute seule. | As its name says, it was a clock that sounded the time by itself.
+- 원리는 이래요. 항아리에서 물이 천천히 흘러서 통에 고여요. | Le principe est le suivant. L'eau s'écoule lentement d'une jarre et s'accumule dans un récipient. | Here's the principle. Water slowly flows out of a jar and collects in a vessel.
+- 물이 차오르면 통 안의 막대가 조금씩 위로 올라가요. | Quand l'eau monte, une tige dans le récipient s'élève petit à petit. | As the water rises, a rod in the vessel rises little by little.
+- 정해진 높이가 되면 작은 구슬이 굴러떨어져요. | À une hauteur donnée, une petite bille tombe en roulant. | At a set height, a small ball rolls down.
+- 그 구슬이 장치를 움직이고, 인형이 종과 북과 징을 쳐요. | Cette bille actionne un mécanisme, et des figurines frappent une cloche, un tambour et un gong. | The ball sets off a mechanism, and figures strike a bell, a drum and a gong.
+- 사람이 지켜보지 않아도 소리로 시간을 알려 주는 거예요. | Elle annonçait l'heure par le son, même sans personne pour la surveiller. | It announced the time with sound, even with nobody watching it.
+- 엔지니어의 눈으로 보면 일종의 자동 기계예요. | Avec un regard d'ingénieur, c'est une sorte de machine automatique. | Through an engineer's eyes, it's a kind of automatic machine.
+- 장영실은 해시계인 앙부일구 같은 다른 기구를 만드는 데도 참여했어요. | Il a aussi participé à la fabrication d'autres instruments, comme le cadran solaire angbu-ilgu. | He also took part in making other instruments, like the angbu-ilgu sundial.
+- 그런데 그의 마지막 이야기는 조금 슬퍼요. | Mais la fin de son histoire est un peu triste. | But the end of his story is a bit sad.
+- 천사백사십이 년, 임금이 타는 가마가 부서졌는데 그 책임이 장영실에게 있었어요. | En 1442, le palanquin du roi s'est brisé, et la responsabilité en revenait à Jang Yeong-sil. | In 1442, the king's palanquin broke, and the responsibility fell on Jang Yeong-sil.
+- 그 뒤로 장영실은 벌을 받고 관직에서 쫓겨났어요. | Après cela, il a été puni et chassé de son poste. | After that, he was punished and removed from his post.
+- 그 후의 삶은 기록에 거의 남아 있지 않아요. | Sa vie après cela n'a presque pas laissé de traces dans les archives. | Almost nothing about his later life remains in the records.
+- 하지만 오늘날 장영실은 한국의 대표적인 과학자로 기억되고 있어요. | Mais aujourd'hui, on se souvient de lui comme d'un des grands scientifiques coréens. | But today he is remembered as one of Korea's great scientists.
+- 서울의 국립고궁박물관에 가면 복원된 자격루를 볼 수 있어요. | Au Musée national du palais, à Séoul, on peut voir un jagyeongnu restauré. | At the National Palace Museum in Seoul, you can see a restored jagyeongnu.
+- 여러분은 옛날 발명품 중에서 어떤 게 제일 놀라워요? | Et vous, quelle invention ancienne vous étonne le plus ? | And you, which old invention amazes you the most?
+- 오늘 방송은 여기까지예요. 다음에 또 만나요! | L'émission d'aujourd'hui s'arrête là. À la prochaine ! | That's all for today's show. See you next time!
