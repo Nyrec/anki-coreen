@@ -106,3 +106,14 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 // Vibrations légères sur Android (iPhone ne les permet pas sur le web), avec les sons de l'appli.
 const VIB={tap:6,next:10,ok:14,good:14,coin:12,step:[12,40,18],streak:[15,50,25,50,35],fanfare:[20,60,30,60,45],buy:[10,30,10],chirp:8,ko:[35,45,35],bad:[35,45,35],err:[35,45,35]};
 try{if(typeof sfx==="function"&&navigator.vibrate){const _sfx=sfx;sfx=function(n){try{if((typeof sfxOn!=="function"||sfxOn())&&S.cfg.vib!==false){const k=Object.keys(VIB).find(x=>String(n).startsWith(x));if(k)navigator.vibrate(VIB[k])}}catch(e){}return _sfx.apply(this,arguments)}}}catch(e){}
+
+/* Ordinateur (≥ 1100 px) : accueil sur 2 colonnes, la séance au centre et une colonne à droite
+   (oiseau, village, voyage, boutique, quêtes, chiffres). Sur téléphone, rien ne change. */
+const DESK=matchMedia("(min-width:1100px)");
+function deskLayout(){if(!DESK.matches||cur().v!=="accueil")return;const v=document.getElementById("view");if(!v||v.querySelector(".hgrid"))return;
+  const head=v.querySelector("header.top"),grid=document.createElement("div"),main=document.createElement("div"),side=document.createElement("aside");
+  grid.className="hgrid";main.className="hmain";side.className="hside";
+  for(const sel of [".world",".quests",".kpis"]){const n=v.querySelector(":scope > "+sel);if(n)side.appendChild(n)}
+  [...v.children].forEach(n=>{if(n!==head)main.appendChild(n)});
+  grid.append(main,side);v.appendChild(grid)}
+try{DESK.addEventListener("change",()=>{try{render()}catch(e){}})}catch(e){}
