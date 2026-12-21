@@ -7,6 +7,7 @@ const preset=()=>PRESETS[S.cfg.dur]||PRESETS[15];
 if(!S.cfg.dur){S.cfg.dur=20;S.cfg.nw=PRESETS[20][3];save()}
 // 10 déc. : Maxence passe à 20 min par jour par défaut (une seule fois ; il peut revenir à 15 dans 설정).
 if(!S.cfg.v10){S.cfg.v10=1;S.cfg.dur=20;S.cfg.nw=PRESETS[20][3];save()}
+if(!S.cfg.tap21){S.cfg.tap21=1;S.cfg.tapst="soft";save()} // 21 déc. : passage au clic feutré, plus doux
 // 9 déc. : les voix de l'appareil (Brave sur Mac) étaient robotiques → histoires lues par défaut avec les fichiers InJoon / SunHi.
 if(!S.cfg.v9){delete S.cfg.sv;S.cfg.v9=1;save()}
 const BLK=[{ko:"카드",fr:"Cartes",ic:"🃏",i:2,col:"var(--chija)"},{ko:"읽기 · 듣기",fr:"Histoire ou écoute",ic:"📖",i:5,col:"var(--a1)"},{ko:"말하기",fr:"Parler",ic:"🗣️",i:6,col:"var(--red)"}];
@@ -176,8 +177,8 @@ function sfxLoad(){const a=ac();if(!a||sfxLoading||typeof SFXDATA==="undefined")
     return new Promise(r=>{try{const pr=a.decodeAudioData(u.buffer,b=>{SFXBUF[k]=b;r()},()=>r());if(pr&&pr.catch)pr.catch(()=>r())}catch(e){r()}})}));return sfxLoading}
 function playBuf(n,rate){const a=ac(),b=SFXBUF[n];if(!a||!b)return false;const s=a.createBufferSource(),g=a.createGain();g.gain.value=(S.cfg.sfxv||1)*.9;s.buffer=b;if(rate)s.playbackRate.value=rate;s.connect(g).connect(a.destination);s.start();return true}
 // Clic : son doux au choix (S.cfg.tapst), hauteur légèrement différente à chaque fois pour ne pas sonner « machine ».
-const TAPS={drop:["물방울","Goutte"],wood:["나무","Bois doux"],bell:["종","Clochette"],pop:["뽁","Pop"]};
-function sfx(n){if(!sfxOn())return;try{if(n==="tap"){playBuf("tap_"+(TAPS[S.cfg.tapst]?S.cfg.tapst:"drop"),.93+Math.random()*.14);return}if(playBuf(n))return;sfxLoad();if(n!=="tap"&&SFX[n])SFX[n]()}catch(e){}}
+const TAPS={soft:["솜","Feutré"],drop:["물방울","Goutte"],wood:["나무","Bois doux"],bell:["종","Clochette"],pop:["뽁","Pop"]};
+function sfx(n){if(!sfxOn())return;try{if(n==="tap"){playBuf("tap_"+(TAPS[S.cfg.tapst]?S.cfg.tapst:"soft"),.98+Math.random()*.04);return}if(playBuf(n))return;sfxLoad();if(n!=="tap"&&SFX[n])SFX[n]()}catch(e){}}
 function chime(big){sfx(big?"fanfare":"step")}
 // Petit « tic » sur les boutons (pas sur les réponses, qui ont leur propre son).
 // iPhone / iPad : Safari n'autorise le son qu'au relâchement du doigt (touchend, click) : on « débloque » l'audio à ce moment-là.

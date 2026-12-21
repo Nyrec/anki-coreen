@@ -31,7 +31,7 @@ def marimba(f, dur=.7, v=1.):
     s = (np.sin(2*np.pi*f*t) * np.exp(-t/0.22)
          + .35*np.sin(2*np.pi*f*3.93*t) * np.exp(-t/0.05)
          + .12*np.sin(2*np.pi*f*9.2*t) * np.exp(-t/0.018))
-    click = bp(rng.standard_normal(len(t)), 1500, 6000) * np.exp(-t/0.004) * .25
+    click = bp(rng.standard_normal(len(t)), 1200, 4000) * np.exp(-t/0.003) * .06  # attaque adoucie (21 déc.)
     att = np.minimum(1, t / .002)
     return (s + click) * att * v
 
@@ -134,10 +134,21 @@ def pop(v=1.):
     f = 300 + 900 * np.exp(-t / .006)
     ph = 2 * np.pi * np.cumsum(f) / SR
     return np.sin(ph) * np.minimum(1, t/.001) * np.exp(-t/.018) * v
-S['tap_drop'] = (drop(), .26, .06)
-S['tap_wood'] = (softwood(hz('E6')), .24, .05)
-S['tap_bell'] = (tinybell(hz('A6')), .2, .08)
-S['tap_pop'] = (pop(), .24, .03)
+# 21 déc. : clics encore plus doux, sans aigus (« moins strident et robotique »)
+def felt(f=290, v=1.):
+    """Doigt sur du bois tendre / feutre : grave, très court, sans aigus."""
+    t = np.arange(N(.09)) / SR
+    fr = f * (1 + .12 * np.exp(-t / .006))
+    ph = 2 * np.pi * np.cumsum(fr) / SR
+    body = np.sin(ph) * np.exp(-t / .03) + .3 * np.sin(2 * ph) * np.exp(-t / .012)
+    air = bp(rng.standard_normal(len(t)), 250, 1400) * np.exp(-t / .006) * .25
+    return lp((body + air) * np.minimum(1, t / .003), 1600) * v
+S['tap'] = (felt(), .2, .05)
+S['tap_soft'] = (felt(), .2, .05)
+S['tap_drop'] = (lp(drop(720, 380, .09), 2000), .2, .05)
+S['tap_wood'] = (lp(softwood(hz('E5')), 2200), .2, .05)
+S['tap_bell'] = (lp(tinybell(hz('A5')), 3000), .16, .08)
+S['tap_pop'] = (lp(pop(), 1800), .2, .03)
 ch = [(0, chirp_note(2600, 3900, .075)), (.1, chirp_note(2900, 4300, .07)), (.21, chirp_note(4200, 2700, .12, .9)), (.38, chirp_note(3000, 3600, .06, .6))]
 S['chirp'] = (song(ch, .55), .42, .06)
 
@@ -150,6 +161,10 @@ def enc(x):
             f.writeframes((np.clip(x, -1, 1) * 32767).astype('<i2').tobytes())
         subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', w, '-codec:a', 'libmp3lame', '-b:a', '80k', m], check=True)
         return open(m, 'rb').read()
+
+SOFT = {'ok': (4200, .5), 'no': (3500, .42), 'next': (3800, .36), 'rec': (3500, .32), 'combo': (5000, .52), 'coin': (5000, .42), 'buy': (5000, .55)}
+for k, (fc, pk) in SOFT.items():
+    x, peak, wet = S[k]; S[k] = (lp(x, fc), pk, wet)
 
 out = []
 os.makedirs('/tmp/sfx', exist_ok=True)
