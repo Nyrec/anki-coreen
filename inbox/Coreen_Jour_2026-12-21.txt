@@ -1,0 +1,5 @@
+#separator:tab
+#html:true
+#deck:Coréen::Du jour
+#tags column:5
+깨우다	to wake (someone) up<br><i>réveiller (quelqu'un)</i>	내일 아침 일곱 시에 좀 깨워 주세요.<br>Please wake me up at seven tomorrow morning.<br><i>Réveillez-moi à sept heures demain matin, s'il vous plaît.</i>	[kkaeuda] Causative of 깨다 (to wake up, intransitive): 잠이 깨다 vs 동생을 깨우다. Stem ends in 우 → 깨워요, 깨웠어요. Often with -아/어 주다; 정신을 깨우다 = to sharpen one's mind.	quotidien::2026-12-21 동사 niveau::A2
