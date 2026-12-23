@@ -879,6 +879,11 @@ nav.tabs button{min-width:0}
   .study,.wrap:has(.study){max-width:780px}
 }
 .unk{margin:8px 0 0;font-size:13.5px;color:var(--muted);text-align:center}.unk.ok{color:#2e8b57}.unk b{color:var(--ink)}
+.v3d{position:relative;height:min(64vh,520px);background:linear-gradient(#a9d4f2,#e9f4fb)}
+.v3d canvas{display:block;width:100%!important;height:100%!important;cursor:grab}.v3d canvas:active{cursor:grabbing}
+.v3dload{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#1f4e9c;font-weight:700}
+.v3dbar{display:flex;align-items:center;gap:10px;margin:8px 2px 4px;flex-wrap:wrap}
+@media (min-width:1100px){.v3d{height:600px}}
 </style>
 </head>
 <body>
@@ -1729,6 +1734,7 @@ document.addEventListener("touchend",e=>{if(tsx==null)return;const dx=e.changedT
 /*BOUTIQUE*/
 /*TOPIK*/
 /*VILLAGE*/
+/*VILLAGE3D*/
 /*VOYAGE*/
 /*BRAIN*/
 const start=(location.hash||"").slice(1);

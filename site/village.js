@@ -142,11 +142,13 @@ function vVillage(s){const v=vil(),sel=s.sel||"hanok",b=BLD[sel],lv=bLv(sel),x=v
   const scenes=Object.keys(SCENES).map(k=>{const own=k==="spring"||(S.shop&&S.shop.own["vs-"+k]);return own?`<button class="chip" aria-pressed="${vScene()===k}" data-vsc="${k}">${SCENES[k][0]} · ${SCENES[k][1]}</button>`:""}).join("");
   $("#view").innerHTML=`${backBtn()}<h1>까치 마을<small>Le village de 까치 : construis et améliore avec tes 엽전. Les chantiers prennent du vrai temps, comme dans Clash of Clans.</small></h1>
   <div class="vstats"><span>🏯 마을 Nv ${villageLv()}</span><span>👷 ${free}/${v.bu} libre${free>1?"s":""}</span><span>${COIN} ${bal}</span></div>
-  <div class="vwrap">${villageSVG(sel)}</div>
+  <div class="vwrap${typeof v3dOn==="function"&&v3dOn()?" is3d":""}">${typeof v3dOn==="function"&&v3dOn()?`<div class="v3d" id="v3d"><p class="v3dload">🏯 마을을 짓는 중… · Chargement du village en 3D…</p></div>`:villageSVG(sel)}</div>
+  ${typeof webglOK==="function"&&webglOK()?`<div class="v3dbar"><button class="chip" data-v3d="${v3dOn()?0:1}">${v3dOn()?"🗺 Vue dessinée":"🧊 Vue 3D"}</button><span class="count">${v3dOn()?"Glisse pour tourner, pince ou molette pour zoomer, touche un bâtiment pour le choisir.":"Le village existe aussi en 3D."}</span></div>`:""}
   <section class="vpanel"><div class="vph"><b class="ko">${b[0]}</b><span>${b[1]} · ${lv?`niveau ${lv}/3`:"pas encore construit"}</span></div><p class="count">${b[2]}</p>${mk}${act}</section>
   ${v.bu<2?`<section class="vpanel"><b>👷 두 번째 일꾼 · 2e ouvrier</b><p class="count">Deux chantiers en même temps.</p><button class="btn${bal>=BUILDER2?"":" ghost"}" data-vact="builder" ${bal>=BUILDER2?"":"disabled"}>${s.cb?"Confirmer ? ":""}${BUILDER2} ${COIN}</button></section>`:""}
   <section class="vlist"><h2><span class="ko">건물</span> · Tous les bâtiments</h2>${Object.keys(BLD).map(id=>vRow(id,bal,free)).join("")}</section>
   <section><h2><span class="ko">마을 풍경</span> · Décor du village</h2><div class="chips">${scenes}</div><p class="count">D'autres décors (hiver, automne, nuit aux lanternes, cerisiers) sont dans la boutique, catégorie « 마을 ».</p></section>`;
+  if(typeof v3dOn==="function"&&v3dOn())v3dMount(document.getElementById("v3d"),sel);
   clearTimeout(s.tm);if(Object.keys(BLD).some(bBusy))s.tm=setTimeout(()=>{if(cur()===s){s.keepScroll=true;render();s.keepScroll=false}},20000)}
 document.addEventListener("click",e=>{const s=cur();if(s.v!=="village")return;const t=e.target;
   const g=t.closest("[data-vb]");if(g){e.stopPropagation();s.sel=g.dataset.vb;sfx("next");s.keepScroll=true;render();s.keepScroll=false;return}
