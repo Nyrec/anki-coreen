@@ -17,7 +17,7 @@ import {
 	Vector4,
 	WebGLRenderTarget,
 	warnOnce
-} from './three.module.js';
+} from 'three';
 
 // The cloud noise is baked into a texture of NOISE_SIZE texels that tiles over NOISE_CELLS noise cells.
 const NOISE_SIZE = 512;
