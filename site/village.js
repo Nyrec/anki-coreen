@@ -144,6 +144,7 @@ function vVillage(s){const v=vil(),sel=s.sel||"hanok",b=BLD[sel],lv=bLv(sel),x=v
   <div class="vstats"><span>🏯 마을 Nv ${villageLv()}</span><span>👷 ${free}/${v.bu} libre${free>1?"s":""}</span><span>${COIN} ${bal}</span></div>
   <div class="vwrap${typeof v3dOn==="function"&&v3dOn()?" is3d":""}">${typeof v3dOn==="function"&&v3dOn()?`<div class="v3d" id="v3d"><p class="v3dload">🏯 마을을 짓는 중… · Chargement du village en 3D…</p></div>`:villageSVG(sel)}</div>
   ${typeof webglOK==="function"&&webglOK()?`<div class="v3dbar"><button class="chip" data-v3d="${v3dOn()?0:1}">${v3dOn()?"🗺 Vue dessinée":"🧊 Vue 3D"}</button><span class="count">${v3dOn()?"Glisse pour tourner, pince ou molette pour zoomer, touche un bâtiment pour le choisir.":"Le village existe aussi en 3D."}</span></div>`:""}
+  ${typeof eraPanel==="function"?eraPanel(s):""}
   <section class="vpanel"><div class="vph"><b class="ko">${b[0]}</b><span>${b[1]} · ${lv?`niveau ${lv}/3`:"pas encore construit"}</span></div><p class="count">${b[2]}</p>${mk}${act}</section>
   ${v.bu<2?`<section class="vpanel"><b>👷 두 번째 일꾼 · 2e ouvrier</b><p class="count">Deux chantiers en même temps.</p><button class="btn${bal>=BUILDER2?"":" ghost"}" data-vact="builder" ${bal>=BUILDER2?"":"disabled"}>${s.cb?"Confirmer ? ":""}${BUILDER2} ${COIN}</button></section>`:""}
   <section class="vlist"><h2><span class="ko">건물</span> · Tous les bâtiments</h2>${Object.keys(BLD).map(id=>vRow(id,bal,free)).join("")}</section>
