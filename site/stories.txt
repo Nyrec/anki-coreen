@@ -542,3 +542,30 @@ g N 때문에 | À cause de : 전쟁 때문에 = « à cause de la guerre ».
 g A/V-거든요 | Donne une explication que l'autre ne connaît pas : 유명하거든요 = « c'est qu'elles sont célèbres ».
 q 한국 전쟁 때 한국의 임시 수도는 어디였어요? ~ Pendant la guerre de Corée, quelle ville était la capitale provisoire ? ~ During the Korean War, which city was the temporary capital? | 부산이었어요 ~ Busan ~ Busan | 서울이었어요 ~ Séoul ~ Seoul | 인천이었어요 ~ Incheon ~ Incheon
 q 루카 씨는 오후에 어디에 가고 싶어 해요? ~ Où Luka veut-il aller cet après-midi ? ~ Where does Luka want to go this afternoon? | 국제시장에 가고 싶어 해요 ~ Au marché Gukje ~ To Gukje Market | 해운대에 가고 싶어 해요 ~ À Haeundae ~ To Haeundae | 서울에 가고 싶어 해요 ~ À Séoul ~ To Seoul
+
+= busan4 | A2 | Un week-end à Busan | 부산에서 보내는 주말 | 4 | Le soir au stade de baseball | 야구장의 밤
+@ N | 국제시장에서 어묵을 먹은 후, 민호 씨가 표 두 장을 꺼냈어요. | Après avoir mangé des galettes de poisson au marché Gukje, Minho a sorti deux billets. | After eating fish cakes at Gukje Market, Minho took out two tickets.
+@ 민호 | 루카 씨, 오늘 저녁에 사직 야구장에 같이 가요. | Luka, ce soir, allons ensemble au stade de baseball de Sajik. | Luka, let's go to Sajik Baseball Stadium together tonight.
+@ 루카 | 야구요? 저는 규칙을 잘 몰라요. | Du baseball ? Je ne connais pas bien les règles. | Baseball? I don't really know the rules.
+@ 민호 | 괜찮아요. 한국 야구는 응원이 반이에요. | Pas grave. Au baseball coréen, les encouragements, c'est la moitié du spectacle. | No problem. In Korean baseball, cheering is half the fun.
+@ N | 야구장은 롯데 자이언츠 팬들로 가득 찼어요. | Le stade était rempli de supporters des Lotte Giants. | The stadium was full of Lotte Giants fans.
+@ 루카 | 저 사람들은 왜 머리에 주황색 봉지를 썼어요? | Pourquoi ces gens portent-ils des sacs orange sur la tête ? | Why are those people wearing orange bags on their heads?
+@ 민호 | 부산 야구장의 전통이에요. 우리도 하나씩 써 봐요! | C'est une tradition du stade de Busan. Mettons-en un chacun nous aussi ! | It's a tradition at Busan's ballpark. Let's each put one on too!
+@ N | 타자가 공을 멀리 쳤어요. 모두 일어나서 소리를 질렀어요. | Le batteur a frappé la balle loin. Tout le monde s'est levé en criant. | The batter hit the ball far. Everyone stood up and shouted.
+@ 루카 | 와, 홈런이에요? | Waouh, c'est un home run ? | Wow, is it a home run?
+@ 민호 | 네, 홈런이에요! 이제 같이 응원가를 불러요. | Oui, home run ! Maintenant, chantons ensemble le chant des supporters. | Yes, a home run! Now let's sing the cheer song together.
+@ 루카 | 가사는 모르지만 따라 해 볼게요. | Je ne connais pas les paroles, mais je vais essayer de suivre. | I don't know the lyrics, but I'll try to follow along.
+@ N | 경기가 끝났을 때 루카의 목소리가 거의 안 나왔어요. | À la fin du match, Luka n'avait presque plus de voix. | When the game ended, Luka had almost lost his voice.
+@ 루카 | 규칙은 아직 잘 모르겠지만 정말 재미있었어요! | Je ne comprends toujours pas bien les règles, mais c'était vraiment génial ! | I still don't really get the rules, but it was really fun!
+v 야구장 | stade de baseball | baseball stadium
+v 규칙 | règle | rule
+v 응원 | encouragements des supporters | cheering
+v 가득 차다 | être plein, rempli | to be full
+v 봉지 | sac (en plastique) | (plastic) bag
+v 소리를 지르다 | crier | to shout
+v 따라 하다 | suivre, imiter | to follow along, to copy
+g N(으)로 가득 차다 | Être rempli de : 팬들로 가득 찼어요 = « (le stade) était rempli de supporters ».
+g V-(으)ㄹ 때 | Quand : au passé, -았/었을 때. 경기가 끝났을 때 = « quand le match s'est terminé ».
+g A/V-지만 | Mais : 가사는 모르지만 따라 해 볼게요 = « je ne connais pas les paroles, mais je vais essayer de suivre ».
+q 사람들은 머리에 뭘 썼어요? ~ Que portaient les gens sur la tête ? ~ What did people wear on their heads? | 주황색 봉지를 썼어요 ~ Des sacs orange ~ Orange bags | 빨간 모자를 썼어요 ~ Des casquettes rouges ~ Red caps | 아무것도 안 썼어요 ~ Rien ~ Nothing
+q 경기가 끝났을 때 루카 씨는 어땠어요? ~ Comment était Luka à la fin du match ? ~ How was Luka when the game ended? | 목소리가 거의 안 나왔어요 ~ Il n'avait presque plus de voix ~ He had almost lost his voice | 너무 졸렸어요 ~ Il avait très sommeil ~ He was very sleepy | 규칙을 다 알게 됐어요 ~ Il avait compris toutes les règles ~ He understood all the rules

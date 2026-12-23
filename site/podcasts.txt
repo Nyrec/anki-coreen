@@ -460,3 +460,34 @@
 - 서울의 국립고궁박물관에 가면 복원된 자격루를 볼 수 있어요. | Au Musée national du palais, à Séoul, on peut voir un jagyeongnu restauré. | At the National Palace Museum in Seoul, you can see a restored jagyeongnu.
 - 여러분은 옛날 발명품 중에서 어떤 게 제일 놀라워요? | Et vous, quelle invention ancienne vous étonne le plus ? | And you, which old invention amazes you the most?
 - 오늘 방송은 여기까지예요. 다음에 또 만나요! | L'émission d'aujourd'hui s'arrête là. À la prochaine ! | That's all for today's show. See you next time!
+
+= pod-geobukseon | B1 | moyen | sunhi | L'amiral Yi Sun-sin et les navires-tortues | 이순신과 거북선
+- 안녕하세요, 여러분. 오늘은 한국 사람이라면 누구나 아는 영웅 이야기를 해 볼게요. | Bonjour à tous. Aujourd'hui, je vais vous parler d'un héros que tous les Coréens connaissent. | Hello everyone. Today I'll talk about a hero every Korean knows.
+- 바로 조선의 장군 이순신이에요. | Il s'agit de Yi Sun-sin, un amiral de Joseon. | It's Yi Sun-sin, an admiral of Joseon.
+- 서울 광화문 광장에 가면 큰 동상이 있죠? 그분이 이순신 장군이에요. | Si vous allez sur la place Gwanghwamun à Séoul, il y a une grande statue, n'est-ce pas ? C'est l'amiral Yi Sun-sin. | If you go to Gwanghwamun Square in Seoul, there's a big statue, right? That's Admiral Yi Sun-sin.
+- 백 원짜리 동전에도 그의 얼굴이 있어요. | Son visage figure aussi sur la pièce de cent wons. | His face is also on the hundred-won coin.
+- 천오백구십이 년, 일본이 조선을 침략했어요. | En 1592, le Japon a envahi Joseon. | In 1592, Japan invaded Joseon.
+- 이 전쟁을 한국에서는 임진왜란이라고 불러요. | En Corée, on appelle cette guerre l'Imjin waeran. | In Korea, this war is called the Imjin War.
+- 일본군은 아주 빠르게 북쪽으로 올라갔어요. | L'armée japonaise est remontée très vite vers le nord. | The Japanese army advanced north very quickly.
+- 땅에서는 조선이 많이 졌지만, 바다에서는 달랐어요. | Sur terre, Joseon a subi beaucoup de défaites, mais en mer, c'était différent. | On land Joseon lost a lot, but at sea it was different.
+- 그때 바다를 지킨 사람이 이순신이었어요. | Celui qui défendait la mer à ce moment-là, c'était Yi Sun-sin. | The man who defended the sea then was Yi Sun-sin.
+- 이순신 하면 거북선이 떠올라요. | Quand on pense à Yi Sun-sin, on pense aux navires-tortues. | When you think of Yi Sun-sin, the turtle ship comes to mind.
+- 거북선은 배 위를 지붕으로 덮은 전투선이에요. | Le navire-tortue est un bateau de combat dont le pont est couvert d'un toit. | The turtle ship is a warship with its deck covered by a roof.
+- 지붕에는 뾰족한 쇠못을 꽂아서 적이 올라오지 못하게 했어요. | Sur le toit, on avait planté des pointes en fer pour empêcher l'ennemi de monter à bord. | Iron spikes were set on the roof so the enemy couldn't climb aboard.
+- 앞에는 용 머리가 있었고, 옆에서는 대포를 쏠 수 있었어요. | À l'avant, il y avait une tête de dragon, et on pouvait tirer au canon depuis les flancs. | At the front there was a dragon head, and cannons could fire from the sides.
+- 그런데 거북선이라는 이름은 조선 초기의 기록에도 나와요. | Pourtant, le nom de navire-tortue apparaît déjà dans des archives du début de Joseon. | However, the name turtle ship already appears in records from early Joseon.
+- 그러니까 이순신이 처음부터 발명한 건 아니에요. 전쟁에 맞게 다시 만들고 개량한 거예요. | Yi Sun-sin ne l'a donc pas inventé de zéro. Il l'a reconstruit et amélioré pour la guerre. | So Yi Sun-sin didn't invent it from scratch. He rebuilt and improved it for the war.
+- 거북선이 철판으로 덮여 있었는지는 지금도 학자들 사이에서 의견이 갈려요. | Les spécialistes ne sont toujours pas d'accord sur la question de savoir s'il était recouvert de plaques de fer. | Scholars still disagree on whether it was covered with iron plates.
+- 천오백구십이 년 한산도 앞바다에서 큰 싸움이 있었어요. | En 1592, une grande bataille a eu lieu au large de l'île de Hansan. | In 1592, a great battle took place off Hansan Island.
+- 이순신은 배들을 학의 날개처럼 넓게 펼쳐서 적을 둘러쌌어요. | Yi Sun-sin a déployé ses navires largement, comme les ailes d'une grue, pour encercler l'ennemi. | Yi Sun-sin spread his ships wide like a crane's wings to surround the enemy.
+- 이 진법을 학익진이라고 해요. 조선 수군은 이 싸움에서 크게 이겼어요. | On appelle cette formation le hagikjin. La marine de Joseon a remporté une grande victoire dans cette bataille. | This formation is called hagikjin. The Joseon navy won a big victory in this battle.
+- 천오백구십칠 년 명량에서는 더 놀라운 일이 있었어요. | En 1597, à Myeongnyang, il s'est passé quelque chose d'encore plus étonnant. | In 1597, at Myeongnyang, something even more amazing happened.
+- 이순신에게는 배가 열세 척밖에 없었어요. | Yi Sun-sin n'avait que treize navires. | Yi Sun-sin had only thirteen ships.
+- 일본 배는 백삼십 척이 넘었어요. | Les navires japonais étaient plus de cent trente. | The Japanese had more than a hundred and thirty ships.
+- 이순신은 물살이 아주 빠른 좁은 바다를 이용해서 이겼어요. | Yi Sun-sin a gagné en profitant d'un détroit étroit aux courants très rapides. | Yi Sun-sin won by using a narrow strait with very fast currents.
+- 천오백구십팔 년, 이순신은 노량 해전에서 총에 맞아 세상을 떠났어요. | En 1598, Yi Sun-sin a été touché par une balle à la bataille de Noryang et il est mort. | In 1598, Yi Sun-sin was shot at the Battle of Noryang and died.
+- 죽기 전에 자기의 죽음을 적에게 알리지 말라고 했대요. | On raconte qu'avant de mourir, il a demandé qu'on ne révèle pas sa mort à l'ennemi. | It is said that before dying, he asked that his death not be revealed to the enemy.
+- 이순신은 전쟁 중에 일기를 썼어요. 이 일기가 난중일기예요. | Yi Sun-sin a tenu un journal pendant la guerre. C'est le Nanjung ilgi, le « journal de guerre ». | Yi Sun-sin kept a diary during the war. This diary is the Nanjung Ilgi, the War Diary.
+- 난중일기는 유네스코 세계기록유산이에요. | Le Nanjung ilgi est inscrit au registre Mémoire du monde de l'UNESCO. | The Nanjung Ilgi is listed in UNESCO's Memory of the World Register.
+- 여러분은 이순신의 이야기 중에서 어떤 장면이 제일 인상 깊어요? | Et vous, quelle scène de l'histoire de Yi Sun-sin vous marque le plus ? | And you, which scene from Yi Sun-sin's story impresses you the most?
+- 오늘 방송은 여기까지예요. 다음 시간에 또 만나요! | L'émission d'aujourd'hui s'arrête là. À la prochaine ! | That's all for today's show. See you next time!
