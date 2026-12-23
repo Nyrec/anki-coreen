@@ -878,6 +878,7 @@ nav.tabs button{min-width:0}
   .hside .kpis{grid-template-columns:1fr 1fr!important}
   .study,.wrap:has(.study){max-width:780px}
 }
+.unk{margin:8px 0 0;font-size:13.5px;color:var(--muted);text-align:center}.unk.ok{color:#2e8b57}.unk b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -914,6 +915,36 @@ const lvKey=c=>c.l;
 const $=s=>document.querySelector(s);
 const biT=c=>c.f&&c.e&&/[a-z]/i.test(c.e)?c.f+" · "+c.e:(c.f||c.e||"");
 // 17 déc. : met le mot étudié en valeur dans sa phrase (verbes/adjectifs : sans le 다 final, pour retrouver la forme conjuguée).
+
+/* 23 déc. : apprendre « comme un enfant » : chaque nouveau mot dans une phrase dont on connaît déjà les autres mots.
+   Mots connus = cartes déjà vues (+ petits mots outils). Repérage approché : radical du mot au début du mot de la phrase, particules retirées. */
+const FUNCW=new Set("이 그 저 것 거 수 좀 더 잘 안 못 왜 뭐 무엇 어디 언제 누구 어떻게 제 저 저는 제가 나 나는 내가 내 우리 너무 아주 정말 진짜 많이 조금 같이 또 다시 다 그리고 그래서 하지만 그런데 그럼 오늘 지금 여기 거기 저기 이거 그거 저거 네 아니요 있어요 없어요 해요 했어요 돼요 같아요 이에요 예요 이야 야".split(" "));
+const PART=/(이랑|으로|에서|에게|하고|까지|부터|보다|처럼|께서|은|는|이|가|을|를|에|께|도|의|로|와|과|랑|만|요)$/;
+// Formes conjuguées les plus courantes d'un radical : 하→해, 끼→껴, 보→봐, 배우→배워, 고맙→고마(워), 듣→들, 모르→몰, 쓰→써…
+function conjAlt(st){const L=st.length,ch=st.charCodeAt(L-1)-0xAC00;if(ch<0||ch>11171)return [];const ini=Math.floor(ch/588),med=Math.floor(ch%588/28),fin=ch%28,pre=st.slice(0,-1),mk=(i,m,f)=>String.fromCharCode(0xAC00+i*588+m*28+f),o=[];
+  if(fin===17)o.push(pre+mk(ini,med,0));            // ㅂ irrégulier : 고맙 → 고마
+  if(fin===7)o.push(pre+mk(ini,med,8));             // ㄷ irrégulier : 듣 → 들
+  if(fin===0){const M={20:6,8:9,13:14,18:4,0:0,4:4};  // ㅣ→ㅕ, ㅗ→ㅘ, ㅜ→ㅝ, ㅡ→ㅓ
+    if(st.endsWith("하"))o.push(pre+"해");else if(M[med]!==undefined&&med!==0&&med!==4)o.push(pre+mk(ini,M[med],0));
+    if(med===18&&L>=2&&ini===5){const p2=pre.charCodeAt(pre.length-1)-0xAC00;if(p2>=0)o.push(pre.slice(0,-1)+String.fromCharCode(0xAC00+p2-(p2%28)+8))}} // 르 : 모르 → 몰
+  return o.filter(x=>x.length>=1)}
+const stemsOf=k=>{const kk=String(k).replace(/\s*\([^()]*\)\s*$/,"").replace(/[()~?!.,…\-]/g,"").trim();if(!kk)return [];const o=[];
+  for(const part of kk.split(/\s+/)){if(part.length<1)continue;o.push(part);if(/다$/.test(part)&&part.length>1){const b=part.slice(0,-1);o.push(b,...conjAlt(b));if(/하다$/.test(part)&&part.length>2)o.push(part.slice(0,-2))}}
+  return [...new Set(o.filter(x=>x&&(x.length>=2||!/\s/.test(kk))))]};
+let KN=null,KNn=-1,ALLST=null;
+function stemIdx(keys){const m=new Map();for(const k of keys)for(const st of stemsOf(k)){const a=m.get(st[0]);if(a)a.push(st);else m.set(st[0],[st])}return m}
+function knownIdx(){const ks=Object.keys(S.c);if(KN&&KNn===ks.length)return KN;KN=stemIdx(ks.filter(k=>S.c[k][3]>0));KNn=ks.length;return KN}
+const cleanTok=w=>w.replace(/[.,!?…"“”'‘’()\[\]:;~·-]/g,"");
+function tokMatch(idx,tok){const bare=tok.replace(PART,"");if(FUNCW.has(tok)||FUNCW.has(bare))return true;
+  for(const st of idx.get(tok[0])||[]){if(tok===st||bare===st)return true;if(st.length>=2&&tok.startsWith(st))return true;if(st.length===1&&tok.length<=3&&tok.startsWith(st))return true}return false}
+function unknownWords(c){if(!c||!c.x)return [];const idx=knownIdx(),self=stemsOf(c.k);
+  return [...new Set(c.x.split(/\s+/).map(cleanTok).filter(w=>w&&/[가-힣]/.test(w)&&!self.some(st=>w.includes(st))&&!tokMatch(idx,w)))]}
+function meaningOf(tok){if(!ALLST){ALLST=new Map();for(const c of CARDS)for(const st of stemsOf(c.k))if(st.length>=2&&!ALLST.has(st))ALLST.set(st,c)}
+  for(let n=tok.length;n>=2;n--){const c=ALLST.get(tok.slice(0,n));if(c)return c}return null}
+function unkHint(c,full){if(!c.x)return "";const u=unknownWords(c);
+  if(!u.length)return `<p class="unk ok">✓ 다른 단어는 다 알아요 · Tu connais déjà tous les autres mots de la phrase.</p>`;
+  return `<p class="unk">${u.length} autre${u.length>1?"s":""} mot${u.length>1?"s":""} nouveau${u.length>1?"x":""} : ${u.map(w=>{const m=full&&meaningOf(w);return `<b class="ko">${esc(w)}</b>${m?` (${esc(m.f||m.e||"")})`:""}`}).join(", ")}</p>`}
+const unkN=c=>c.x?unknownWords(c).length:9;
 function hlWord(x,k){const kk=String(k).replace(/\s*\([^()]*\)\s*$/,"").replace(/[()~]/g,"").trim();for(const w of [kk,kk.replace(/다$/,""),kk.replace(/하다$/,"")]){if(w.length>=1&&x.includes(w)){const i=x.indexOf(w);return esc(x.slice(0,i))+"<mark class=\"hl\">"+esc(w)+"</mark>"+esc(x.slice(i+w.length))}}return esc(x)}
 const biS=c=>{const z=c.z||"",y=c.y||"";return z&&y?`${esc(z)}<span class="en">${esc(y)}</span>`:esc(z||y)};
 const biH=c=>c.f&&c.e&&/[a-z]/i.test(c.e)?`${esc(c.f)}<span class="en">${esc(c.e)}</span>`:esc(c.f||c.e||"");
@@ -1046,7 +1077,8 @@ function buildSession(cards,extra,recent){
     const jourAll=fr.filter(c=>c.c==="jour").reverse(); // les plus récents d'abord
     const base=cards.filter(c=>isDue(c)&&c.c!=="jour").length+Math.min(quota,course.length),slots=capJourDue(base);
     const jq=Math.min(Math.max(0,JOUR_WEEK-jourWeek()),slots,quota),jour=jourAll.slice(0,jq);
-    fr=course.slice(0,quota-jour.length).concat(jour);
+    const nq=quota-jour.length,win=course.slice(0,Math.max(nq*6,20)).map((c,i)=>[c,i,Math.min(unkN(c),3)]).sort((a,b)=>a[2]-b[2]||a[1]-b[1]).map(x=>x[0]);
+    fr=win.slice(0,nq).concat(jour);
   }
   // cartes déjà en cours aujourd'hui (ratées puis revues) : toujours gardées ; les autres dans la limite du plafond, les plus à risque d'abord
   const tdy=today(),dueAllK=cards.filter(isDue).map(c=>c.k),again=dueAllK.filter(k=>S.c[k][8]===tdy),rest=dueAllK.filter(k=>S.c[k][8]!==tdy).sort((a,b)=>revRisk(b)-revRisk(a));
@@ -1405,13 +1437,13 @@ function vStudy(s){
     // 17 déc. : découverte « comme un enfant » en 2 temps : ① le son + le mot dans sa phrase, sans traduction (on devine) ; ② le sens.
     if(s.dk!==c.k){s.dk=c.k;s.dsee=!c.x}
     if(!s.dsee){
-      $("#view").innerHTML=`${head}<div class="flash"><span class="tag lvband ${c.l}">① 듣기 · Écoute · ${courseLabel(c.c)} · ${c.l}</span><div class="big ko${c.k.length>9?" small":""}">${esc(c.k)}</div><hr><div class="ko big3 hlx">${hlWord(c.x,c.k)}</div><p class="count">Écoute le mot, puis la phrase. Répète à voix haute. Devine le sens avec la phrase avant de regarder.</p></div>
+      $("#view").innerHTML=`${head}<div class="flash"><span class="tag lvband ${c.l}">① 듣기 · Écoute · ${courseLabel(c.c)} · ${c.l}</span><div class="big ko${c.k.length>9?" small":""}">${esc(c.k)}</div><hr><div class="ko big3 hlx">${hlWord(c.x,c.k)}</div>${unkHint(c,false)}<p class="count">Écoute le mot, puis la phrase. Répète à voix haute. Devine le sens avec la phrase avant de regarder.</p></div>
       ${canPlay?`<div class="actions center">${sp(c)?`<button class="mini" data-say="${esc(sp(c))}">단어 듣기 · Écouter le mot</button>`:""}<button class="mini" data-say="${esc(c.x)}">문장 듣기 · Écouter la phrase</button></div>`:""}
       <button class="btn big" data-act="disc-show">뜻 보기 · Voir le sens</button>
       <p class="count keys">Espace : voir le sens. R : réécouter.</p></div>`;
       if(canPlay&&sndMode()!=="off"&&s.spoken!==c.k+"|i"){s.spoken=c.k+"|i";const w=sp(c);if(w)speak(w,null,()=>setTimeout(()=>{if(cur()===s&&s.queue[0]===c.k&&!s.dsee)speak(c.x)},500));else speak(c.x)}
       return}
-    $("#view").innerHTML=`${head}<div class="flash"><span class="tag lvband ${c.l}">② 뜻 · Le sens · ${courseLabel(c.c)} · ${c.l}</span><div class="big ko${c.k.length>9?" small":""}">${esc(c.k)}</div><div class="ans">${biH(c)}</div>${c.n?`<div class="hint">${esc(c.n)}</div>`:""}${c.x?`<hr><div class="ko big3 hlx">${hlWord(c.x,c.k)}</div><div class="hint">${biS(c)}</div>`:""}</div>
+    $("#view").innerHTML=`${head}<div class="flash"><span class="tag lvband ${c.l}">② 뜻 · Le sens · ${courseLabel(c.c)} · ${c.l}</span><div class="big ko${c.k.length>9?" small":""}">${esc(c.k)}</div><div class="ans">${biH(c)}</div>${c.n?`<div class="hint">${esc(c.n)}</div>`:""}${c.x?`<hr><div class="ko big3 hlx">${hlWord(c.x,c.k)}</div><div class="hint">${biS(c)}</div>${unkHint(c,true)}`:""}</div>
     ${listen(true,true)}
     <button class="btn big" data-act="intro-ok">알겠어요 · Compris, suivant</button>
     <p class="count keys">Lis la carte, écoute et répète le mot à voix haute. Il revient tout de suite en QCM, puis demain. Au clavier : Espace.</p></div>`;
