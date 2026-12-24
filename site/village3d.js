@@ -465,6 +465,13 @@ function grass(G,pl,cells){const s=sea(),sn=scn();if(s.snow)return;const hd=V3.h
   fi.count=f;fi.receiveShadow=true;fi.userData.dyn=1;G.add(fi);G.userData.noRefl.push(fi)}}
 const PF=(k,t0)=>{if(V3){V3.prof=V3.prof||{};V3.prof[k]=Math.round((V3.prof[k]||0)+performance.now()-t0)}return performance.now()};
 const HC={};
+// relief affiché : le maillage du terrain est une grille de triangles (un sommet tous les 4 à 6 m) ; hgt() a des détails plus fins qui n'y sont pas.
+// Les animaux et leurs ombres se posent sur ce qui est vraiment dessiné.
+const TER={seg:0,h:null,tex:null};
+function terGrid(){const seg=V3&&V3.hd?300:210;if(TER.seg===seg&&TER.h)return TER;const HH=HC[seg];if(!HH)return null;const pa=HH.g.attributes.position,h=new Float32Array(pa.count);for(let i=0;i<pa.count;i++)h[i]=pa.getY(i);
+ if(TER.tex)TER.tex.dispose();const tx=new T.DataTexture(h,seg+1,seg+1,T.RedFormat,T.FloatType);tx.minFilter=tx.magFilter=T.NearestFilter;tx.needsUpdate=true;Object.assign(TER,{seg,h,tex:tx,cs:1300/seg});return TER}
+function hgtR(x,z){if(Math.hypot(x,z)<60)return hgt(x,z);const G=terGrid();if(!G)return hgt(x,z);const n=G.seg+1,fx=(x+650)/G.cs,fy=(z+650)/G.cs,ix=Math.min(G.seg-1,Math.max(0,Math.floor(fx))),iy=Math.min(G.seg-1,Math.max(0,Math.floor(fy))),u=fx-ix,v=fy-iy,H=G.h;
+ const ha=H[ix+n*iy],hb=H[ix+n*(iy+1)],hc=H[ix+1+n*(iy+1)],hd=H[ix+1+n*iy];return u+v<=1?ha+(hd-ha)*u+(hb-ha)*v:hc+(hb-hc)*(1-u)+(hd-hc)*(1-v)}
 function heights(SEG){if(HC[SEG])return HC[SEG];const tg=new T.PlaneGeometry(1300,1300,SEG,SEG);tg.rotateX(-Math.PI/2);const tp=tg.attributes.position,n=tp.count;
  for(let i=0;i<n;i++)tp.setY(i,hgt(tp.getX(i),tp.getZ(i)));tg.computeVertexNormals();const Z=()=>new Float32Array(n),A={n1:Z(),n2:Z(),n3:Z(),fk:Z(),fv:Z()};
  for(let i=0;i<n;i++){const x=tp.getX(i),z=tp.getZ(i);A.n1[i]=fbm(x*.05,z*.05,3);A.n2[i]=fbm(x*.21,z*.21,2);A.n3[i]=fbm(x*.013+5,z*.013+2,3);if(Math.hypot(x,z)>60){A.fk[i]=fbm(x*.04+9,z*.04,3);A.fv[i]=fbm(x*.6,z*.6,2)}}
@@ -772,10 +779,18 @@ function glbSpawn(N){const want={};N.A.forEach(a=>{if(GSP[a.sp])(want[a.sp]=want
   const show=()=>{if(!V3||V3.ani!==N)return;want[k].forEach(a=>{a.obj=a.hold;N.G.add(a.hold);pshAdd(a,N)});refreshNoAO()};
   try{V3.sc.add(grp);grp.visible=true;const pr=V3.r.compileAsync(grp,V3.cam,V3.sc);V3.sc.remove(grp);(pr&&pr.then?pr:Promise.resolve()).then(show,show)}catch(e){V3.sc.remove(grp);show()}}).catch(e=>console.warn("animal",k,e))}
 const PSH={m:null,S:null,L:null,pl:null};
-function pshMat(){return PSH.m||(PSH.m=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.32,depthWrite:false,stencilWrite:true,stencilRef:1,stencilFunc:T.NotEqualStencilFunc,stencilZPass:T.ReplaceStencilOp,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}))}
+function pshMat(){if(PSH.m)return PSH.m;const m=noAO(new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.32,depthWrite:false,stencilWrite:true,stencilRef:1,stencilFunc:T.NotEqualStencilFunc,stencilZPass:T.ReplaceStencilOp,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));
+ const G=terGrid();PSH.hg={value:new T.Vector4(650,G?G.cs:6.19,G?G.seg:210,.035)};PSH.ht={value:G?G.tex:null};
+ m.onBeforeCompile=sh=>{sh.uniforms.uHT=PSH.ht;sh.uniforms.uHG=PSH.hg;
+  sh.vertexShader="uniform sampler2D uHT;uniform vec4 uHG;\nfloat terH(vec2 p){float fx=clamp((p.x+uHG.x)/uHG.y,0.,uHG.z-.001),fy=clamp((p.y+uHG.x)/uHG.y,0.,uHG.z-.001),ix=floor(fx),iy=floor(fy),u=fx-ix,v=fy-iy;ivec2 a=ivec2(ix,iy);\n float ha=texelFetch(uHT,a,0).r,hb=texelFetch(uHT,a+ivec2(0,1),0).r,hc=texelFetch(uHT,a+ivec2(1,1),0).r,hd=texelFetch(uHT,a+ivec2(1,0),0).r;\n return u+v<=1.?ha+(hd-ha)*u+(hb-ha)*v:hc+(hb-hc)*(1.-u)+(hd-hc)*(1.-v);}\n"+
+   sh.vertexShader.replace("#include <project_vertex>","vec4 wpS=modelMatrix*vec4(transformed,1.);wpS.xyz/=wpS.w;wpS.w=1.;float rr=length(wpS.xz);wpS.y=(rr<60.?wpS.y:terH(wpS.xz))+uHG.w;vec4 mvPosition=viewMatrix*wpS;gl_Position=projectionMatrix*mvPosition;")};
+ m.customProgramCacheKey=()=>"psh2";return PSH.m=m}
 function pshAdd(a,N){let base=null;a.hold.traverse(o=>{if(o.isSkinnedMesh&&o.userData.main&&!base)base=o});if(!base)a.hold.traverse(o=>{if(o.isSkinnedMesh&&!o.userData.shell&&!base)base=o});if(!base)return;
  const m=new T.SkinnedMesh(base.geometry,pshMat());m.bind(base.skeleton,base.bindMatrix);m.bindMode="detached";m.matrixAutoUpdate=false;m.matrixWorldAutoUpdate=false;m.frustumCulled=false;m.renderOrder=1;m.userData.dyn=1;
- m.onBeforeRender=()=>{const L=PSH.L||(PSH.L=new T.Vector3()),S=PSH.S||(PSH.S=new T.Matrix4()),n=a.gn||(a.gn=new T.Vector3(0,1,0));L.copy(V3.sun.position).sub(V3.sun.target.position).normalize();
+ m.userData.noAO=1;m.onBeforeRender=()=>{const L=PSH.L||(PSH.L=new T.Vector3()),S=PSH.S||(PSH.S=new T.Matrix4()),n=PSH.up||(PSH.up=new T.Vector3(0,1,0));L.copy(V3.sun.position).sub(V3.sun.target.position).normalize();
+  // soleil d'hiver très bas : l'ombre s'allongerait à l'infini sur les pentes ; on la limite (au plus ~2 fois la hauteur de l'animal)
+  if(L.y<.45){const hz=Math.hypot(L.x,L.z)||1,k=Math.sqrt(1-.45*.45)/hz;L.x*=k;L.z*=k;L.y=.45}
+  const TG=terGrid();if(TG&&PSH.ht&&PSH.ht.value!==TG.tex){PSH.ht.value=TG.tex;PSH.hg.value.set(650,TG.cs,TG.seg,.035)}
   const d=-(n.x*a.x+n.y*(a.y+.03)+n.z*a.z),dot=n.x*L.x+n.y*L.y+n.z*L.z;
   S.set(dot-L.x*n.x,-L.x*n.y,-L.x*n.z,-L.x*d, -L.y*n.x,dot-L.y*n.y,-L.y*n.z,-L.y*d, -L.z*n.x,-L.z*n.y,dot-L.z*n.z,-L.z*d, 0,0,0,dot);
   m.matrixWorld.multiplyMatrices(S,base.matrixWorld);m.bindMatrixInverse.copy(base.bindMatrixInverse)};
@@ -822,7 +837,7 @@ function aniBuild(){const A=animals(),G=new T.Group(),by={};A.forEach(a=>(by[a.s
   L.forEach((a,i)=>{a.im=im;a.idx=i;if(a.tint)im.setColorAt(i,new T.Color(...a.tint))});if(im.instanceColor)L.forEach((a,i)=>{if(!a.tint)im.setColorAt(i,new T.Color(1,1,1))});G.add(im);meshes.push(im)}
  const bl=new T.InstancedMesh(geo("plane1",()=>new T.PlaneGeometry(1,1)),mat("blob.5",()=>noAO(new T.MeshBasicMaterial({map:tex().blob,transparent:true,depthWrite:false,opacity:.5,color:0x000000,polygonOffset:true,polygonOffsetFactor:-2}))),A.length);
  bl.frustumCulled=false;bl.renderOrder=1;bl.userData.dyn=1;G.add(bl);
- return {A,G,meshes,blob:bl,m4:new T.Matrix4(),q:new T.Quaternion(),e:new T.Euler(),v:new T.Vector3(),s:new T.Vector3(),bq:new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2,0,0)),R:rng(5)}}
+ return {A,G,meshes,blob:bl,m4:new T.Matrix4(),q:new T.Quaternion(),e:new T.Euler(),v:new T.Vector3(),s:new T.Vector3(),bq:new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2,0,0)),qg:new T.Quaternion(),up:new T.Vector3(0,1,0),R:rng(5)}}
 function aniStep(dt,t){const N=V3.ani;if(!N)return;const {m4,q,e,v,s}=N;let bi=0;
  const lead=N.A.find(a=>a.fly);let lx=0,lz=0,lh=0;if(lead){const ang=t*.045,Rr=95;lx=Math.cos(ang)*Rr;lz=Math.sin(ang)*Rr;lh=ang+Math.PI/2}
  for(const a of N.A){const S=ASP[a.sp];
@@ -837,12 +852,12 @@ function aniStep(dt,t){const N=V3.ani;if(!N)return;const {m4,q,e,v,s}=N;let bi=0
     a.headT=S.peck?(Math.sin(t*7+a.seed)>.25?1.15:.15):S.graze?(Math.sin(t*.35+a.seed)>.6?0:S.graze):0;
     if(a.timer<=0){const p=a.pick();if(p){a.tx=p[0];a.tz=p[1];a.state=1}else a.timer=2}}
    a.head+=(a.headT-a.head)*Math.min(1,dt*(S.peck?14:2.5));
-   a.y=a.swimY!=null?a.swimY+Math.sin(t*2+a.seed)*.008:a.wade?.06:hgt(a.x,a.z);if(a.y<-.4&&a.swimY==null)a.y=Math.max(a.y,-.5)}
+   a.y=a.swimY!=null?a.swimY+Math.sin(t*2+a.seed)*.008:a.wade?.06:hgtR(a.x,a.z);if(a.y<-.4&&a.swimY==null)a.y=Math.max(a.y,-.5)}
   if(a.im){e.set(a.roll||0,-a.hd,0,"YXZ");q.setFromEuler(e);v.set(a.x,a.y,a.z);s.setScalar(a.sc||1);m4.compose(v,q,s);a.im.setMatrixAt(a.idx,m4);a.im.geometry.attributes.aAnim.setXYZW(a.idx,a.ph,a.gait,a.head,a.flap||0)}
-  else if(a.obj){const L=a.tp.len*(a.sc||1),c=Math.cos(a.hd),sn=Math.sin(a.hd),hx=L*.32,wz=L*.12,hf=hgt(a.x+c*hx,a.z+sn*hx),hb=hgt(a.x-c*hx,a.z-sn*hx),hl=hgt(a.x-sn*wz,a.z+c*wz),hr=hgt(a.x+sn*wz,a.z-c*wz);
-   const gy=Math.max(-.5,Math.min(hf,hb,hl,hr)*.35+(hf+hb+hl+hr)*.1625);a.y=gy;(a.gn||(a.gn=new T.Vector3())).set(-(hf-hb)/(2*hx)*c+(hl-hr)/(2*wz)*sn,1,-(hf-hb)/(2*hx)*sn-(hl-hr)/(2*wz)*c).normalize();a.obj.position.set(a.x,gy,a.z);a.obj.rotation.set(-Math.atan2(hl-hr,2*wz)*.7,-a.hd,Math.atan2(hf-hb,2*hx)*.85,"YZX");const walking=a.state===1&&!a.sleep;glbAct(a,walking?"walk":(S.graze&&a.headT>.3)?"eat":"idle",dt);
+  else if(a.obj){const L=a.tp.len*(a.sc||1),c=Math.cos(a.hd),sn=Math.sin(a.hd),hx=L*.32,wz=L*.12,hf=hgtR(a.x+c*hx,a.z+sn*hx),hb=hgtR(a.x-c*hx,a.z-sn*hx),hl=hgtR(a.x-sn*wz,a.z+c*wz),hr=hgtR(a.x+sn*wz,a.z-c*wz);
+   const gy=Math.max(-.5,Math.min(hf,hb,hl,hr)*.35+(hf+hb+hl+hr)*.1625);a.y=gy;(a.gn||(a.gn=new T.Vector3())).set(-(hf-hb)/(2*hx)*c+(hl-hr)/(2*wz)*sn,1,-(hf-hb)/(2*hx)*sn-(hl-hr)/(2*wz)*c).normalize();(a.gs||(a.gs=a.gn.clone())).lerp(a.gn,Math.min(1,dt*6)).normalize();a.obj.position.set(a.x,gy,a.z);a.obj.rotation.set(-Math.atan2(hl-hr,2*wz)*.7,-a.hd,Math.atan2(hf-hb,2*hx)*.85,"YZX");const walking=a.state===1&&!a.sleep;glbAct(a,walking?"walk":(S.graze&&a.headT>.3)?"eat":"idle",dt);
    if(a.acts.walk)a.acts.walk.timeScale=Math.max(.35,(a.spd||.5)/(a.tp.vnat>0?a.tp.vnat*(a.sc||1):.8*a.tp.len*(a.sc||1)/a.tp.dur));const cd=V3.cam.position.distanceTo(a.obj.position),far=cd>140,nearF=cd<(V3.hd?42:28);if(a.psh)a.psh.visible=!a.sleep&&cd<75&&!sea().night;if(a.shells&&a.shellOn!==nearF){a.shellOn=nearF;a.shells.forEach(o=>o.visible=nearF)}a.acc=(a.acc||0)+dt;if(!far||a.acc>.12){a.mx.update(a.acc);a.acc=0}}
-  if(!a.fly&&S.sz[0]>0){const k=a.sc||1;v.set(a.x,a.y+.04,a.z);e.set(-Math.PI/2,0,-a.hd,"XYZ");q.setFromEuler(e);s.set(S.sz[0]*k,S.sz[1]*k,1);m4.compose(v,q,s);N.blob.setMatrixAt(bi++,m4)}}
+  if(!a.fly&&S.sz[0]>0){const k=a.sc||1;v.set(a.x,a.y+.06,a.z);e.set(-Math.PI/2,0,-a.hd,"XYZ");q.setFromEuler(e);if(a.gs)q.premultiply(N.qg.setFromUnitVectors(N.up,a.gs));s.set(S.sz[0]*k,S.sz[1]*k,1);m4.compose(v,q,s);N.blob.setMatrixAt(bi++,m4)}}
  {const U=aniU().value;let n=0;for(const a of N.A)if(a.obj&&n<24)U[n++].set(a.x,a.z,Math.max(.8,a.tp.len*(a.sc||1)*.62),0);for(;n<24;n++)U[n].z=0}
  if(PSH.m)PSH.m.opacity=.34*Math.min(1,V3.sun.intensity/2.6);
  N.blob.count=bi;N.blob.instanceMatrix.needsUpdate=true;for(const im of N.meshes){im.instanceMatrix.needsUpdate=true;im.geometry.attributes.aAnim.needsUpdate=true}
@@ -1004,5 +1019,5 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ani]");if(!b)return;e.stopPropagation();const s=cur(),k=b.dataset.ani||null;s.ani=k;
  if(k){const ok=aniFollow(k);try{syToast(ASP[k].ko+" · "+ASP[k].fr+" · "+ASP[k].en+(ok?"":" · 💤"))}catch(x){}const v=document.getElementById("v3d");if(ok&&v&&innerWidth<1100)v.scrollIntoView({behavior:"smooth",block:"center"})}else if(V3)V3.follow=null;
  s.keepScroll=true;render();s.keepScroll=false},true);
-window.eraPanel=eraPanel;window.v3dOn=v3dOn;window.v3dMount=v3dMount;window.webglOK=webglOK;window.v3dState=()=>V3;window.v3dFollow=sp=>aniFollow(sp);window.v3dDbg=()=>({GSP,GTPL,glbTpl,GSU,T});
+window.eraPanel=eraPanel;window.v3dOn=v3dOn;window.v3dMount=v3dMount;window.webglOK=webglOK;window.v3dState=()=>V3;window.v3dFollow=sp=>aniFollow(sp);window.v3dDbg=()=>({GSP,GTPL,glbTpl,GSU,T,hgt,hgtR,terGrid});
 })();
