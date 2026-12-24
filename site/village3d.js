@@ -329,10 +329,12 @@ function model(id,lv,lights){const L=Math.max(1,lv),G=new T.Group(),s=sea();
   for(let i=0;i<n;i++){const w=+(2.7-i*(1.1/n)).toFixed(3),bh=i===0?1.8:.78;G.add(box(w,bh,w,gm,0,y+bh/2,0));for(const sx of [-1,1])G.add(box(.18,bh,.18,gm,sx*w/2,y+bh/2,w/2));y+=bh;
    G.add(box(+(w+1.4).toFixed(3),.24,+(w+1.4).toFixed(3),gm,0,y+.12,0));G.add(box(+(w+.6).toFixed(3),.2,+(w+.6).toFixed(3),gm,0,y+.34,0));y+=.44;if(s.snow)G.add(box(+(w+1.3).toFixed(3),.09,+(w+1.3).toFixed(3),SNOW(),0,y-.18,0))}
   G.add(cyl(.12,.12,1.7,mat("finial",()=>M(0x8d8a82,{roughness:.6})),0,y+.85,0));[.3,.6,.9,1.2].forEach(h=>G.add(cyl(+(.3-h*.08).toFixed(3),+(.3-h*.08).toFixed(3),.09,mat("finial",()=>M(0x8d8a82)),0,y+h,0)));G.add(yard(8,8));break}
- case "pond":{const rx=4.4+L*.8,rz=3+L*.5,wm=mat("pondW"+scn(),()=>s.snow?M(0xd3e0e8,{roughness:.22,metalness:0}):M(new T.Color(s.water).multiplyScalar(.5),{roughness:.08,metalness:.25}));
+ case "pond":{const rx=4.4+L*.8,rz=3+L*.5,wm=mat("pondW"+scn(),()=>s.snow?M(0xd3e0e8,{roughness:.22,metalness:0}):M(new T.Color(s.water).multiplyScalar(.5),{roughness:.08,metalness:.25,transparent:true,opacity:.7}));
   const w=mesh(geo("disc",()=>new T.CircleGeometry(1,48)),wm,false,true);w.rotation.x=-Math.PI/2;w.scale.set(rx,rz,1);w.position.y=.07;G.add(w);
+  if(!s.snow){const bed=mesh(geo("disc",()=>new T.CircleGeometry(1,48)),mat("pondBed",()=>M(0x2c3327,{roughness:1})),false,true);bed.rotation.x=-Math.PI/2;bed.scale.set(rx,rz,1);bed.position.y=.012;G.add(bed)}
   const sm=mat("rock",()=>M(0x8f897e,{normalMap:tex().wallN,roughness:.95}));for(let i=0;i<38;i++){const a=i/38*Math.PI*2,r=mesh(geo("rk"+i%5,()=>new T.DodecahedronGeometry(.32+(i%5)*.07,1)),sm);r.position.set(Math.cos(a)*(rx+.25),.14,Math.sin(a)*(rz+.25));r.rotation.set(i,i*2,0);r.scale.y=.7;G.add(r)}
-  if(!s.snow)[0xf2793a,0xfff4ea,0xe8502e].forEach((c,i)=>{const k=mesh(geo("koi",()=>new T.CapsuleGeometry(.12,.45,4,8)),mat("koi"+c,()=>M(c,{roughness:.35})),false);k.rotation.z=Math.PI/2;k.userData.koi=[rx*.55,rz*.5,i*2.1];k.userData.dyn=1;k.position.y=.02;G.add(k)});
+  // carpes koï (잉어) sous la surface : kohaku, showa, yamabuki, tancho
+  if(!s.snow)[0,1,2,3,0].forEach((kd,i)=>{const k=mesh(koiGeo(kd),mat("koiM",()=>M(0xffffff,{vertexColors:true,roughness:.42})),false);k.userData.koi=[rx*(.42+.1*(i%3)),rz*(.4+.08*(i%2)),i*1.37,i%2?-1:1];k.userData.dyn=1;k.position.y=.032;k.scale.setScalar(.9+.12*(i%3));G.add(k)});
   if(L>=2&&!s.snow)for(let i=0;i<8;i++){const p=mesh(geo("pad",()=>new T.CircleGeometry(.5,14,.3,Math.PI*1.85)),mat("lotus",()=>M(0x4f7d3a,{side:T.DoubleSide,roughness:.6})),false);p.rotation.x=-Math.PI/2;p.rotation.z=i;p.position.set(Math.cos(i*1.9)*rx*.62,.1,Math.sin(i*1.9)*rz*.58);G.add(p);
    if(i%3===0){const f=mesh(geo("lotusF",()=>new T.ConeGeometry(.2,.32,10)),mat("lotusf",()=>M(0xf3b2c8,{roughness:.5})),false);f.position.set(p.position.x,.28,p.position.z);f.rotation.x=Math.PI;G.add(f)}}
   if(L>=3){G.add(box(1.5,.28,+(rz*2+1.6).toFixed(2),GRANITE(),0,.38,0));[-1,1].forEach(z=>G.add(box(1.5,.42,.5,GRANITE(),0,.21,z*(rz+.5))))}
@@ -563,24 +565,52 @@ function aGeo(build){const G={P:[],N:[],U:[],C:[],Pa:[],Pv:[],I:[],vi:0};build(G
 // pattes : 1 avant gauche, 2 avant droite, 3 arrière gauche, 4 arrière droite ; 5 queue ; 6 tête et cou ; 7-8 ailes
 function legs4(G,f,h,col){for(const [sd,pa,pb] of [[1,1,3],[-1,2,4]]){aLeg(G,f.pts.map(q=>[q[0],q[1],q[2]*sd]),f.r,{part:pa,col});aLeg(G,h.pts.map(q=>[q[0],q[1],q[2]*sd]),h.r,{part:pb,col})}}
 const hoof=(c,d)=>(p,n,u,v)=>v>.88?d:c;
-function bHen(G){const Bn=AH(0x9b5a2c),Tl=AH(0x3a2416),Rd=AH(0xc81e1e),Y=AH(0xe2b23a),D=AH(0x111111),hp=[.1,.34,0];
- aTube(G,[[-.16,.28,0],[-.12,.31,0],[0,.31,0],[.1,.31,0],[.15,.3,0]],[[.02,.02],[.1,.09],[.115,.1],[.1,.09],[.04,.04]],{seg:12,rs:12,col:Bn});
- aTube(G,[[-.12,.33,0],[-.2,.42,0],[-.22,.48,0]],[[.05,.025],[.045,.02],[.01,.005]],{seg:6,rs:8,col:Tl});
- aTube(G,[[.1,.34,0],[.14,.42,0],[.16,.47,0],[.2,.47,0]],[.05,.04,.042,.03],{seg:8,rs:10,part:6,pivot:hp,col:Bn});
- aTube(G,[[.13,.505,0],[.18,.515,0]],[[.025,.008],[.015,.006]],{seg:4,rs:6,part:6,pivot:hp,col:Rd});aTube(G,[[.2,.47,0],[.24,.46,0]],[.012,.002],{seg:4,rs:6,part:6,pivot:hp,col:Y});
- aSph(G,[.2,.44,0],[.01,.016,.008],{part:6,pivot:hp,col:Rd});for(const sd of [1,-1])aSph(G,[.185,.48,.026*sd],.007,{part:6,pivot:hp,col:D});
- for(const [sd,pa] of [[1,1],[-1,2]])aLeg(G,[[0,.24,.04*sd],[0,.12,.04*sd],[.015,.02,.04*sd]],[.012,.01,.009],{part:pa,col:Y})}
-function bCrane(G,eg){const Wh=AH(0xf6f6f2),Bk=AH(eg?0xf6f6f2:0x161616),Rd=AH(0xc8102e),Bl=AH(eg?0xe8c235:0x8a9470),Lg=AH(0x2e2e2e),hp=[.24,1.06,0];
- aTube(G,[[-.32,1.0,0],[-.22,1.03,0],[0,1.02,0],[.18,1.02,0],[.3,1.0,0]],[[.03,.03],[.16,.15],[.18,.17],[.16,.15],[.07,.07]],{seg:14,rs:14,col:Wh});
- aTube(G,[[-.12,1.12,0],[-.3,1.06,0],[-.42,.95,0],[-.48,.86,0]],[[.08,.12],[.1,.14],[.08,.12],[.02,.04]],{seg:10,rs:10,col:Bk});
- aTube(G,[[.22,1.06,0],[.3,1.25,0],[.32,1.45,0],[.36,1.6,0],[.42,1.66,0],[.48,1.66,0]],[[.08,.08],[.055,.055],[.045,.045],[.045,.045],[.05,.05],[.038,.038]],{seg:18,rs:10,part:6,pivot:hp,col:(p,n,u,v)=>eg?Wh:(v>.78&&n.y>.5&&p.x>.38?Rd:(v>.1&&v<.72)||(v>.72&&p.x>.42&&n.y<.3)?Bk:Wh)});
- aTube(G,[[.48,1.66,0],[.6,1.64,0],[.67,1.62,0]],[.02,.011,.003],{seg:6,rs:6,part:6,pivot:hp,col:Bl});for(const sd of [1,-1])aSph(G,[.45,1.68,.03*sd],.008,{part:6,pivot:hp,col:AH(0x111111)});
- for(const [sd,pa] of [[1,1],[-1,2]])aLeg(G,[[.02,.96,.06*sd],[.02,.55,.06*sd],[.04,.08,.06*sd],[.1,.01,.06*sd]],[.028,.016,.013,.011],{part:pa,col:Lg})}
-function bDuck(G,male){const Or=AH(male?0xc8783a:0x7d6f60),Bk=AH(male?0x3a3530:0x6a5e52),Pu=AH(male?0x55284c:0x8a7c6c),Gr=AH(male?0x2f5a3a:0x7a7064),Wt=AH(0xf2efe6),Rd=AH(male?0xd0302a:0x6d6258),hp=[.12,.12,0];
- aTube(G,[[-.2,.06,0],[-.15,.085,0],[0,.095,0],[.12,.095,0],[.18,.085,0]],[[.02,.02],[.07,.08],[.085,.09],[.08,.085],[.04,.04]],{seg:12,rs:12,col:(p,n)=>p.x>.08?Pu:n.y>.55?Bk:Or});
- if(male)for(const sd of [1,-1])aTube(G,[[-.05,.15,.05*sd],[-.03,.215,.06*sd]],[[.035,.01],[.004,.002]],{seg:4,rs:6,col:Or});
- aTube(G,[[.12,.12,0],[.16,.18,0],[.19,.21,0],[.225,.21,0]],[.04,.035,.042,.03],{seg:8,rs:10,part:6,pivot:hp,col:p=>p.y>.225?Gr:p.y>.2?Wt:Or});
- aTube(G,[[.22,.205,0],[.26,.2,0]],[.012,.004],{seg:4,rs:6,part:6,pivot:hp,col:Rd});aTube(G,[[-.18,.09,0],[-.27,.11,0]],[.03,.005],{seg:4,rs:6,col:Bk})}
+// carpe koï vue du dessus (tête vers +z) : corps fuselé, nageoires en éventail, motifs selon la variété
+function koiGeo(kd){return geo("koi"+kd,()=>aGeo(G=>{const W=AH(0xfbf8f2),R=AH(0xe8401a),K=AH(0x151413),Gd=AH(0xf0b440),F=AH(kd===2?0xf0c870:0xf6efe6);
+ const col=(p,n)=>{const z=p.z,up=n.y>.05;if(kd===2)return Gd;if(kd===3)return up&&Math.hypot(p.x,z-.15)<.04?R:W;
+  const pt=Math.sin(z*19+1.3+kd)*Math.sin(z*8.5+p.x*28)>.12;if(kd===1)return up?(pt?R:(Math.sin(z*31+p.x*40)>.3?W:K)):W;return up&&pt?R:W};
+ aTube(G,[[0,0,-.21],[0,0,-.13],[0,0,0],[0,0,.11],[0,0,.19],[0,0,.235]],[[.011,.014],[.024,.034],[.036,.058],[.035,.055],[.025,.035],[.006,.008]],{seg:14,rs:10,up:[0,1,0],col});
+ aTube(G,[[0,0,-.2],[0,0,-.27],[0,-.002,-.33]],[[.004,.018],[.003,.055],[.002,.07]],{seg:6,rs:6,up:[0,1,0],col:F});
+ for(const sd of [1,-1])aTube(G,[[.045*sd,-.01,.1],[.085*sd,-.016,.06],[.1*sd,-.018,.035]],[[.003,.018],[.002,.02],[.001,.008]],{seg:4,rs:5,up:[0,1,0],col:F});
+ for(const sd of [1,-1])aSph(G,[.026*sd,.012,.19],.006,{col:K})}))}
+// oiseaux (24 déc., refaits) : poule coréenne à queue relevée, grue / aigrette élancées aux pattes articulées, canard mandarin
+function bHen(G){const Rb=AH(0x9a4a22),Dk=AH(0x5e2a14),Gd=AH(0xc88a34),Tl=AH(0x1f1914),Rd=AH(0xc81e1e),Y=AH(0xe0b040),D=AH(0x111111),hp=[.1,.36,0];
+ aTube(G,[[-.17,.35,0],[-.13,.325,0],[-.04,.3,0],[.05,.295,0],[.12,.31,0],[.16,.34,0]],[[.035,.03],[.09,.08],[.12,.105],[.12,.105],[.09,.08],[.035,.03]],{seg:14,rs:14,col:(p,n)=>p.x>.07&&n.y>-.2?Gd:n.y>.55?Dk:Rb});
+ for(const sd of [1,-1])aTube(G,[[.08,.33,.085*sd],[0,.335,.102*sd],[-.1,.34,.097*sd],[-.16,.355,.07*sd]],[[.02,.01],[.06,.018],[.055,.016],[.015,.008]],{seg:10,rs:8,col:(p,n,u,v)=>v>.55?Dk:Rb});
+ for(const k of [-1,0,1])aTube(G,[[-.13,.36,.03*k],[-.2,.44,.04*k],[-.23,.52,.05*k],[-.215,.565,.05*k]],[[.04,.012],[.045,.012],[.03,.01],[.005,.004]],{seg:8,rs:6,col:Tl});
+ aTube(G,[[.1,.36,0],[.14,.43,0],[.165,.48,0]],[.055,.045,.042],{seg:8,rs:10,part:6,pivot:hp,col:Gd});
+ aSph(G,[.18,.5,0],[.046,.04,.035],{part:6,pivot:hp,col:Rb});
+ for(const i of [0,1,2,3])aSph(G,[.148+i*.022,.55-Math.abs(i-1.5)*.009,0],[.014,.022-Math.abs(i-1.5)*.004,.006],{part:6,pivot:hp,col:Rd});
+ aSph(G,[.205,.455,0],[.012,.02,.008],{part:6,pivot:hp,col:Rd});aTube(G,[[.215,.5,0],[.25,.49,0]],[[.014,.01],[.002,.002]],{seg:4,rs:6,part:6,pivot:hp,col:Y});
+ for(const sd of [1,-1])aSph(G,[.198,.512,.03*sd],.007,{part:6,pivot:hp,col:D});
+ for(const [sd,pa] of [[1,1],[-1,2]]){const z=.045*sd,hip=[0,.25,z];aLeg(G,[hip,[.005,.14,z],[.012,.025,z]],[.016,.011,.009],{part:pa,col:Y});
+  for(const a of [-.45,0,.45])aTube(G,[[.012,.02,z],[.012+.05*Math.cos(a),.008,z+.05*Math.sin(a)]],[.006,.004],{seg:3,rs:5,part:pa,pivot:hip,col:Y});
+  aTube(G,[[.012,.02,z],[-.025,.008,z]],[.005,.003],{seg:3,rs:5,part:pa,pivot:hip,col:Y})}}
+function bCrane(G,eg){const Wh=AH(eg?0xf8f8f4:0xf6f6f2),Bk=AH(0x151515),Rd=AH(0xc8102e),Bl=AH(eg?0xe8c235:0x7d876a),Lg=AH(eg?0x1c1c1c:0x2b2b2b),hp=[.24,1.06,0];
+ aTube(G,[[-.42,.98,0],[-.3,1.0,0],[-.1,1.02,0],[.1,1.05,0],[.22,1.08,0],[.28,1.1,0]],[[.02,.02],[.09,.1],[.165,.15],[.16,.145],[.11,.1],[.05,.05]],{seg:16,rs:14,col:Wh});
+ for(const sd of [1,-1])aTube(G,[[.15,1.08,.12*sd],[-.05,1.085,.152*sd],[-.28,1.045,.122*sd],[-.46,.975,.05*sd]],[[.03,.015],[.1,.02],[.08,.018],[.02,.006]],{seg:12,rs:8,col:(p,n,u,v)=>!eg&&v>.45?Bk:Wh});
+ aTube(G,[[-.18,1.1,0],[-.34,1.06,0],[-.48,.98,0],[-.54,.9,0]],[[.07,.1],[.08,.12],[.06,.09],[.015,.03]],{seg:10,rs:10,col:eg?Wh:Bk});
+ const nk=eg?[[.22,1.07,0],[.3,1.2,0],[.28,1.34,0],[.31,1.47,0],[.38,1.55,0],[.44,1.57,0]]:[[.22,1.07,0],[.29,1.22,0],[.32,1.38,0],[.35,1.52,0],[.4,1.62,0],[.46,1.64,0]];
+ aTube(G,nk,[[.085,.08],[.05,.05],[.036,.036],[.034,.034],[.038,.036],[.032,.03]],{seg:20,rs:10,part:6,pivot:hp,col:(p,n,u,v)=>eg?Wh:(v>.12&&v<.8&&n.x>-.35)?Bk:Wh});
+ const H=nk[5];aSph(G,[H[0]+.02,H[1]+.005,0],[.05,.034,.03],{part:6,pivot:hp,col:(p,n)=>!eg&&n.y>.45?Rd:Wh});
+ aTube(G,[[H[0]+.06,H[1],0],[H[0]+.14,H[1]-.012,0],[H[0]+.2,H[1]-.025,0]],[[.016,.012],[.009,.007],[.002,.002]],{seg:6,rs:6,part:6,pivot:hp,col:Bl});
+ for(const sd of [1,-1])aSph(G,[H[0]+.035,H[1]+.012,.026*sd],.007,{part:6,pivot:hp,col:AH(0x111111)});
+ for(const [sd,pa] of [[1,1],[-1,2]]){const z=.065*sd,hip=[0,.96,z];
+  aLeg(G,[hip,[.04,.8,z],[-.03,.5,z],[.0,.26,z],[.03,.03,z]],[.035,.017,.012,.011,.01],{seg:14,part:pa,col:(p,n,u,v)=>v<.13?Wh:Lg});
+  for(const a of [-.5,0,.5])aTube(G,[[.03,.025,z],[.03+.1*Math.cos(a),.008,z+.1*Math.sin(a)]],[.008,.004],{seg:3,rs:5,part:pa,pivot:hip,col:Lg});
+  aTube(G,[[.03,.025,z],[-.03,.01,z]],[.006,.003],{seg:3,rs:5,part:pa,pivot:hip,col:Lg})}}
+function bDuck(G,male){const hp=[.13,.12,0],Fl=AH(male?0xc98f4b:0x7a6c5c),Bk=AH(male?0x3c3128:0x5e5246),Br=AH(male?0x5b2a4a:0x7a6c5c),Wt=AH(0xf3efe6),Tl=AH(male?0x2a2420:0x4e443a),Or=AH(0xd8742a),Gr=AH(male?0x2e4a3c:0x8b8580),Rd=AH(male?0xc8302a:0x5c5650),D=AH(0x111111);
+ aTube(G,[[-.21,.11,0],[-.15,.095,0],[-.04,.085,0],[.07,.088,0],[.14,.1,0],[.17,.12,0]],[[.012,.02],[.045,.06],[.068,.082],[.07,.08],[.055,.06],[.015,.015]],{seg:14,rs:14,col:(p,n)=>{
+   if(n.y>.6)return Bk;if(p.x>.085)return male?Br:Fl;if(male&&p.x>.062)return p.x>.074?D:Wt;if(n.y<-.35)return Wt;
+   return male?Fl:(Math.sin(p.x*140)*Math.sin(p.y*160+p.z*90)>.55?Wt:Fl)}});
+ if(male)for(const sd of [1,-1])aTube(G,[[-.06,.13,.04*sd],[-.045,.17,.045*sd],[-.035,.2,.04*sd]],[[.035,.004],[.03,.003],[.008,.002]],{seg:5,rs:6,col:(p,n,u,v)=>v>.8?D:Or});
+ aTube(G,[[-.16,.11,0],[-.24,.125,0]],[[.02,.03],[.004,.01]],{seg:4,rs:6,col:Tl});
+ aTube(G,[[.12,.11,0],[.15,.16,0],[.165,.19,0]],[.042,.034,.036],{seg:6,rs:10,part:6,pivot:hp,col:male?Or:Gr});
+ aSph(G,[.175,.205,0],male?[.042,.036,.032]:[.038,.032,.028],{part:6,pivot:hp,col:(p,n)=>male?(n.y>.55?Gr:p.y>.2&&p.x<.19&&Math.abs(n.z)>.4?Wt:Or):(p.y>.205&&p.x<.18&&p.x>.15&&Math.abs(n.z)>.5?Wt:Gr)});
+ if(male)aTube(G,[[.15,.225,0],[.12,.21,0],[.105,.19,0]],[[.03,.02],[.025,.018],[.008,.006]],{seg:5,rs:8,part:6,pivot:hp,col:Gr});
+ else aTube(G,[[.15,.222,0],[.13,.212,0],[.12,.2,0]],[[.016,.012],[.012,.01],[.004,.004]],{seg:4,rs:6,part:6,pivot:hp,col:Gr});
+ aTube(G,[[.21,.2,0],[.235,.192,0],[.245,.188,0]],[[.012,.014],[.008,.01],[.004,.005]],{seg:4,rs:6,part:6,pivot:hp,col:Rd});
+ for(const sd of [1,-1])aSph(G,[.19,.212,.03*sd],.006,{part:6,pivot:hp,col:D})}
 function bCraneFly(G){const Wh=AH(0xf6f6f2),Bk=AH(0x161616),Rd=AH(0xc8102e),Lg=AH(0x2e2e2e);
  aTube(G,[[-.3,0,0],[-.2,.01,0],[0,.01,0],[.2,0,0],[.3,0,0]],[[.03,.03],[.13,.12],[.15,.14],[.13,.12],[.06,.06]],{seg:12,rs:12,col:Wh});
  aTube(G,[[.25,.01,0],[.5,.02,0],[.75,.02,0],[.86,.02,0]],[.06,.04,.045,.035],{seg:10,rs:8,col:(p,n)=>p.x>.78&&n.y>.5?Rd:p.x<.8?Bk:Wh});aTube(G,[[.86,.02,0],[1.0,.012,0]],[.018,.003],{seg:4,rs:6,col:AH(0x8a9470)});
@@ -824,7 +854,7 @@ function loop(){if(!V3||!V3.r.domElement.isConnected){if(V3)V3.running=false;ret
  const c=V3.cam,sp=Math.sin(V3.ph);c.position.set(V3.tgt.x+V3.rad*sp*Math.sin(V3.th),V3.tgt.y+V3.rad*Math.cos(V3.ph),V3.tgt.z+V3.rad*sp*Math.cos(V3.th));const gy=hgt(c.position.x,c.position.z)+2.5;if(c.position.y<gy)c.position.y=gy;c.lookAt(V3.tgt);
  if(V3.sky&&V3.sky.userData.sky&&V3.sky.userData.sky.material.uniforms.time)V3.sky.userData.sky.material.uniforms.time.value=t;
  const rv=V3.land&&V3.land.userData.river;if(rv&&rv.material.uniforms&&rv.material.uniforms.time)rv.material.uniforms.time.value=t*.6;const fl=V3.land&&V3.land.userData.flow;if(fl)fl.offset.set(t*.012,t*.004);
- if(V3.vil)V3.vil.traverse(o=>{const u=o.userData;if(u.koi){const [a,b,p]=u.koi,ang=t*.45+p;o.position.x=Math.cos(ang)*a;o.position.z=Math.sin(ang)*b;o.rotation.y=-ang}
+ if(V3.vil)V3.vil.traverse(o=>{const u=o.userData;if(u.koi){const [a,b,p,d]=u.koi,ang=(t*.32+p)*(d||1);o.position.x=Math.cos(ang)*a;o.position.z=Math.sin(ang)*b;o.rotation.y=-ang-(d<0?Math.PI:0)+Math.sin(t*5.5+p)*.12}
   else if(u.spin){o.rotation.z=t*2;o.position.y=7+Math.sin(t*2)*.3}else if(u.pulse){o.material.opacity=.55+Math.sin(t*4)*.35}else if(u.flag){o.rotation.y=Math.sin(t*3+o.position.x)*.25}});
  if(V3.era)V3.era.traverse(o=>{if(o.userData.bob){o.position.y=-.55+Math.sin(t*1.3)*.12;o.rotation.z=Math.sin(t)*.03}});
  V3.birds.forEach((b,i)=>{const a=t*.2+b.userData.ph,R=34+6*Math.sin(t*.13+i),x=Math.cos(a)*R,z=Math.sin(a)*R;b.position.set(x,16+3*Math.sin(t*.5+i*2),z);b.rotation.set(Math.sin(t*.5+i)*.15,-a-Math.PI/2,0);const f=Math.sin(t*8+i*3);b.userData.wings[0].rotation.x=f*.8+.1;b.userData.wings[1].rotation.x=-f*.8-.1});
