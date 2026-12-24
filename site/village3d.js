@@ -154,9 +154,13 @@ const ALPHAFIX=`#ifdef USE_MAP
 #endif
 #include <alphatest_fragment>`;
 function cutDepth(){const m=new T.MeshDepthMaterial();m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace("#include <alphatest_fragment>",ALPHAFIX)};m.customProgramCacheKey=()=>"cutdepth";return m}
-function windify(m,amp,key){m.onBeforeCompile=sh=>{cloudPatch(sh);sh.uniforms.uTime=V3.wind;sh.vertexShader="uniform float uTime;\n"+sh.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+function aniU(){return V3.aniU||(V3.aniU={value:Array.from({length:24},()=>new T.Vector4())})}
+function windify(m,amp,key){m.onBeforeCompile=sh=>{cloudPatch(sh);sh.uniforms.uTime=V3.wind;if(key==="grass")sh.uniforms.uAni=aniU();sh.vertexShader="uniform float uTime;\n"+(key==="grass"?"uniform vec4 uAni[24];\n":"")+sh.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
  ${key==="grass"?`#ifdef USE_INSTANCING
-  transformed*=smoothstep(95.,55.,distance((modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz,cameraPosition));
+  vec3 ic=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;
+  transformed*=smoothstep(95.,55.,distance(ic,cameraPosition));
+  float tr=1.;for(int i=0;i<24;i++){vec4 an=uAni[i];if(an.z>0.){tr=min(tr,smoothstep(an.z*.3,an.z,length(ic.xz-an.xy)));}}
+  transformed.y*=mix(.1,1.,tr);transformed.xz*=1.+(1.-tr)*.45;
  #endif`:""}
  #ifdef USE_INSTANCING
   vec3 wq=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
@@ -454,7 +458,7 @@ function grass(G,pl,cells){const s=sea(),sn=scn();if(s.snow)return;const hd=V3.h
  const R=rng(99),g0=new T.Color(s.grass[0]),g1=new T.Color(s.grass[1]),g2=new T.Color(s.grass[2]),inst=new T.InstancedMesh(tuft,gm,N),d=new T.Object3D(),cc=new T.Color();let n=0;
  for(let i=0;i<N*4&&n<N;i++){const x=(R()-.5)*150,z=(R()-.5)*150;if(!ok(x,z))continue;d.position.set(x,hgt(x,z)-.03,z);d.rotation.set(0,R()*6.3,0);const k=.6+R()*.7;d.scale.set(k,k*(.8+R()*.6),k);d.updateMatrix();inst.setMatrixAt(n,d.matrix);
   cc.copy(g0).lerp(g1,fbm(x*.05,z*.05,3)*.5+.5).lerp(g2,Math.max(0,fbm(x*.21,z*.21,2))*.5).multiplyScalar(.9+R()*.25);inst.setColorAt(n,cc);n++}
- inst.count=n;inst.receiveShadow=true;inst.castShadow=false;inst.userData.dyn=1;G.add(inst);G.userData.noRefl.push(inst);
+ inst.count=n;inst.receiveShadow=true;inst.castShadow=false;inst.userData.dyn=1;inst.userData.grass=1;G.add(inst);G.userData.noRefl.push(inst);
  if(FN){const fm=mat("flowerM"+s.flowers,()=>windify(noAO(M(0xffffff,{map:s.flowers==="cosmos"?tex().flowerA:tex().flowerS,alphaTest:.5,side:T.DoubleSide,roughness:.9})),.08,"grass"));
   const fg=geo("ftuft",()=>{const g=new T.PlaneGeometry(.9,.9);g.translate(0,.45,0);const g2=g.clone();g2.rotateY(Math.PI/2);return mergeList([[g,new T.Matrix4()],[g2,new T.Matrix4()]])}),fi=new T.InstancedMesh(fg,fm,FN);let f=0;
   for(let i=0;i<FN*8&&f<FN;i++){const x=(R()-.5)*140,z=(R()-.5)*140;if(!ok(x,z))continue;if(s.flowers==="cosmos"&&pd(x,z)>5)continue;d.position.set(x,hgt(x,z),z);d.rotation.set(0,R()*6.3,0);const k=s.flowers==="cosmos"?1+R()*.5:.5+R()*.4;d.scale.set(k,k,k);d.updateMatrix();fi.setMatrixAt(f++,d.matrix)}
@@ -650,10 +654,12 @@ let GLL=null,GSU=null;const GLC={},GTPL={};
 function glbMods(){return GLL?Promise.resolve():Promise.all([import("three/addons/loaders/GLTFLoader.js"),import("three/addons/utils/SkeletonUtils.js")]).then(([a,b])=>{GLL=new a.GLTFLoader();GSU=b})}
 function glbGet(src){return GLC[src]||(GLC[src]=glbMods().then(()=>new Promise((res,rej)=>GLL.load("lib/ani/"+src+".glb",res,undefined,rej))))}
 // pelage dessiné dans le shader à partir de la pose de repos (il suit les mouvements) : rayures du tigre, croissant blanc et museau de l'ours
-function coatPatch(m,kind,X){m.onBeforeCompile=sh=>{cloudPatch(sh);const u=X.u||.01,e=X.eye||[0,0,0],c=X.chest||[0,0,0];
+function coatPatch(m,kind,X){m.onBeforeCompile=sh=>{cloudPatch(sh);const u=X.u||.01,e=X.eye||[0,0,0],c=X.chest||[0,0,0];X={top:0,belly:0,tail0:0,tail1:0,...X};
  Object.assign(sh.uniforms,{uEye:{value:new T.Vector3(e[0]/u,e[1]/u,e[2]/u)},uChest:{value:new T.Vector3(c[0]/u,c[1]/u,c[2]/u)},uLm:{value:new T.Vector4(X.top/u,X.belly/u,X.tail0/u,X.tail1/u)},uU:{value:u}});
- sh.vertexShader="attribute vec3 aReg;varying vec3 vReg,vBind;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvBind=position;vReg=aReg;");
- sh.fragmentShader="varying vec3 vReg,vBind;uniform vec3 uEye,uChest;uniform vec4 uLm;uniform float uU;\nfloat hsh(float n){return fract(sin(n*91.7)*43758.5);}\n"+sh.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\n"+(kind==="tiger"?`
+ sh.vertexShader="attribute vec3 aReg;varying vec3 vReg,vBind,vNb;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvBind=position;vReg=aReg;vNb=normal;");
+ sh.fragmentShader="varying vec3 vReg,vBind,vNb;uniform vec3 uEye,uChest;uniform vec4 uLm;uniform float uU;\nfloat hsh(float n){return fract(sin(n*91.7)*43758.5);}\nfloat h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\nfloat vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}\n"+sh.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\n"+`
+ {vec3 Q=vBind/uU;float fz=vn(vec3(Q.x*15.,Q.y*4.,Q.z*15.))*.6+vn(vec3(Q.x*41.,Q.y*11.,Q.z*41.))*.4;diffuseColor.rgb*=.9+.17*fz;
+  diffuseColor.rgb*=mix(.74,1.,smoothstep(-.75,.25,normalize(vNb).z));}`+(kind==="fur"?"":kind==="tiger"?`
  {vec3 P=vBind/uU;float leg=vReg.x,tl=vReg.y,hd=vReg.z,bd=clamp(1.-leg-tl-hd,0.,1.);float org=smoothstep(.12,.25,diffuseColor.r-diffuseColor.b);
   float hn=clamp((P.z-uLm.y)/(uLm.x-uLm.y),0.,1.),st=0.;
   float ab=smoothstep(uLm.y-.08,uLm.y+.18,P.z),nb=clamp(1.-tl-hd,0.,1.);bd=ab*nb;leg=(1.-ab)*nb;
@@ -689,7 +695,7 @@ function glbTpl(key){if(GTPL[key])return GTPL[key];const G=GSP[key];return GTPL[
  const fwd=hpos.clone().sub(gc);fwd.addScaledVector(upAx,-fwd.dot(upAx)).normalize();
  const geo=new T.BufferGeometry();geo.setAttribute("position",new T.BufferAttribute(P,3));geo.setAttribute("normal",new T.BufferAttribute(Nn,3));geo.setAttribute("color",new T.BufferAttribute(C,3));geo.setAttribute("aReg",new T.BufferAttribute(RG,3));
  geo.setAttribute("skinIndex",new T.Uint16BufferAttribute(SI,4));geo.setAttribute("skinWeight",new T.Float32BufferAttribute(SW,4));geo.setIndex(new T.BufferAttribute(I,1));
- let mtl=noAO(M(0xffffff,{vertexColors:true,roughness:G.rough||.86}));if(G.coat&&X.eye)coatPatch(mtl,G.coat,X);
+ let mtl=noAO(M(0xffffff,{vertexColors:true,roughness:G.rough||.86}));coatPatch(mtl,G.coat&&X.eye?G.coat:"fur",X);
  const sm=new T.SkinnedMesh(geo,mtl);sm.name="ani";sm.position.copy(base.position);sm.quaternion.copy(base.quaternion);sm.scale.copy(base.scale);base.parent.add(sm);sm.bind(sk,base.bindMatrix);sks.forEach(m=>m.parent.remove(m));
  sm.frustumCulled=false;sm.castShadow=false;sm.receiveShadow=true;
  // taille réelle, orientation (tête vers +X), pieds au sol
@@ -764,12 +770,36 @@ function aniStep(dt,t){const N=V3.ani;if(!N)return;const {m4,q,e,v,s}=N;let bi=0
    a.head+=(a.headT-a.head)*Math.min(1,dt*(S.peck?14:2.5));
    a.y=a.swimY!=null?a.swimY+Math.sin(t*2+a.seed)*.008:a.wade?.06:hgt(a.x,a.z);if(a.y<-.4&&a.swimY==null)a.y=Math.max(a.y,-.5)}
   if(a.im){e.set(a.roll||0,-a.hd,0,"YXZ");q.setFromEuler(e);v.set(a.x,a.y,a.z);s.setScalar(a.sc||1);m4.compose(v,q,s);a.im.setMatrixAt(a.idx,m4);a.im.geometry.attributes.aAnim.setXYZW(a.idx,a.ph,a.gait,a.head,a.flap||0)}
-  else if(a.obj){a.obj.position.set(a.x,a.y,a.z);a.obj.rotation.y=-a.hd;const walking=a.state===1&&!a.sleep;glbAct(a,walking?"walk":(S.graze&&a.headT>.3)?"eat":"idle",dt);
+  else if(a.obj){const L=a.tp.len*(a.sc||1),c=Math.cos(a.hd),sn=Math.sin(a.hd),hx=L*.32,wz=L*.12,hf=hgt(a.x+c*hx,a.z+sn*hx),hb=hgt(a.x-c*hx,a.z-sn*hx),hl=hgt(a.x-sn*wz,a.z+c*wz),hr=hgt(a.x+sn*wz,a.z-c*wz);
+   const gy=Math.max(-.5,Math.min(hf,hb,hl,hr)*.35+(hf+hb+hl+hr)*.1625);a.y=gy;a.obj.position.set(a.x,gy,a.z);a.obj.rotation.set(-Math.atan2(hl-hr,2*wz)*.7,-a.hd,Math.atan2(hf-hb,2*hx)*.85,"YZX");const walking=a.state===1&&!a.sleep;glbAct(a,walking?"walk":(S.graze&&a.headT>.3)?"eat":"idle",dt);
    if(a.acts.walk)a.acts.walk.timeScale=Math.max(.35,(a.spd||.5)/(.8*a.tp.len*(a.sc||1)/a.tp.dur));const far=V3.cam.position.distanceTo(a.obj.position)>140;a.acc=(a.acc||0)+dt;if(!far||a.acc>.12){a.mx.update(a.acc);a.acc=0}}
   if(!a.fly&&S.sz[0]>0){const k=a.sc||1;v.set(a.x,a.y+.04,a.z);e.set(-Math.PI/2,0,-a.hd,"XYZ");q.setFromEuler(e);s.set(S.sz[0]*k,S.sz[1]*k,1);m4.compose(v,q,s);N.blob.setMatrixAt(bi++,m4)}}
+ {const U=aniU().value;let n=0;for(const a of N.A)if(a.obj&&n<24)U[n++].set(a.x,a.z,Math.max(.8,a.tp.len*(a.sc||1)*.62),0);for(;n<24;n++)U[n].z=0}
  N.blob.count=bi;N.blob.instanceMatrix.needsUpdate=true;for(const im of N.meshes){im.instanceMatrix.needsUpdate=true;im.geometry.attributes.aAnim.needsUpdate=true}
- if(V3.follow){const a=V3.follow;V3.goal=null;V3.tgt.lerp(v.set(a.x,a.y+(a.fly?0:.8),a.z),Math.min(1,dt*3))}}
-function aniFollow(sp){if(!V3||!V3.ani)return false;const a=V3.ani.A.find(x=>x.sp===sp||(sp==="duckM"&&x.sp==="duckF"));if(!a)return false;V3.follow=a;V3.rad=Math.min(V3.rad,a.fly?60:sp==="tiger"||sp==="cow"||sp==="horse"?26:18);V3.ph=Math.min(V3.ph,1.12);V3.idle=0;return true}
+ if(V3.follow){const a=V3.follow;V3.goal=null;V3.tgt.lerp(v.set(a.x,a.y+(a.fly?0:.8),a.z),Math.min(1,dt*3));
+  // point de vue dégagé : on cherche autour de l'animal un angle sans arbre, maison ni colline devant
+  V3.fcT=(V3.fcT||0)-dt;if(V3.fcT<=0&&!a.fly){V3.fcT=.3;camFix(a)}
+  const F=V3.fgoal;if(F){const k=Math.min(1,dt*2.2);let d=F.th-V3.th;d=Math.atan2(Math.sin(d),Math.cos(d));V3.th+=d*k;V3.ph+=(F.ph-V3.ph)*k;V3.rad+=(F.rad-V3.rad)*k}}}
+// obstacles vus par la caméra qui suit un animal : couronnes d'arbres (sphères), maisons, bâtiments et quartiers (cylindres), relief (hgt)
+function camObs(){if(V3.obs)return V3.obs;const S=[],C=[],v=new T.Vector3(),sc=new T.Vector3(),q=new T.Quaternion(),m=new T.Matrix4();
+ V3.sc.traverse(o=>{if(!o.isInstancedMesh||!o.visible||o.userData.grass||(V3.ani&&o.parent===V3.ani.G))return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const bs=g.boundingSphere;if(!bs)return;o.updateWorldMatrix(true,false);
+  for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);m.premultiply(o.matrixWorld);m.decompose(v,q,sc);const r=bs.radius*Math.max(sc.x,sc.y,sc.z);if(r<1.2)continue;v.copy(bs.center).applyMatrix4(m);S.push(v.x,v.y,v.z,r*.9)}});
+ plan().houses.forEach(h=>C.push(h.x,h.z,4.4,6.5));for(const k in V3POS)C.push(V3POS[k][0],V3POS[k][1],BRAD[k]*.8,k==="pagoda"?15:9);for(const k in ERA3)C.push(ERA3[k][0],ERA3[k][1],5.5,9);
+ return V3.obs={S,C}}
+function camBlocked(t,c){const O=camObs(),dx=c.x-t.x,dy=c.y-t.y,dz=c.z-t.z,L2=dx*dx+dy*dy+dz*dz||1;
+ for(let i=1;i<=10;i++){const u=i/11,x=t.x+dx*u,z=t.z+dz*u;if(t.y+dy*u<hgt(x,z)+.25)return true}
+ const S=O.S;for(let i=0;i<S.length;i+=4){const ex=S[i]-t.x,ey=S[i+1]-t.y,ez=S[i+2]-t.z,r=S[i+3];if(ex*ex+ey*ey+ez*ez<r*r)continue;let u=(ex*dx+ey*dy+ez*dz)/L2;if(u<0||u>1)continue;const px=ex-dx*u,py=ey-dy*u,pz=ez-dz*u;if(px*px+py*py+pz*pz<r*r)return true}
+ const C=O.C,dl=Math.hypot(dx,dz)||1;for(let i=0;i<C.length;i+=4){const ex=C[i]-t.x,ez=C[i+1]-t.z,r=C[i+2];if(ex*ex+ez*ez<r*r)continue;const u=Math.max(0,Math.min(1,(ex*dx+ez*dz)/(dl*dl))),px=ex-dx*u,pz=ez-dz*u;if(px*px+pz*pz<r*r&&t.y+dy*u<C[i+3])return true}
+ return false}
+function camPos(t,th,ph,rad,o){const sp=Math.sin(ph);o.set(t.x+rad*sp*Math.sin(th),t.y+rad*Math.cos(ph),t.z+rad*sp*Math.cos(th));o.y=Math.max(o.y,hgt(o.x,o.z)+2.5);return o}
+function camFix(a){const t=new T.Vector3(a.x,a.y+.6,a.z),p=new T.Vector3(),F=V3.fgoal||{th:V3.th,ph:V3.ph,rad:V3.rad};
+ if(!camBlocked(t,camPos(t,F.th,F.ph,F.rad,p))){V3.fgoal=F;return}
+ const base=F.th;for(const rk of [1,.72])for(const ph of [F.ph,.95,.78,.62])for(let k=0;k<12;k++){const th=base+(k%2?-1:1)*Math.ceil(k/2)*.5;if(!camBlocked(t,camPos(t,th,ph,F.rad*rk,p))){V3.fgoal={th,ph,rad:F.rad*rk};return}}
+ V3.fgoal={th:base,ph:.55,rad:F.rad*.7}}
+// début du suivi : vue de trois quarts avant, assez près, un peu en hauteur
+function followStart(a){V3.follow=a;V3.idle=0;const S=ASP[a.sp]||{},Ln=S.glb&&GSP[a.sp]?GSP[a.sp].len:0,R=a.fly?60:Ln>1.6?9.5:Ln>1?7.5:Ln?5.8:a.swimY!=null||a.sp==="hen"?4.6:7.5;
+ const th=Math.atan2(Math.cos(a.hd+1.05),Math.sin(a.hd+1.05));V3.fgoal={th,ph:a.fly?1.12:.98,rad:R};V3.fcT=0}
+function aniFollow(sp){if(!V3||!V3.ani)return false;const a=V3.ani.A.find(x=>x.sp===sp||(sp==="duckM"&&x.sp==="duckF"));if(!a)return false;followStart(a);return true}
 function aniPanel(s){const present=new Set(V3&&V3.ani?V3.ani.A.map(a=>a.sp==="duckF"?"duckM":a.sp==="craneF"?"crane":a.sp):[]);
  const chips=ANIORDER.map(k=>`<button class="chip" aria-pressed="${s.ani===k}" data-ani="${k}">${present.has(k)?"":"💤 "}<span class="ko">${ASP[k].ko}</span></button>`).join("");
  let card="";if(s.ani&&ASP[s.ani]){const A=ASP[s.ani],here=present.has(s.ani);card=`<section class="vpanel"><div class="vph"><b class="ko">${A.ko}</b><span>${A.fr} · ${A.en}</span></div><p class="count">${A.fact}</p>${here?"":`<p class="count">💤 ${s.ani==="bear"?"Il hiberne en hiver.":"Absent à cette saison ou la nuit."}</p>`}<div class="actions"><button class="btn ghost" data-ani="">✕ Fermer</button></div></section>`}
@@ -801,7 +831,7 @@ function size(){if(!V3)return;const el=V3.r.domElement.parentElement;if(!el)retu
 function pick(e){const c=V3.r.domElement,b=c.getBoundingClientRect(),m=new T.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),rc=new T.Raycaster();rc.setFromCamera(m,V3.cam);
  const tg=(V3.vil?V3.vil.children:[]).concat(V3.era?V3.era.children:[]),hit=rc.intersectObjects(tg,true).find(h=>{let o=h.object;while(o&&!o.userData.bid&&!o.userData.era)o=o.parent;return o});
  if(V3.ani){let ah=null,best=1e9;const pv=new T.Vector3();for(const a of V3.ani.A){const S=ASP[a.sp],r=Math.max(.45,(S.sz[0]||1.2)*.55*(a.sc||1));pv.set(a.x,a.y+r*.8,a.z);const d=rc.ray.distanceToPoint(pv),t=pv.distanceTo(rc.ray.origin);if(d<r&&t<best){best=t;ah=a}}
-  if(ah&&(!hit||best<hit.distance+1.5)){const sp=ah.sp,key=sp==="duckF"?"duckM":sp==="craneF"?"crane":sp,a=ah;if(a){V3.follow=a;V3.rad=Math.min(V3.rad,a.fly?60:22)}
+  if(ah&&(!hit||best<hit.distance+1.5)){const sp=ah.sp,key=sp==="duckF"?"duckM":sp==="craneF"?"crane":sp,a=ah;if(a)followStart(a)
    const s=cur();if(s.v==="village"){s.ani=key;try{sfx("next")}catch(x){}try{syToast(ASP[key].ko+" · "+ASP[key].fr+" · "+ASP[key].en)}catch(x){}s.keepScroll=true;render();s.keepScroll=false}return}}
  if(!hit)return;let o=hit.object;while(!o.userData.bid&&!o.userData.era)o=o.parent;V3.follow=null;
  const s=cur();if(s.v!=="village")return;if(o.userData.era)s.era=o.userData.era;else{s.sel=o.userData.bid;s.era=null}try{sfx("next")}catch(x){}s.keepScroll=true;render();s.keepScroll=false;
@@ -811,7 +841,7 @@ function refreshNoAO(){const L=[],sp=[];V3.sc.traverse(o=>{if(o===V3.sc)return;i
 function smokeFrom(G){G.updateMatrixWorld(true);const out=[];G.traverse(o=>{if(o.userData.smoke)out.push(o.getWorldPosition(new T.Vector3()))});return out}
 function setSmoke(){V3.smoke.forEach(p=>V3.sc.remove(p.sp));V3.smoke=[];const s=sea(),srcs=(V3.smokeL||[]).filter((_,i)=>i%2===0).concat(V3.smokeV||[]);if(!srcs.length)return;const base=new T.SpriteMaterial({map:tex().soft,color:s.night?0x9aa3b5:0xe9ecef,transparent:true,opacity:.5,depthWrite:false});
  for(const wp of srcs)for(let k=0;k<6;k++){const sp=new T.Sprite(base.clone());sp.position.copy(wp);V3.sc.add(sp);V3.smoke.push({sp,o:wp.clone(),t:k/6})}}
-function build(sel){const s=sea(),esig=scn();
+function build(sel){const s=sea(),esig=scn();V3.obs=null;
  if(V3.esig!==esig){const ov=V3.land&&V3.land.userData.river;if(ov&&ov.dispose&&ov.material.uniforms)try{ov.dispose()}catch(x){}
   for(const k of ["land","sky","pt"])if(V3[k]){V3.sc.remove(V3[k]);disposeTree(V3[k])}
   for(const k in MC){if(/^(snow|roof|paper|lan|glass|pad|dike|path|riverW|pondW|leaf|mound|thatch|thS|plotP|grass|flower|yard|hay|chili)/.test(k)){delete MC[k]}}
@@ -850,7 +880,7 @@ function loop(){if(!V3||!V3.r.domElement.isConnected){if(V3)V3.running=false;ret
  if(!V3.ptr.size&&(Math.abs(V3.vth)>1e-4||Math.abs(V3.vph)>1e-4)){V3.th+=V3.vth;V3.ph=Math.min(1.38,Math.max(.36,V3.ph+V3.vph));V3.vth*=.92;V3.vph*=.92}
  if(V3.goal){V3.tgt.lerp(V3.goal,.045);if(V3.tgt.distanceTo(V3.goal)<.05)V3.goal=null}
  aniStep(dt,t);
- if(V3.idle>7&&!V3.ptr.size)V3.th+=dt*.022;
+ if(V3.idle>7&&!V3.ptr.size&&!V3.follow)V3.th+=dt*.022;
  const c=V3.cam,sp=Math.sin(V3.ph);c.position.set(V3.tgt.x+V3.rad*sp*Math.sin(V3.th),V3.tgt.y+V3.rad*Math.cos(V3.ph),V3.tgt.z+V3.rad*sp*Math.cos(V3.th));const gy=hgt(c.position.x,c.position.z)+2.5;if(c.position.y<gy)c.position.y=gy;c.lookAt(V3.tgt);
  if(V3.sky&&V3.sky.userData.sky&&V3.sky.userData.sky.material.uniforms.time)V3.sky.userData.sky.material.uniforms.time.value=t;
  const rv=V3.land&&V3.land.userData.river;if(rv&&rv.material.uniforms&&rv.material.uniforms.time)rv.material.uniforms.time.value=t*.6;const fl=V3.land&&V3.land.userData.flow;if(fl)fl.offset.set(t*.012,t*.004);
@@ -904,5 +934,5 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ani]");if(!b)return;e.stopPropagation();const s=cur(),k=b.dataset.ani||null;s.ani=k;
  if(k){const ok=aniFollow(k);try{syToast(ASP[k].ko+" · "+ASP[k].fr+" · "+ASP[k].en+(ok?"":" · 💤"))}catch(x){}const v=document.getElementById("v3d");if(ok&&v&&innerWidth<1100)v.scrollIntoView({behavior:"smooth",block:"center"})}else if(V3)V3.follow=null;
  s.keepScroll=true;render();s.keepScroll=false},true);
-window.eraPanel=eraPanel;window.v3dOn=v3dOn;window.v3dMount=v3dMount;window.webglOK=webglOK;window.v3dState=()=>V3;window.v3dDbg=()=>({GSP,GTPL,glbTpl,GSU,T});
+window.eraPanel=eraPanel;window.v3dOn=v3dOn;window.v3dMount=v3dMount;window.webglOK=webglOK;window.v3dState=()=>V3;window.v3dFollow=sp=>aniFollow(sp);window.v3dDbg=()=>({GSP,GTPL,glbTpl,GSU,T});
 })();
