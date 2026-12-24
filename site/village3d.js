@@ -398,13 +398,24 @@ const PATHS=[[[[0,28],[0,14],[0,4],[0,-2]],3],[[[0,25],[0,BZ-5.5]],3],[[[0,BZ+5.
 function dSeg(px,pz,ax,az,bx,bz){const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz,t=l?Math.max(0,Math.min(1,((px-ax)*dx+(pz-az)*dz)/l)):0;return Math.hypot(px-ax-t*dx,pz-az-t*dz)}
 function dPath(x,z){let m=1e9;for(const [pts] of PATHS)for(let i=0;i<pts.length-1;i++)m=Math.min(m,dSeg(x,z,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1]));return m}
 let PLAN=null;
+// emprises au sol (rectangles orientés) : bâtiments au niveau 3 et maisons du décor, mesurées sur les modèles (xmin, xmax, zmin, zmax dans leur repère)
+const FOOT={hanok:[-9.2,12.8,-9.1,11.6],seodang:[-8,9.1,-6.6,7.4],jangdok:[-5,5,-3.5,3.5],jeongja:[-3.6,6.7,-4.9,3.6],pond:[-7.8,11.8,-7.6,5.7],pagoda:[-4,4,-4,4],market:[-9.6,9.6,-4,4],gate:[-6.9,6.9,-3.3,3.3]};
+const HFOOT={giwa:[-7.6,7.6,-4.6,9.6],choga:[-7.2,8.4,-4.2,7.8]};
+const obb=(x,z,ry,f,pad)=>{const cx=(f[0]+f[1])/2,cz=(f[2]+f[3])/2,c=Math.cos(ry),s=Math.sin(ry);return {x:x+cx*c+cz*s,z:z-cx*s+cz*c,a:[c,-s,s,c],hx:(f[1]-f[0])/2+pad,hz:(f[3]-f[2])/2+pad}};
+const obbR=(O,u,w)=>O.hx*Math.abs(O.a[0]*u+O.a[1]*w)+O.hz*Math.abs(O.a[2]*u+O.a[3]*w);
+const obbHit=(A,B)=>{for(const [u,w] of [[A.a[0],A.a[1]],[A.a[2],A.a[3]],[B.a[0],B.a[1]],[B.a[2],B.a[3]]])if(Math.abs((B.x-A.x)*u+(B.z-A.z)*w)>obbR(A,u,w)+obbR(B,u,w))return false;return true};
+const inObb=(O,x,z,pad)=>{const dx=x-O.x,dz=z-O.z;return Math.abs(dx*O.a[0]+dz*O.a[1])<O.hx+pad&&Math.abs(dx*O.a[2]+dz*O.a[3])<O.hz+pad};
 function plan(){if(PLAN)return PLAN;const R=rng(2024),houses=[],trees=[];
- const okB=(x,z,pad)=>Object.keys(V3POS).every(k=>Math.hypot(x-V3POS[k][0],z-V3POS[k][1])>BRAD[k]+pad);
+ // les maisons du décor ne doivent jamais empiéter sur un bâtiment à construire (même au niveau 3), ni sur une autre maison
+ const BOB=Object.keys(V3POS).map(k=>obb(V3POS[k][0],V3POS[k][1],V3POS[k][2],FOOT[k],.5));
+ const okB=(x,z,pad)=>BOB.every(O=>!inObb(O,x,z,pad-.5));
+ const fits=H=>!BOB.some(O=>obbHit(O,H))&&!houses.some(h=>obbHit(h.ob,H));
  const okE=(x,z,pad)=>Object.keys(ERA3).every(k=>Math.hypot(x-ERA3[k][0],z-ERA3[k][1])>pad);
- for(let i=0;i<3000&&houses.filter(h=>h.in).length<10;i++){const a=R()*Math.PI*2,d=8+R()*15.5,x=Math.sin(a)*d,z=Math.cos(a)*d;if(Math.abs(x)<6&&z>14)continue;if(!okB(x,z,5.5)||dPath(x,z)<5)continue;if(houses.some(h=>Math.hypot(h.x-x,h.z-z)<11))continue;houses.push({x,z,ry:(R()-.5)*.5,in:1,kind:R()<.45?"giwa":"choga",seed:Math.floor(R()*1e6)})}
- for(let i=0;i<3000&&houses.filter(h=>!h.in).length<9;i++){const a=R()*Math.PI*2,d=38+R()*22,x=Math.sin(a)*d,z=Math.cos(a)*d;if(Math.abs(x)<12&&z>14)continue;if(Math.abs(z-riverZ(x))<12||!okE(x,z,16)||dPath(x,z)<5.5)continue;if(houses.some(h=>Math.hypot(h.x-x,h.z-z)<14))continue;houses.push({x,z,ry:(R()-.5)*.6,in:0,kind:"choga",seed:Math.floor(R()*1e6)})}
+ // placement d'origine (le village garde son allure), puis on retire les maisons qui empiètent sur un bâtiment ou sur une autre maison
+ for(let i=0;i<3000&&houses.filter(h=>h.in).length<10;i++){const a=R()*Math.PI*2,d=8+R()*15.5,x=Math.sin(a)*d,z=Math.cos(a)*d;if(Math.abs(x)<6&&z>14)continue;if(!BOB.every(O=>!inObb(O,x,z,3))||Math.hypot(x,z)<0||dPath(x,z)<5)continue;if(houses.some(h=>Math.hypot(h.x-x,h.z-z)<11))continue;const ry=(R()-.5)*.5,kind=R()<.45?"giwa":"choga",seed=Math.floor(R()*1e6),H=obb(x,z,ry,HFOOT[kind],0);if(!fits(H))continue;houses.push({x,z,ry,in:1,kind,seed,ob:H})}
+ for(let i=0;i<3000&&houses.filter(h=>!h.in).length<9;i++){const a=R()*Math.PI*2,d=38+R()*22,x=Math.sin(a)*d,z=Math.cos(a)*d,ry=(R()-.5)*.6,seed=Math.floor(R()*1e6);if(Math.abs(x)<12&&z>14)continue;if(Math.abs(z-riverZ(x))<12||!okE(x,z,16)||dPath(x,z)<5.5)continue;const H=obb(x,z,ry,HFOOT.choga,.8);if(!fits(H))continue;houses.push({x,z,ry,in:0,kind:"choga",seed,ob:H})}
  const kinds=["pine","pine","broad","kaki","maple","cherry","pine","broad","ginkgo"];
- for(let i=0;i<4000&&trees.length<19;i++){const a=R()*Math.PI*2,d=4+R()*25,x=Math.sin(a)*d,z=Math.cos(a)*d;if(Math.abs(x)<5&&z>14)continue;if(!okB(x,z,1.5)||dPath(x,z)<2.6)continue;if(houses.some(h=>Math.hypot(h.x-x,h.z-z)<(h.kind==="giwa"?8.5:7.5)))continue;if(trees.some(t=>Math.hypot(t.x-x,t.z-z)<5.5))continue;trees.push({x,z,kind:kinds[trees.length%kinds.length],seed:Math.floor(R()*1e6),sc:.85+R()*.35})}
+ for(let i=0;i<4000&&trees.length<19;i++){const a=R()*Math.PI*2,d=4+R()*25,x=Math.sin(a)*d,z=Math.cos(a)*d;if(Math.abs(x)<5&&z>14)continue;if(!okB(x,z,1.5)||dPath(x,z)<2.6)continue;if(houses.some(h=>inObb(h.ob,x,z,1.2)||Math.hypot(h.x-x,h.z-z)<5.5))continue;if(trees.some(t=>Math.hypot(t.x-x,t.z-z)<5.5))continue;trees.push({x,z,kind:kinds[trees.length%kinds.length],seed:Math.floor(R()*1e6),sc:.85+R()*.35})}
  for(let i=0;i<4000&&trees.length<38;i++){const a=R()*Math.PI*2,d=33+R()*30,x=Math.sin(a)*d,z=Math.cos(a)*d;if(Math.abs(z-riverZ(x))<7||!okE(x,z,11)||dPath(x,z)<2.6)continue;if(Math.abs(x)<9&&z>14&&z<BZ)continue;if(houses.some(h=>Math.hypot(h.x-x,h.z-z)<8))continue;if(trees.some(t=>Math.hypot(t.x-x,t.z-z)<6.5))continue;trees.push({x,z,kind:["pine","broad","kaki","maple","ginkgo"][trees.length%5],seed:Math.floor(R()*1e6),sc:.9+R()*.4})}
  return PLAN={houses,trees}}
 
@@ -1170,5 +1181,5 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  s.keepScroll=true;render();s.keepScroll=false},true);
 window.v3dEraCard=id=>ERA3[id]?`<button class="v3x" data-v3card="0" aria-label="Fermer">✕</button>${eraCardIn(id,"",2)}`:"";
 window.v3dEras=()=>Object.keys(ERA3).map(id=>{const [,,,ko,fr]=ERA3[id],st=typeof VOY!=="undefined"?VOY.find(v=>v.id===id):null;return {id,ko,fr:fr.split(" · ")[0],era:st?st.era:fr,ic:st&&st.ic||"🏛",on:typeof hasStamp==="function"&&hasStamp(id),st:st?st.ko:""}});
-window.v3dFly=id=>{if(V3)flyBld(id)};window.v3dReady=()=>!!(V3&&V3.esig&&V3.running&&V3.esig===scn()&&!V3FAIL);window.eraPanel=eraPanel;window.v3dOn=v3dOn;window.v3dMount=v3dMount;window.webglOK=webglOK;window.v3dState=()=>V3;window.v3dFollow=sp=>aniFollow(sp);window.v3dDbg=()=>({GSP,GTPL,glbTpl,GSU,T,hgt,hgtR,terGrid,aniStep,ASP,plan,V3POS});
+window.v3dFly=id=>{if(V3)flyBld(id)};window.v3dReady=()=>!!(V3&&V3.esig&&V3.running&&V3.esig===scn()&&!V3FAIL);window.eraPanel=eraPanel;window.v3dOn=v3dOn;window.v3dMount=v3dMount;window.webglOK=webglOK;window.v3dState=()=>V3;window.v3dFollow=sp=>aniFollow(sp);window.v3dDbg=()=>({GSP,GTPL,glbTpl,GSU,T,hgt,hgtR,terGrid,aniStep,ASP,plan,V3POS,BRAD,model,giwaHouse,choga,rng,dPath,FOOT,HFOOT});
 })();
