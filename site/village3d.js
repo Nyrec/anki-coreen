@@ -642,11 +642,11 @@ const ASP={
 const ANIORDER=["tiger","bear","boar","deer","stag","fox","wolf","dog","cow","horse","hen","crane","egret","duckM"];
 /* ---------- animaux en vrais modèles animés : textures photo de 0 A.D. (Wildfire Games, CC BY-SA 3.0) ; Quaternius (CC0) pour les autres ---------- */
 const GSP={
- tiger:{src:"Tiger",cr:"Quaternius (CC0), retouché",len:2.9,sp:.9,fur:.022,coat:"tiger",col:{Main:0xd5772a,Main_Light:0xf2ece2,Eyes_Black:0x1a140f,Nose:0x6e3a33}},
+ tiger:{src:"TigerR",cr:"« Running Tiger » de Amil (francescolima74), CC BY 4.0 — marche et repos refaits",len:3.0,sp:.9,fur:.02},
  bear:{src:"BearR",cr:"0 A.D. — Wildfire Games (CC BY-SA 3.0), texture retouchée",len:1.75,sp:.62,fur:.03,rough:.95},
  boar:{src:"BoarR",cr:"0 A.D. — Wildfire Games (CC BY-SA 3.0), texture retouchée",len:1.6,sp:.55,fur:.025},
- deer:{src:"Deer",cr:"Quaternius (CC0), retouché",len:1.05,sp:.6,fur:.016,col:{Main:0x8f7a5b,Main_Light:0xc8b897,Main_Dark:0x64513b,Eye_Lighter:0x8f7a5b}},
- stag:{src:"Stag",cr:"Quaternius (CC0), retouché",len:1.55,sp:.7,fur:.016,coat:"sika"},
+ deer:{src:"DeerR",cr:"« Deer (Demo Free Download) » de All For $19.99, CC BY 4.0 — sans bois, animations refaites",len:1.0,sp:.6,fur:.01,hide:"antler",tint:[.9,.86,.8]},
+ stag:{src:"DeerR",cr:"« Deer (Demo Free Download) » de All For $19.99, CC BY 4.0 — taches et animations refaites",len:1.75,sp:.7,fur:.01,coat:"sika"},
  fox:{src:"FoxR",cr:"0 A.D. — Wildfire Games (CC BY-SA 3.0), texture retouchée",len:1.12,sp:.5,fur:.022},
  wolf:{src:"WolfR",cr:"0 A.D. — Wildfire Games (CC BY-SA 3.0), texture retouchée",len:1.85,sp:.7,fur:.025},
  dog:{src:"DogR",cr:"0 A.D. — Wildfire Games (CC BY-SA 3.0), texture retouchée",len:1.05,sp:.55,fur:.018},
@@ -657,15 +657,19 @@ function glbMods(){return GLL?Promise.resolve():Promise.all([import("three/addon
 function glbGet(src){return GLC[src]||(GLC[src]=glbMods().then(()=>new Promise((res,rej)=>GLL.load("lib/ani/"+src+".glb",res,undefined,rej))))}
 // pelage dessiné dans le shader à partir de la pose de repos (il suit les mouvements) : rayures du tigre, croissant blanc et museau de l'ours
 function coatPatch(m,kind,X,SH){m.onBeforeCompile=sh=>{cloudPatch(sh);const u=X.u||.01,e=X.eye||[0,0,0],c=X.chest||[0,0,0];X={top:0,belly:0,tail0:0,tail1:0,...X};
- const TX=!!X.tex;Object.assign(sh.uniforms,{uUpv:{value:X.upv||new T.Vector3(0,0,1)},uBk:{value:X.bk||new T.Vector3(0,1,0)},uEye:{value:new T.Vector3(e[0]/u,e[1]/u,e[2]/u)},uChest:{value:new T.Vector3(c[0]/u,c[1]/u,c[2]/u)},uLm:{value:new T.Vector4(X.top/u,X.belly/u,X.tail0/u,X.tail1/u)},uU:{value:u},uH:{value:SH?SH.H*SH.t:0},uT:{value:SH?SH.t:0},uDen:{value:SH?SH.den:1}});
+ const TX=!!X.tex;Object.assign(sh.uniforms,{uUpv:{value:X.upv||new T.Vector3(0,0,1)},uBk:{value:X.bk||new T.Vector3(0,1,0)},uBk2:{value:X.bk||new T.Vector3(0,1,0)},uEye:{value:new T.Vector3(e[0]/u,e[1]/u,e[2]/u)},uChest:{value:new T.Vector3(c[0]/u,c[1]/u,c[2]/u)},uLm:{value:new T.Vector4(X.top/u,X.belly/u,X.tail0/u,X.tail1/u)},uU:{value:u},uH:{value:SH?SH.H*SH.t:0},uT:{value:SH?SH.t:0},uDen:{value:SH?SH.den:1}});
  // couche de poils : le maillage regonflé le long de la normale (avant le squelette, donc elle suit les mouvements), poils couchés vers l'arrière et le bas
  sh.vertexShader="attribute vec3 aReg;attribute float aFur;uniform float uH,uT;uniform vec3 uUpv,uBk;varying vec3 vReg,vBind,vNb;varying float vF;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvBind=position;vReg=aReg;vNb=normal;vF=aFur;"+(SH?"transformed+=(normalize(normal)+(uBk*.3-uUpv*.5)*uT)*uH*aFur;":""));
  sh.fragmentShader=sh.fragmentShader.replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=mix(.16,roughnessFactor,clamp(vF,0.,1.));");
- sh.fragmentShader="varying vec3 vReg,vBind,vNb;varying float vF;uniform vec3 uEye,uChest,uUpv;uniform vec4 uLm;uniform float uU,uT,uDen;\nfloat hsh(float n){return fract(sin(n*91.7)*43758.5);}\nfloat h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\nfloat vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}\n"+sh.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\n"+`
+ sh.fragmentShader="varying vec3 vReg,vBind,vNb;varying float vF;uniform vec3 uEye,uChest,uUpv,uBk2;uniform vec4 uLm;uniform float uU,uT,uDen;\nfloat hsh(float n){return fract(sin(n*91.7)*43758.5);}\nfloat h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\nfloat vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}\n"+sh.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\n"+`
  {vec3 Q=vBind/uU;`+(TX?`float fz=vn(Q*14.)*.6+vn(Q*37.)*.4;diffuseColor.rgb*=.95+.09*fz;diffuseColor.rgb*=mix(.86,1.,smoothstep(-.75,.25,dot(normalize(vNb),uUpv)));}`:`float fz=vn(vec3(Q.x*15.,Q.y*4.,Q.z*15.))*.6+vn(vec3(Q.x*41.,Q.y*11.,Q.z*41.))*.4;diffuseColor.rgb*=.9+.17*fz;
   diffuseColor.rgb*=mix(.74,1.,smoothstep(-.75,.25,dot(normalize(vNb),uUpv)));}`)+(SH?`
  {if(vF<.5)discard;vec3 cc=vBind*uDen,ci=floor(cc);float hh=fract(sin(dot(ci,vec3(12.9898,78.233,37.719)))*43758.5453),rr=length(fract(cc)-.5);
-  if(hh<uT*.8||rr>.52*(1.-uT*.75))discard;diffuseColor.rgb*=mix(.6,1.05,uT)*(.9+.2*hh);}`:"")+(kind==="fur"?"":kind==="sika"?`
+  if(hh<uT*.8||rr>.52*(1.-uT*.75))discard;diffuseColor.rgb*=mix(.6,1.05,uT)*(.9+.2*hh);}`:"")+(kind==="fur"?"":kind==="sika"&&TX?`
+ {vec3 P=vBind/uU,fw=-uBk2,sd=normalize(cross(uUpv,fw));float pf=dot(P,fw),pu=dot(P,uUpv),ps=dot(P,sd);float nb=clamp(1.-vReg.x-vReg.y-vReg.z,0.,1.),hn=clamp((pu-uLm.y)/max(uLm.x-uLm.y,.01),0.,1.);
+  vec2 q=vec2(pf*12.,pu*12.+abs(ps)*3.),ci=floor(q),f=fract(q)-.5;float hh=fract(sin(dot(ci,vec2(12.9898,78.233)))*43758.5453),h2=fract(hh*13.7);
+  float rr=.13+.09*h2,sp=nb*step(.22,hh)*smoothstep(rr,rr*.55,length(f+vec2(hh-.5,fract(hh*7.)-.5)*.42))*smoothstep(.45,.62,hn)*smoothstep(.98,.88,hn);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.8,.7),sp*.62);}`:kind==="sika"?`
  {vec3 P=vBind/uU;float nb=clamp(1.-vReg.x-vReg.y-vReg.z,0.,1.),hn=clamp((P.z-uLm.y)/max(uLm.x-uLm.y,.01),0.,1.);
   vec2 q=vec2(P.y*6.5,P.z*6.5+abs(P.x)*2.),ci=floor(q),f=fract(q)-.5;float hh=fract(sin(dot(ci,vec2(12.9898,78.233)))*43758.5453);
   float sp=nb*step(.3,hh)*smoothstep(.2,.12,length(f+vec2(hh-.5,fract(hh*7.)-.5)*.3))*smoothstep(.3,.5,hn)*smoothstep(.97,.84,hn);
@@ -700,7 +704,8 @@ function pnSub(A){const {P,N,C,SI,SW,RG,F,I}=A,UV=A.UV,UV2=UV?Array.from(UV):nul
  for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2],ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);I2.push(a,ab,ca,ab,b,bc,ca,bc,c,ab,bc,ca)}
  return {P:new Float32Array(P2),N:new Float32Array(N2),C:new Float32Array(C2),SI:new Uint16Array(SI2),SW:new Float32Array(SW2),RG:new Float32Array(RG2),F:new Float32Array(F2),I:new Uint32Array(I2),UV:UV2?new Float32Array(UV2):null}}
 function glbTpl(key){if(GTPL[key])return GTPL[key];const G=GSP[key];return GTPL[key]=glbGet(G.src).then(g=>{
- const root=GSU.clone(g.scene);root.updateMatrixWorld(true);const all=[];root.traverse(o=>{if(o.isSkinnedMesh)all.push(o)});
+ const root=GSU.clone(g.scene);root.updateMatrixWorld(true);if(G.hide){const re=new RegExp(G.hide,"i"),rm=[];root.traverse(o=>{if(o.isMesh&&re.test(o.name+"|"+(o.material&&o.material.name)))rm.push(o)});rm.forEach(o=>o.parent.remove(o))}
+ const all=[];root.traverse(o=>{if(o.isSkinnedMesh)all.push(o)});
  // modèles « réalistes » : une texture photo sur le corps ; crinière, bois… gardent leur propre matériau
  const base=all.find(m=>m.material&&m.material.map&&m.material.name!=="hair")||all[0],sk=base.skeleton,TX=!!(base.material&&base.material.map),sks=TX?[base]:all;
  let meta={},TXW=null;root.traverse(o=>{if(o.userData&&o.userData.walkSpeed!=null)meta=o.userData});
@@ -741,8 +746,9 @@ function glbTpl(key){if(GTPL[key])return GTPL[key];const G=GSP[key];return GTPL[
  const fwd=TX?TXW.wf.clone().transformDirection(TXW.W2G):hpos.clone().sub(gc);fwd.addScaledVector(upAx,-fwd.dot(upAx)).normalize();
  const geo=new T.BufferGeometry();geo.setAttribute("position",new T.BufferAttribute(P,3));geo.setAttribute("normal",new T.BufferAttribute(Nn,3));geo.setAttribute("color",new T.BufferAttribute(C,3));geo.setAttribute("aReg",new T.BufferAttribute(RG,3));
  geo.setAttribute("skinIndex",new T.Uint16BufferAttribute(SI,4));geo.setAttribute("skinWeight",new T.Float32BufferAttribute(SW,4));geo.setAttribute("aFur",new T.BufferAttribute(FM,1));geo.setIndex(new T.BufferAttribute(I,1));if(UV)geo.setAttribute("uv",new T.BufferAttribute(UV,2));
- if(TX){let lo=1e9,hi=-1e9;for(let i=0;i<nv;i++){const d=P[i*3]*fwd.x+P[i*3+1]*fwd.y+P[i*3+2]*fwd.z;lo=Math.min(lo,d);hi=Math.max(hi,d)}Object.assign(X2,{tex:1,u:(hi-lo)/G.len,upv:upAx.clone(),bk:fwd.clone().negate()})}
- const kind=TX?"fur":G.coat&&(X.eye||G.coat==="sika")?G.coat:"fur",mopt=()=>TX?{map:base.material.map,roughness:G.rough||.9}:{vertexColors:true,roughness:G.rough||.86};let mtl=noAO(M(0xffffff,mopt()));coatPatch(mtl,kind,X2,null);
+ if(TX){let lo=1e9,hi=-1e9,t2=-1e9,b2=1e9;for(let i=0;i<nv;i++){const d=P[i*3]*fwd.x+P[i*3+1]*fwd.y+P[i*3+2]*fwd.z;lo=Math.min(lo,d);hi=Math.max(hi,d);if(RG[i*3]+RG[i*3+1]+RG[i*3+2]<.2){const h=P[i*3]*upAx.x+P[i*3+1]*upAx.y+P[i*3+2]*upAx.z;t2=Math.max(t2,h);b2=Math.min(b2,h)}}
+  Object.assign(X2,{tex:1,u:(hi-lo)/G.len,upv:upAx.clone(),bk:fwd.clone().negate(),top:t2,belly:b2})}
+ const kind=TX?(G.coat==="sika"?"sika":"fur"):G.coat&&(X.eye||G.coat==="sika")?G.coat:"fur",mopt=()=>TX?{map:base.material.map,roughness:G.rough||.9,alphaTest:base.material.alphaTest||0}:{vertexColors:true,roughness:G.rough||.86};let mtl=noAO(M(G.tint?new T.Color(...G.tint):0xffffff,mopt()));coatPatch(mtl,kind,X2,null);
  const sm=new T.SkinnedMesh(geo,mtl);sm.name="ani";sm.userData.main=1;all.filter(m=>!sks.includes(m)).forEach(m=>{m.material=noAO(m.material);m.frustumCulled=false;m.castShadow=false;m.receiveShadow=true});sm.position.copy(base.position);sm.quaternion.copy(base.quaternion);sm.scale.copy(base.scale);base.parent.add(sm);sm.bind(sk,base.bindMatrix);sks.forEach(m=>m.parent.remove(m));
  sm.frustumCulled=false;sm.castShadow=false;sm.receiveShadow=true;
  // taille réelle, orientation (tête vers +X), pieds au sol
@@ -753,7 +759,7 @@ function glbTpl(key){if(GTPL[key])return GTPL[key];const G=GSP[key];return GTPL[
   vnat=(hi-lo)*new T.Vector3().setFromMatrixScale(sm.matrixWorld).x*scale/(.6*dur)}}
  // fourrure : couches de poils (vues de près seulement), longueur réelle en mètres convertie dans l'espace du modèle
  if(G.fur&&!/noshell/.test(DBG)){const ws=new T.Vector3().setFromMatrixScale(TX?TXW.G2W:sm.matrixWorld).x*scale,K=Math.min(V3.hd?8:5,Math.floor(60000/(I.length/3)));for(let i=1;i<=K;i++){
-  const shm=new T.SkinnedMesh(geo,coatPatch(noAO(M(0xffffff,Object.assign(mopt(),{roughness:.95}))),kind,X2,{H:G.fur/ws,t:i/K,den:ws/.0075}));shm.userData.shell=i;
+  const shm=new T.SkinnedMesh(geo,coatPatch(noAO(M(G.tint?new T.Color(...G.tint):0xffffff,Object.assign(mopt(),{roughness:.95}))),kind,X2,{H:G.fur/ws,t:i/K,den:ws/.0075}));shm.userData.shell=i;
   shm.position.copy(sm.position);shm.quaternion.copy(sm.quaternion);shm.scale.copy(sm.scale);sm.parent.add(shm);shm.bind(sk,base.bindMatrix);shm.frustumCulled=false;shm.castShadow=false;shm.receiveShadow=false}}
  return {root,clips:g.animations,scale,yaw,y0:-(TX&&meta.minY!=null?meta.minY:box.min.y)*scale,dur,len:G.len,vnat}})}
 function glbSpawn(N){const want={};N.A.forEach(a=>{if(GSP[a.sp])(want[a.sp]=want[a.sp]||[]).push(a)});
