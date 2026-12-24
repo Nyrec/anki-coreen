@@ -882,7 +882,10 @@ nav.tabs button{min-width:0}
 .unk{margin:8px 0 0;font-size:13.5px;color:var(--muted);text-align:center}.unk.ok{color:#2e8b57}.unk b{color:var(--ink)}
 .v3d{position:relative;height:min(64vh,520px);background:linear-gradient(#a9d4f2,#e9f4fb)}
 .v3d canvas{display:block;width:100%!important;height:100%!important;cursor:grab}.v3d canvas:active{cursor:grabbing}
-.v3dload{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#1f4e9c;font-weight:700}
+.v3dload{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#1f4e9c;font-weight:700;background:linear-gradient(#a9d4f2,#e9f4fb);transition:opacity .35s;z-index:2}
+.v3dload::after{content:"";position:absolute;left:50%;top:calc(50% + 26px);width:26px;height:26px;margin-left:-13px;border:3px solid rgba(31,78,156,.25);border-top-color:#1f4e9c;border-radius:50%;animation:v3spin .9s linear infinite}
+.v3dload.v3dbusy{background:rgba(233,244,251,.72);backdrop-filter:blur(2px)}.v3dload.out{opacity:0;pointer-events:none}
+@keyframes v3spin{to{transform:rotate(360deg)}}
 .v3dbar{display:flex;align-items:center;gap:10px;margin:8px 2px 4px;flex-wrap:wrap}
 @media (min-width:1100px){.v3d{height:600px}}
 .v3ui{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px;z-index:2}
