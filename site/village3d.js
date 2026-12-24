@@ -563,54 +563,6 @@ function aGeo(build){const G={P:[],N:[],U:[],C:[],Pa:[],Pv:[],I:[],vi:0};build(G
 // pattes : 1 avant gauche, 2 avant droite, 3 arrière gauche, 4 arrière droite ; 5 queue ; 6 tête et cou ; 7-8 ailes
 function legs4(G,f,h,col){for(const [sd,pa,pb] of [[1,1,3],[-1,2,4]]){aLeg(G,f.pts.map(q=>[q[0],q[1],q[2]*sd]),f.r,{part:pa,col});aLeg(G,h.pts.map(q=>[q[0],q[1],q[2]*sd]),h.r,{part:pb,col})}}
 const hoof=(c,d)=>(p,n,u,v)=>v>.88?d:c;
-function bTiger(G){const W=[1,1,1],O=AH(0xd8822e),Wt=AH(0xf2ece0),D=AH(0x1a1410),hp=[.84,.82,0];
- aTube(G,[[-1,.7,0],[-.86,.74,0],[-.45,.7,0],[0,.68,0],[.45,.72,0],[.82,.78,0],[.98,.78,0]],[[.04,.04],[.27,.24],[.3,.27],[.31,.28],[.34,.29],[.3,.26],[.06,.06]],{seg:22,rs:16,col:W});
- aTube(G,[[.76,.8,0],[.97,.87,0],[1.13,.9,0],[1.27,.86,0],[1.39,.8,0],[1.46,.77,0]],[[.25,.22],[.22,.2],[.2,.195],[.15,.15],[.1,.1],[.04,.05]],{seg:16,rs:14,part:6,pivot:hp,uvFix:[.5,.985],col:(p,n)=>p.x>1.3||(n.y<-.35&&p.x>1.05)||(Math.abs(p.z)>.15&&p.x>1.18&&p.y<.86)?Wt:O});
- for(const sd of [1,-1]){aSph(G,[1.08,1.05,.12*sd],[.035,.06,.05],{part:6,pivot:hp,uvFix:[.5,.985],col:O});aSph(G,[1.29,.93,.1*sd],.024,{part:6,pivot:hp,uvFix:[.5,.985],col:D})}
- aSph(G,[1.465,.8,0],[.025,.022,.035],{part:6,pivot:hp,uvFix:[.5,.985],col:AH(0x3a2420)});
- legs4(G,{pts:[[.62,.74,.17],[.64,.43,.17],[.66,.16,.17],[.74,.05,.17]],r:[.13,.1,.075,.09]},{pts:[[-.68,.74,.17],[-.56,.48,.17],[-.74,.22,.17],[-.66,.05,.17]],r:[.16,.11,.075,.085]},W);
- aTube(G,[[-.97,.76,0],[-1.25,.64,0],[-1.55,.5,0],[-1.82,.5,0],[-2.02,.62,0],[-2.12,.75,0]],[.075,.065,.058,.052,.046,.03],{seg:14,rs:8,part:5,pivot:[-.97,.76,0],col:(p,n,u,v)=>v>.84?D:W})}
-function bBear(G){const B=AH(0x1c1a19),Cr=AH(0xe8dec6),Tn=AH(0x8c765e),hp=[.56,.76,0];
- aTube(G,[[-.7,.62,0],[-.58,.68,0],[-.3,.7,0],[0,.68,0],[.3,.7,0],[.55,.72,0],[.66,.7,0]],[[.04,.04],[.32,.3],[.36,.33],[.37,.34],[.37,.33],[.32,.29],[.07,.07]],{seg:20,rs:16,col:(p,n)=>p.x>.36&&n.x>.25&&Math.abs(p.y-(.6+Math.abs(p.z)*.95))<.05?Cr:B});
- aTube(G,[[.5,.74,0],[.68,.82,0],[.82,.85,0],[.95,.82,0],[1.04,.78,0],[1.09,.76,0]],[[.26,.26],[.25,.25],[.235,.24],[.15,.15],[.09,.09],[.035,.035]],{seg:14,rs:14,part:6,pivot:hp,col:p=>p.x>.95?Tn:B});
- for(const sd of [1,-1]){aSph(G,[.78,1.08,.17*sd],[.05,.08,.075],{part:6,pivot:hp,col:B});aSph(G,[.95,.92,.1*sd],.02,{part:6,pivot:hp,col:AH(0x050505)})}
- aSph(G,[1.09,.77,0],.032,{part:6,pivot:hp,col:AH(0x0a0a0a)});
- legs4(G,{pts:[[.42,.62,.2],[.44,.33,.2],[.45,.13,.2],[.51,.05,.2]],r:[.15,.12,.1,.11]},{pts:[[-.48,.62,.2],[-.4,.36,.2],[-.5,.15,.2],[-.44,.05,.2]],r:[.17,.13,.1,.11]},B);
- aSph(G,[-.72,.66,0],.06,{part:5,pivot:[-.7,.66,0],col:B})}
-function bDeer(G){const Bn=AH(0x9a7d56),Bl=AH(0xcbb896),D=AH(0x161210),Wt=AH(0xf4f0e6),hp=[.36,.66,0],col=(p,n)=>n.y<-.45?Bl:Bn;
- aTube(G,[[-.48,.6,0],[-.4,.65,0],[-.2,.63,0],[0,.6,0],[.2,.6,0],[.36,.62,0],[.44,.6,0]],[[.03,.03],[.17,.13],[.19,.15],[.19,.15],[.18,.14],[.15,.12],[.04,.04]],{seg:18,rs:14,col});
- aTube(G,[[.34,.66,0],[.44,.82,0],[.5,.92,0],[.58,.93,0],[.66,.88,0],[.7,.85,0]],[[.1,.08],[.08,.065],[.075,.065],[.06,.055],[.04,.04],[.018,.018]],{seg:14,rs:12,part:6,pivot:hp,col:(p,n)=>n.y<-.4?Bl:Bn});
- for(const sd of [1,-1]){aSph(G,[.51,1.03,.06*sd],[.022,.06,.045],{part:6,pivot:hp,col:Bn});aSph(G,[.6,.95,.045*sd],.016,{part:6,pivot:hp,col:D});aTube(G,[[.62,.875,.024*sd],[.63,.82,.028*sd],[.65,.785,.03*sd]],[.009,.006,.002],{seg:6,rs:6,part:6,pivot:hp,col:Wt})}
- aSph(G,[.705,.85,0],.015,{part:6,pivot:hp,col:D});
- legs4(G,{pts:[[.3,.53,.08],[.31,.3,.08],[.32,.1,.08],[.33,.02,.08]],r:[.04,.025,.018,.02]},{pts:[[-.34,.56,.08],[-.26,.35,.08],[-.36,.14,.08],[-.33,.02,.08]],r:[.06,.03,.018,.02]},hoof(Bn,D));
- aSph(G,[-.49,.63,0],.03,{part:5,pivot:[-.47,.63,0],col:Bl})}
-function bBoar(G){const B=AH(0x3b322b),Sn=AH(0x5c4c40),D=AH(0x1d1814),Wt=AH(0xe6ddc8),hp=[.48,.62,0];
- aTube(G,[[-.58,.55,0],[-.5,.58,0],[-.25,.6,0],[0,.62,0],[.25,.66,0],[.45,.66,0],[.55,.62,0]],[[.04,.04],[.22,.18],[.25,.2],[.28,.21],[.31,.22],[.28,.2],[.06,.06]],{seg:18,rs:14,col:B});
- aTube(G,[[-.3,.79,0],[0,.84,0],[.3,.88,0],[.47,.83,0]],[[.04,.015],[.05,.02],[.05,.02],[.02,.01]],{seg:10,rs:6,col:D});
- aTube(G,[[.45,.62,0],[.58,.58,0],[.7,.5,0],[.8,.42,0],[.86,.385,0]],[[.24,.18],[.2,.16],[.14,.12],[.08,.08],[.06,.06]],{seg:12,rs:12,part:6,pivot:hp,col:p=>p.x>.82?Sn:B});
- for(const sd of [1,-1]){aTube(G,[[.58,.75,.08*sd],[.56,.85,.1*sd]],[[.04,.03],[.003,.003]],{seg:4,rs:6,part:6,pivot:hp,col:B});aTube(G,[[.77,.42,.05*sd],[.8,.47,.07*sd],[.79,.5,.07*sd]],[.012,.008,.002],{seg:5,rs:5,part:6,pivot:hp,col:Wt});aSph(G,[.68,.6,.1*sd],.014,{part:6,pivot:hp,col:D})}
- legs4(G,{pts:[[.32,.5,.12],[.33,.26,.12],[.34,.08,.12],[.35,.025,.12]],r:[.07,.05,.035,.035]},{pts:[[-.38,.48,.12],[-.32,.28,.12],[-.39,.1,.12],[-.37,.025,.12]],r:[.08,.055,.035,.035]},hoof(B,D));
- aTube(G,[[-.58,.58,0],[-.66,.5,0],[-.68,.42,0]],[.016,.012,.008],{seg:6,rs:5,part:5,pivot:[-.58,.58,0],col:B})}
-function bDog(G){const Wc=AH(0xeee8dd),D=AH(0x111111),Pk=AH(0xc89a8a),hp=[.28,.5,0];
- aTube(G,[[-.36,.42,0],[-.3,.45,0],[-.12,.44,0],[0,.42,0],[.14,.44,0],[.28,.47,0],[.34,.47,0]],[[.03,.03],[.13,.11],[.14,.12],[.13,.115],[.155,.12],[.14,.11],[.04,.04]],{seg:18,rs:12,col:Wc});
- aTube(G,[[.22,.5,0],[.32,.56,0],[.41,.6,0],[.5,.59,0],[.57,.56,0],[.62,.545,0]],[[.12,.11],[.11,.1],[.105,.1],[.075,.07],[.048,.048],[.02,.02]],{seg:12,rs:12,part:6,pivot:hp,col:Wc});
- for(const sd of [1,-1]){aTube(G,[[.4,.67,.055*sd],[.41,.78,.07*sd]],[[.04,.032],[.003,.003]],{seg:4,rs:6,part:6,pivot:hp,col:Wc});aSph(G,[.5,.625,.052*sd],.014,{part:6,pivot:hp,col:D})}
- aSph(G,[.625,.548,0],.022,{part:6,pivot:hp,col:D});
- legs4(G,{pts:[[.22,.39,.07],[.23,.2,.07],[.24,.08,.07],[.27,.025,.07]],r:[.045,.035,.028,.032]},{pts:[[-.26,.39,.07],[-.2,.24,.07],[-.29,.1,.07],[-.25,.025,.07]],r:[.055,.04,.028,.032]},Wc);
- aTube(G,[[-.34,.5,0],[-.41,.62,0],[-.37,.72,0],[-.27,.74,0],[-.2,.68,0]],[.04,.048,.048,.04,.022],{seg:12,rs:8,part:5,pivot:[-.34,.5,0],col:Wc})}
-function bCow(G){const Bn=AH(0xb3732f),Mz=AH(0xdcb68e),D=AH(0x2a1e16),Hn=AH(0xd8cfb8),hp=[.66,1.12,0];
- aTube(G,[[-.85,1.05,0],[-.72,1.1,0],[-.35,1.06,0],[0,1.0,0],[.35,1.06,0],[.65,1.12,0],[.8,1.1,0]],[[.05,.05],[.34,.28],[.4,.32],[.44,.34],[.42,.32],[.36,.28],[.08,.08]],{seg:20,rs:16,col:Bn});
- aTube(G,[[.62,1.12,0],[.85,1.1,0],[1.02,1.0,0],[1.12,.88,0],[1.2,.76,0],[1.24,.7,0]],[[.3,.24],[.25,.2],[.19,.16],[.15,.13],[.12,.11],[.06,.06]],{seg:14,rs:14,part:6,pivot:hp,col:p=>p.x>1.16?Mz:Bn});
- for(const sd of [1,-1]){aTube(G,[[1.02,1.1,.1*sd],[1.0,1.19,.2*sd],[1.06,1.26,.25*sd]],[.035,.025,.007],{seg:8,rs:6,part:6,pivot:hp,col:(p,n,u,v)=>v>.75?D:Hn});aSph(G,[.98,1.03,.19*sd],[.03,.04,.08],{part:6,pivot:hp,col:Bn});aSph(G,[1.1,1.0,.12*sd],.02,{part:6,pivot:hp,col:D})}
- legs4(G,{pts:[[.5,.86,.17],[.52,.5,.17],[.53,.15,.17],[.55,.04,.17]],r:[.1,.07,.055,.06]},{pts:[[-.6,.86,.17],[-.52,.55,.17],[-.62,.2,.17],[-.58,.04,.17]],r:[.13,.08,.055,.06]},hoof(Bn,D));
- aTube(G,[[-.84,1.12,0],[-.92,.95,0],[-.94,.7,0],[-.93,.5,0]],[.03,.024,.02,.035],{seg:10,rs:6,part:5,pivot:[-.84,1.12,0],col:(p,n,u,v)=>v>.8?D:Bn})}
-function bHorse(G){const Bn=AH(0x6d3b1f),Mn=AH(0x231710),D=AH(0x1a120c),hp=[.55,1.05,0];
- aTube(G,[[-.72,.95,0],[-.6,1.0,0],[-.3,.97,0],[0,.95,0],[.3,.98,0],[.55,1.02,0],[.68,1.0,0]],[[.04,.04],[.3,.24],[.33,.26],[.34,.27],[.35,.26],[.31,.24],[.06,.06]],{seg:20,rs:16,col:Bn});
- aTube(G,[[.5,1.05,0],[.72,1.3,0],[.86,1.45,0],[.98,1.42,0],[1.1,1.25,0],[1.18,1.12,0],[1.22,1.08,0]],[[.24,.18],[.18,.13],[.15,.11],[.13,.1],[.11,.09],[.09,.08],[.04,.04]],{seg:16,rs:12,part:6,pivot:hp,col:p=>p.x>1.15?Mn:Bn});
- aTube(G,[[.56,1.27,0],[.7,1.45,0],[.82,1.58,0],[.9,1.6,0]],[[.07,.025],[.08,.03],[.06,.025],[.02,.01]],{seg:10,rs:8,part:6,pivot:hp,col:Mn});
- for(const sd of [1,-1]){aTube(G,[[.9,1.58,.06*sd],[.9,1.69,.07*sd]],[[.03,.022],[.003,.003]],{seg:4,rs:6,part:6,pivot:hp,col:Bn});aSph(G,[1.0,1.42,.1*sd],.02,{part:6,pivot:hp,col:D})}
- legs4(G,{pts:[[.45,.8,.15],[.46,.45,.15],[.47,.15,.15],[.48,.04,.15]],r:[.09,.06,.045,.055]},{pts:[[-.52,.82,.15],[-.44,.5,.15],[-.53,.2,.15],[-.5,.04,.15]],r:[.12,.07,.045,.055]},hoof(Bn,D));
- aTube(G,[[-.72,1.0,0],[-.82,.85,0],[-.86,.6,0],[-.85,.45,0]],[[.06,.04],[.07,.05],[.06,.04],[.03,.02]],{seg:10,rs:8,part:5,pivot:[-.72,1.0,0],col:Mn})}
 function bHen(G){const Bn=AH(0x9b5a2c),Tl=AH(0x3a2416),Rd=AH(0xc81e1e),Y=AH(0xe2b23a),D=AH(0x111111),hp=[.1,.34,0];
  aTube(G,[[-.16,.28,0],[-.12,.31,0],[0,.31,0],[.1,.31,0],[.15,.3,0]],[[.02,.02],[.1,.09],[.115,.1],[.1,.09],[.04,.04]],{seg:12,rs:12,col:Bn});
  aTube(G,[[-.12,.33,0],[-.2,.42,0],[-.22,.48,0]],[[.05,.025],[.045,.02],[.01,.005]],{seg:6,rs:8,col:Tl});
@@ -636,27 +588,95 @@ function bCraneFly(G){const Wh=AH(0xf6f6f2),Bk=AH(0x161616),Rd=AH(0xc8102e),Lg=A
   aTube(G,[[.05,.04,.1*sd],[.08,.05,.5*sd],[.05,.06,.9*sd],[-.05,.05,1.15*sd]],[[.025,.28],[.022,.3],[.018,.25],[.008,.08]],{seg:12,rs:10,part:sd>0?7:8,pivot:[.05,.04,.1*sd],col:(p,n,u,v)=>v<.72&&p.x<(.06-.12*v)?Bk:Wh})}}
 function furStrokes(g,w,h,R,n,a){for(let i=0;i<n;i++){const x=R()*w,y=R()*h,l=3+R()*6,v=R()<.5?0:255;g.strokeStyle=`rgba(${v},${v},${v},${a*R()})`;g.lineWidth=.8;g.beginPath();g.moveTo(x,y);g.lineTo(x+(R()-.5)*1.5,y+l);g.stroke()}}
 function furTex(){return ctex(cv(128,128,(g,w,h)=>{g.fillStyle="#f2f2f2";g.fillRect(0,0,w,h);furStrokes(g,w,h,rng(4),2600,.28)}))}
-function tigerTex(){return ctex(cv(256,256,(g,w,h)=>{const R=rng(8),gr=g.createLinearGradient(0,0,w,0);
- [[0,"#c26a20"],[.2,"#d98733"],[.31,"#ead2ac"],[.5,"#f5ede0"],[.69,"#ead2ac"],[.8,"#d98733"],[1,"#c26a20"]].forEach(([k,c])=>gr.addColorStop(k,c));g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle="#1a120c";
- for(let k=0;k<26;k++){const y0=(k+.25+R()*.5)/26*h,len=.17+R()*.13,wd=2.6+R()*3.6;
-  for(const side of [0,1]){const pts=[];for(let i=0;i<=8;i++){const t=i/8;pts.push([side?w*(1-t*len):w*t*len,y0+Math.sin(t*3.2+k)*4+(R()-.5)*2,wd*(1-t*.85)])}
-   g.beginPath();g.moveTo(pts[0][0],pts[0][1]-pts[0][2]);pts.forEach(p=>g.lineTo(p[0],p[1]-p[2]));for(let i=pts.length-1;i>=0;i--)g.lineTo(pts[i][0],pts[i][1]+pts[i][2]);g.closePath();g.fill()}}
- furStrokes(g,w,h,R,5000,.22);g.fillStyle="#ffffff";g.fillRect(w*.44,0,w*.12,12)}))}
 const ASP={
- tiger:{ko:"호랑이",fr:"tigre",en:"tiger",b:bTiger,map:1,sz:[2.6,1],sp:1.05,st:1.6,turn:1.1,pause:[2,5],graze:.12,fact:"Le tigre de l'Amour, symbole de la Corée : mascotte des JO de Séoul 1988 (호돌이) et de PyeongChang 2018 (수호랑)."},
- bear:{ko:"반달가슴곰",fr:"ours à collier",en:"Asiatic black bear",b:bBear,sz:[1.8,1.1],sp:.7,st:1.1,turn:1,pause:[3,8],graze:.5,fact:"반달 (demi-lune) + 가슴 (poitrine) + 곰 (ours) : la tache blanche en croissant sur sa poitrine. Il hiberne l'hiver."},
- deer:{ko:"고라니",fr:"cerf d'eau",en:"water deer",b:bDeer,sz:[1.2,.6],sp:1,st:1.1,turn:1.5,pause:[2,6],graze:.95,fact:"Pas de bois, mais deux petites canines en défenses. La Corée abrite la plupart des cerfs d'eau du monde."},
- boar:{ko:"멧돼지",fr:"sanglier",en:"wild boar",b:bBoar,sz:[1.4,.7],sp:.85,st:.9,turn:1.3,pause:[2,5],graze:.6,fact:"메 (montagne, sauvage) + 돼지 (cochon)."},
- dog:{ko:"진돗개",fr:"chien de Jindo",en:"Jindo dog",b:bDog,sz:[.95,.45],sp:1.4,st:.9,turn:2.2,pause:[1.5,5],graze:.45,fact:"Le chien de l'île de Jindo (진도 + 개), monument naturel n° 53, célèbre pour sa fidélité."},
- cow:{ko:"소 · 한우",fr:"bœuf coréen",en:"Korean cattle",b:bCow,sz:[2,1],sp:.5,st:1.2,turn:.8,pause:[5,12],graze:1,fact:"한우, la race bovine coréenne à la robe fauve. 소 = bœuf, vache."},
- horse:{ko:"제주마",fr:"cheval de Jeju",en:"Jeju horse",b:bHorse,sz:[1.8,.9],sp:.85,st:1.3,turn:1,pause:[4,10],graze:1.05,fact:"Petit cheval de l'île de Jeju, monument naturel n° 347. 말 = cheval."},
+ tiger:{ko:"호랑이",fr:"tigre",en:"tiger",glb:1,sz:[2.4,.95],turn:1.1,pause:[3,7],graze:0,fact:"Le tigre de l'Amour, symbole de la Corée : mascotte des JO de Séoul 1988 (호돌이) et de PyeongChang 2018 (수호랑)."},
+ bear:{ko:"반달가슴곰",fr:"ours à collier",en:"Asiatic black bear",glb:1,sz:[1.7,1.05],turn:1,pause:[3,8],graze:0,fact:"반달 (demi-lune) + 가슴 (poitrine) + 곰 (ours) : la tache blanche en croissant sur sa poitrine. Il hiberne l'hiver."},
+ deer:{ko:"고라니",fr:"cerf d'eau",en:"water deer",glb:1,sz:[1.05,.5],turn:1.5,pause:[3,7],graze:1,fact:"Pas de bois, mais deux petites canines en défenses. La Corée abrite la plupart des cerfs d'eau du monde."},
+ stag:{ko:"사슴",fr:"cerf",en:"deer",glb:1,sz:[1.5,.7],turn:1.3,pause:[4,9],graze:1,fact:"Le cerf fait partie des dix symboles de longévité (십장생). 꽃사슴 = cerf sika, le « cerf-fleur », pour ses taches blanches."},
+ fox:{ko:"여우",fr:"renard roux",en:"red fox",glb:1,sz:[.85,.4],turn:2,pause:[2,6],graze:0,fact:"Héros des contes coréens (구미호, le renard à neuf queues). Presque disparu en Corée du Sud, il a été réintroduit dans le parc du Sobaeksan."},
+ wolf:{ko:"늑대",fr:"loup",en:"wolf",glb:1,sz:[1.25,.55],turn:1.5,pause:[3,7],graze:0,fact:"Le loup a disparu à l'état sauvage en Corée du Sud au XXᵉ siècle ; on le retrouve dans les contes et les proverbes."},
+ dog:{ko:"진돗개",fr:"chien de Jindo",en:"Jindo dog",glb:1,sz:[.8,.38],turn:2.2,pause:[2,6],graze:0,fact:"Le chien de l'île de Jindo (진도 + 개), monument naturel n° 53, célèbre pour sa fidélité."},
+ cow:{ko:"소 · 한우",fr:"bœuf coréen",en:"Korean cattle",glb:1,sz:[2,.95],turn:.8,pause:[6,12],graze:1,fact:"한우, la race bovine coréenne à la robe fauve. 소 = bœuf, vache."},
+ horse:{ko:"제주마",fr:"cheval de Jeju",en:"Jeju horse",glb:1,sz:[1.8,.8],turn:1,pause:[5,11],graze:1,fact:"Petit cheval de l'île de Jeju, monument naturel n° 347. 말 = cheval."},
  hen:{ko:"닭",fr:"poule",en:"chicken",b:bHen,sz:[.5,.35],sp:.45,st:.3,turn:3,pause:[1,4],peck:1,fact:"닭 = poule, 닭고기 = poulet (viande), 달걀 / 계란 = œuf."},
- crane:{ko:"두루미",fr:"grue du Japon",en:"red-crowned crane",b:g=>bCrane(g,0),sz:[1,.5],sp:.4,st:.7,turn:1.2,pause:[3,9],graze:.85,fact:"Aussi appelée 학, symbole de longue vie ; elle passe l'hiver en Corée, à Cheorwon (철원)."},
+ crane:{ko:"두루미",fr:"grue du Japon",en:"red-crowned crane",b:g=>bCrane(g,0),sz:[1,.5],sp:.4,st:.7,turn:1.2,pause:[3,9],graze:.85,fact:"Aussi appelée 학, l'un des dix symboles de longévité (십장생) ; elle passe l'hiver en Corée, à Cheorwon (철원)."},
  egret:{ko:"백로",fr:"aigrette",en:"egret",b:g=>bCrane(g,1),sz:[.75,.38],sp:.35,st:.5,turn:1.3,pause:[3,10],graze:.85,scale:.72,fact:"백 (blanc) + 로 (héron) : elle pêche dans les rizières inondées au printemps."},
  duckM:{ko:"원앙",fr:"canard mandarin",en:"mandarin duck",b:g=>bDuck(g,1),sz:[.5,.3],sp:.3,st:1,turn:1,pause:[2,6],swim:1,fact:"Symbole du couple heureux : on offre un couple de canards mandarins en bois (원앙 한 쌍) au mariage."},
  duckF:{ko:"원앙",fr:"canard mandarin",en:"mandarin duck",b:g=>bDuck(g,0),sz:[.5,.3],sp:.3,st:1,turn:1,pause:[2,6],swim:1,hide:1},
  craneF:{ko:"두루미",fr:"grue du Japon",en:"red-crowned crane",b:bCraneFly,sz:[0,0],fly:1,hide:1}};
-const ANIORDER=["tiger","bear","deer","boar","dog","cow","horse","hen","crane","egret","duckM"];
+const ANIORDER=["tiger","bear","deer","stag","fox","wolf","dog","cow","horse","hen","crane","egret","duckM"];
+/* ---------- animaux en vrais modèles animés (Quaternius, CC0 ; allégés : 3 animations, sommets fusionnés) ---------- */
+const GSP={
+ tiger:{src:"Tiger",len:2.9,sp:1.15,coat:"tiger",col:{Main:0xd5772a,Main_Light:0xf2ece2,Eyes_Black:0x1a140f,Nose:0x6e3a33}},
+ bear:{src:"Bear",len:1.7,sp:.7,coat:"bear",rough:.95,col:{Main:0x221e1c,Main_Light:0x262220,Eyes_Black:0x050505,Nose:0x0d0c0c}},
+ deer:{src:"Deer",len:1.05,sp:.9,col:{Main:0x8f7a5b,Main_Light:0xc8b897,Main_Dark:0x64513b,Eye_Lighter:0x8f7a5b}},
+ stag:{src:"Stag",len:1.55,sp:1},
+ fox:{src:"Fox",len:.85,sp:.9},
+ wolf:{src:"Wolf",len:1.3,sp:1.05,col:{Main:0x6c675f,Main_Light:0xc4beb2}},
+ dog:{src:"ShibaInu",len:.78,sp:1.15,col:{Main:0xe8e1d4,Main_Light:0xf6f2ea}},
+ cow:{src:"Cow",len:2.1,sp:.55,col:{Main:0xa86f30,Main_Light:0xb98747,Muzzle:0xd4ad84,Horns:0xd8cfb8}},
+ horse:{src:"Horse",len:1.9,sp:.85}};
+let GLL=null,GSU=null;const GLC={},GTPL={};
+function glbMods(){return GLL?Promise.resolve():Promise.all([import("three/addons/loaders/GLTFLoader.js"),import("three/addons/utils/SkeletonUtils.js")]).then(([a,b])=>{GLL=new a.GLTFLoader();GSU=b})}
+function glbGet(src){return GLC[src]||(GLC[src]=glbMods().then(()=>new Promise((res,rej)=>GLL.load("lib/ani/"+src+".glb",res,undefined,rej))))}
+// pelage dessiné dans le shader à partir de la pose de repos (il suit les mouvements) : rayures du tigre, croissant blanc et museau de l'ours
+function coatPatch(m,kind,X){m.onBeforeCompile=sh=>{cloudPatch(sh);const u=X.u||.01,e=X.eye||[0,0,0],c=X.chest||[0,0,0];
+ Object.assign(sh.uniforms,{uEye:{value:new T.Vector3(e[0]/u,e[1]/u,e[2]/u)},uChest:{value:new T.Vector3(c[0]/u,c[1]/u,c[2]/u)},uLm:{value:new T.Vector4(X.top/u,X.belly/u,X.tail0/u,X.tail1/u)},uU:{value:u}});
+ sh.vertexShader="attribute vec3 aReg;varying vec3 vReg,vBind;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvBind=position;vReg=aReg;");
+ sh.fragmentShader="varying vec3 vReg,vBind;uniform vec3 uEye,uChest;uniform vec4 uLm;uniform float uU;\nfloat hsh(float n){return fract(sin(n*91.7)*43758.5);}\n"+sh.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\n"+(kind==="tiger"?`
+ {vec3 P=vBind/uU;float leg=vReg.x,tl=vReg.y,hd=vReg.z,bd=clamp(1.-leg-tl-hd,0.,1.);float org=smoothstep(.12,.25,diffuseColor.r-diffuseColor.b);
+  float hn=clamp((P.z-uLm.y)/(uLm.x-uLm.y),0.,1.),st=0.;
+  float ab=smoothstep(uLm.y-.08,uLm.y+.18,P.z),nb=clamp(1.-tl-hd,0.,1.);bd=ab*nb;leg=(1.-ab)*nb;
+  float t1=P.y*4.2+sin(P.z*3.1+P.y*1.7)*.42+sin(abs(P.x)*7.)*.18,i1=floor(t1+.5),d1=abs(t1-i1);float w1=mix(.05,.22,hn)*(.65+.6*hsh(i1));
+  st=max(st,bd*smoothstep(w1,w1*.5,d1)*step(.18,hsh(i1+7.)));
+  float t2=P.z*4.6+sin(P.y*6.)*.25,i2=floor(t2+.5),d2=abs(t2-i2);st=max(st,leg*smoothstep(.15,.08,d2)*smoothstep(.22,.55,P.z)*step(.3,hsh(i2+3.)));
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.1,.03),(1.-org)*smoothstep(.16,.04,P.z));
+  float t3=P.y*3.3-P.z*1.6,i3=floor(t3+.5),d3=abs(t3-i3);st=max(st,tl*max(smoothstep(.24,.16,d3),smoothstep(uLm.w-.45,uLm.w-.3,P.y)));
+  float fh=hd*smoothstep(uEye.z+.03,uEye.z+.12,P.z)*smoothstep(uEye.y-.05,uEye.y+.12,P.y);float t4=abs(P.x)*11.,d4=abs(t4-floor(t4+.5));st=max(st,fh*smoothstep(.17,.09,d4)*step(.08,abs(P.x)));
+  float ck=hd*smoothstep(.13,.22,abs(P.x))*smoothstep(uEye.z+.02,uEye.z-.1,P.z)*smoothstep(uEye.y,uEye.y+.15,P.y);float t5=P.z*8.+P.y*2.5,d5=abs(t5-floor(t5+.5));st=max(st,ck*smoothstep(.16,.08,d5));
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.03,.022,.016),st*org*.95);}`:`
+ {vec3 P=vBind/uU;float hd=vReg.z;
+  float mz=hd*smoothstep(uEye.y-.05,uEye.y-.17,P.y)*smoothstep(uEye.z+.1,uEye.z-.02,P.z);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.4,.31,.23),mz*.9);
+  float fr=smoothstep(uChest.y+.5,uChest.y+.15,P.y)*(1.-hd);float v=P.z-(uChest.z-.32+.95*abs(P.x));float cr=fr*smoothstep(.09,.04,abs(v))*smoothstep(.62,.45,abs(P.x));
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.83,.76),cr);}`))};m.customProgramCacheKey=()=>"coat-"+kind;return m}
+function glbTpl(key){if(GTPL[key])return GTPL[key];const G=GSP[key];return GTPL[key]=glbGet(G.src).then(g=>{
+ const root=GSU.clone(g.scene);root.updateMatrixWorld(true);const sks=[];root.traverse(o=>{if(o.isSkinnedMesh)sks.push(o)});const base=sks[0],sk=base.skeleton;
+ const X=(base.userData&&base.userData.eye?base.userData:base.parent&&base.parent.userData)||{};
+ let nv=0,ni=0;sks.forEach(m=>{nv+=m.geometry.attributes.position.count;ni+=m.geometry.index.count});
+ const P=new Float32Array(nv*3),Nn=new Float32Array(nv*3),C=new Float32Array(nv*3),SI=new Uint16Array(nv*4),SW=new Float32Array(nv*4),RG=new Float32Array(nv*3),I=new Uint32Array(ni);let vo=0,io=0;
+ // régions (patte, queue, tête) d'après les os, pour le pelage
+ const bt=sk.bones.map(b=>/^Tail/.test(b.name)?1:/^(Head|Ear)/.test(b.name)?2:/Leg|Shoulder|^FF|^IK/.test(b.name)?0:-1);
+ for(const m of sks){const g2=m.geometry,A=g2.attributes,cnt=A.position.count,col=new T.Color().copy(m.material.color);if(G.col&&G.col[m.material.name]!=null)col.set(G.col[m.material.name]);
+  P.set(A.position.array,vo*3);if(A.normal)Nn.set(A.normal.array,vo*3);
+  for(let i=0;i<cnt;i++){const j=vo+i;for(let k=0;k<4;k++){const b=A.skinIndex.getComponent(i,k),w=A.skinWeight.getComponent(i,k);SI[j*4+k]=b;SW[j*4+k]=w;if(w>0&&bt[b]>=0)RG[j*3+bt[b]]+=w}C[j*3]=col.r;C[j*3+1]=col.g;C[j*3+2]=col.b}
+  const ia=g2.index.array;for(let j=0;j<ia.length;j++)I[io+j]=ia[j]+vo;io+=ia.length;vo+=cnt}
+ // normales lissées d'une couleur à l'autre (pas de couture)
+ {const mp=new Map(),q=v=>Math.round(v*2e4);for(let i=0;i<nv;i++){const k=q(P[i*3])+","+q(P[i*3+1])+","+q(P[i*3+2]);let a=mp.get(k);if(!a){a=[0,0,0];mp.set(k,a)}a[0]+=Nn[i*3];a[1]+=Nn[i*3+1];a[2]+=Nn[i*3+2]}
+  for(let i=0;i<nv;i++){const a=mp.get(q(P[i*3])+","+q(P[i*3+1])+","+q(P[i*3+2])),l=Math.hypot(a[0],a[1],a[2])||1;Nn[i*3]=a[0]/l;Nn[i*3+1]=a[1]/l;Nn[i*3+2]=a[2]/l}}
+ const gb=new T.Box3().setFromArray(P),gc=gb.getCenter(new T.Vector3()),gs=gb.getSize(new T.Vector3()),hb=sk.bones.findIndex(b=>b.name==="Head"),tmp=new T.Matrix4();
+ const hpos=hb>=0?new T.Vector3().setFromMatrixPosition(tmp.copy(sk.boneInverses[hb]).invert()):gc.clone();
+ const mw=base.matrixWorld,axes=[[1,0,0],[0,1,0],[0,0,1]].map(a=>new T.Vector3(...a)),wy=axes.map(a=>a.clone().transformDirection(mw).y),ui=wy.map(Math.abs).indexOf(Math.max(...wy.map(Math.abs))),upAx=axes[ui].clone().multiplyScalar(Math.sign(wy[ui]));
+ const fwd=hpos.clone().sub(gc);fwd.addScaledVector(upAx,-fwd.dot(upAx)).normalize();
+ const geo=new T.BufferGeometry();geo.setAttribute("position",new T.BufferAttribute(P,3));geo.setAttribute("normal",new T.BufferAttribute(Nn,3));geo.setAttribute("color",new T.BufferAttribute(C,3));geo.setAttribute("aReg",new T.BufferAttribute(RG,3));
+ geo.setAttribute("skinIndex",new T.Uint16BufferAttribute(SI,4));geo.setAttribute("skinWeight",new T.Float32BufferAttribute(SW,4));geo.setIndex(new T.BufferAttribute(I,1));
+ let mtl=noAO(M(0xffffff,{vertexColors:true,roughness:G.rough||.86}));if(G.coat&&X.eye)coatPatch(mtl,G.coat,X);
+ const sm=new T.SkinnedMesh(geo,mtl);sm.name="ani";sm.position.copy(base.position);sm.quaternion.copy(base.quaternion);sm.scale.copy(base.scale);base.parent.add(sm);sm.bind(sk,base.bindMatrix);sks.forEach(m=>m.parent.remove(m));
+ sm.frustumCulled=false;sm.castShadow=false;sm.receiveShadow=true;
+ // taille réelle, orientation (tête vers +X), pieds au sol
+ root.updateMatrixWorld(true);const wf=fwd.clone().transformDirection(sm.matrixWorld),box=new T.Box3().setFromObject(sm),bs=box.getSize(new T.Vector3()),wl=Math.abs(wf.x)>Math.abs(wf.z)?bs.x:bs.z;
+ const scale=G.len/wl,yaw=Math.atan2(wf.z,wf.x);
+ return {root,clips:g.animations,scale,yaw,y0:-box.min.y*scale,dur:(g.animations.find(c=>c.name==="Walk")||{duration:1}).duration,len:G.len}})}
+function glbSpawn(N){const want={};N.A.forEach(a=>{if(GSP[a.sp])(want[a.sp]=want[a.sp]||[]).push(a)});
+ for(const k in want)glbTpl(k).then(tp=>{if(!V3||V3.ani!==N)return;for(const a of want[k]){const inner=GSU.clone(tp.root),hold=new T.Group();inner.rotation.y=tp.yaw;inner.scale.setScalar(tp.scale*(a.sc||1));inner.position.y=tp.y0*(a.sc||1);hold.add(inner);
+   hold.traverse(o=>{if(o.isSkinnedMesh){o.frustumCulled=false;if(a.tint){o.material=o.material.clone();o.material.color.setRGB(...a.tint)}}});
+   const mx=new T.AnimationMixer(inner),cl=n=>tp.clips.find(c=>c.name===n),acts={};for(const [k2,n] of [["walk","Walk"],["idle","Idle"],["eat","Eating"]]){const c=cl(n);if(c)acts[k2]=mx.clipAction(c)}
+   for(const k2 in acts){acts[k2].play();acts[k2].setEffectiveWeight(k2==="idle"?1:0)}a.mx=mx;a.acts=acts;a.cur="idle";a.tp=tp;mx.update(Math.random()*2);a.hold=hold}
+  // shaders compilés avant l'apparition (pas d'à-coup), puis on les montre
+  const grp=new T.Group();want[k].forEach(a=>{a.hold.position.set(a.x,a.y||0,a.z);grp.add(a.hold)});
+  const show=()=>{if(!V3||V3.ani!==N)return;want[k].forEach(a=>{a.obj=a.hold;N.G.add(a.hold)});refreshNoAO()};
+  try{V3.sc.add(grp);grp.visible=true;const pr=V3.r.compileAsync(grp,V3.cam,V3.sc);V3.sc.remove(grp);(pr&&pr.then?pr:Promise.resolve()).then(show,show)}catch(e){V3.sc.remove(grp);show()}}).catch(e=>console.warn("animal",k,e))}
+function glbAct(a,name,dt){if(!a.acts[name])name="idle";const k=Math.min(1,dt*3);for(const n in a.acts){const ac=a.acts[n],w=ac.getEffectiveWeight(),tw=n===name?1:0;ac.setEffectiveWeight(w+(tw-w)*k)}a.cur=name}
+
 function aniMat(map){const m=M(0xffffff,{vertexColors:true,map:map||null,roughness:.82});
  m.onBeforeCompile=sh=>{cloudPatch(sh);sh.uniforms.uTime=V3.wind;
   sh.vertexShader="attribute float aPart;attribute vec3 aPivot;attribute vec4 aAnim;uniform float uTime;\nvec3 rZ(vec3 p,vec3 c,float a){p-=c;float s=sin(a),k=cos(a);return vec3(p.x*k-p.y*s,p.x*s+p.y*k,p.z)+c;}\nvec3 rX(vec3 p,vec3 c,float a){p-=c;float s=sin(a),k=cos(a);return vec3(p.x,p.y*k-p.z*s,p.y*s+p.z*k)+c;}\nvec3 rY(vec3 p,vec3 c,float a){p-=c;float s=sin(a),k=cos(a);return vec3(p.x*k+p.z*s,p.y,-p.x*s+p.z*k)+c;}\n"+
@@ -678,7 +698,7 @@ function animals(){const s=sea(),pl=plan(),cells=padCells(pl),night=!!s.night,sn
  add("tiger",ring(68,86,-2.7,-1.7));add("tiger",ring(70,88,.25,1.0));
  if(!snow)add("bear",ring(84,98,2.05,2.8));
  for(let i=0;i<3;i++)add("deer",ring(57,70,-.7+i*1.4,.1+i*1.4));
- add("boar",ring(70,84,1.15,1.85));add("boar",ring(70,84,1.2,1.9));
+ add("fox",ring(60,76,-.3,.5));add("fox",ring(60,76,2.5,3.1));add("stag",ring(64,82,-1.5,-.7));add("stag",ring(64,82,-1.45,-.75));add("wolf",ring(76,92,1.15,1.85));add("wolf",ring(76,92,1.2,1.9));
  const onPath=pi=>()=>{const pts=PATHS[pi][0];for(let i=0;i<12;i++){const k=Math.floor(R()*(pts.length-1)),t=R(),x=pts[k][0]+(pts[k+1][0]-pts[k][0])*t,z=pts[k][1]+(pts[k+1][1]-pts[k][1])*t;if(Math.hypot(x,z)<58&&Math.abs(z-riverZ(x))>6)return [x,z]}return [pts[0][0],pts[0][1]]};
  [0,4,7].slice(0,night?1:3).forEach((pi,i)=>add("dog",onPath(pi),{tint:i===1?[1,.76,.5]:null,sleep:night}));
  const farms=pl.houses.filter(h=>!h.in);farms.slice(0,3).forEach(h=>{const cx=h.x-6.5*Math.sin(h.ry),cz=h.z-6.5*Math.cos(h.ry);add("cow",circ(cx,cz,3.4,(x,z)=>free(x,z)&&Math.abs(z-riverZ(x))>7),{sleep:night})});
@@ -691,9 +711,9 @@ function animals(){const s=sea(),pl=plan(),cells=padCells(pl),night=!!s.night,sn
   if(sn==="autumn"||snow)for(let i=0;i<5;i++)A.push({sp:"craneF",fly:1,k:i,x:0,y:40,z:0,hd:0,ph:i*.7,gait:0,head:0,flap:.85,sc:1})}
  return A}
 function aniBuild(){const A=animals(),G=new T.Group(),by={};A.forEach(a=>(by[a.sp]=by[a.sp]||[]).push(a));const meshes=[];
- const tmat=mat("aniT",()=>aniMat(tigerTex())),pmat=mat("aniP",()=>aniMat(furTex()));
- for(const sp in by){const L=by[sp],g=aGeo(ASP[sp].b);g.setAttribute("aAnim",new T.InstancedBufferAttribute(new Float32Array(L.length*4),4));
-  const im=new T.InstancedMesh(g,ASP[sp].map?tmat:pmat,L.length);im.frustumCulled=false;im.castShadow=false;im.receiveShadow=true;im.userData.sp=sp;im.userData.dyn=1;
+ const pmat=mat("aniP",()=>aniMat(furTex()));
+ for(const sp in by){if(ASP[sp].glb)continue;const L=by[sp],g=aGeo(ASP[sp].b);g.setAttribute("aAnim",new T.InstancedBufferAttribute(new Float32Array(L.length*4),4));
+  const im=new T.InstancedMesh(g,pmat,L.length);im.frustumCulled=false;im.castShadow=false;im.receiveShadow=true;im.userData.sp=sp;im.userData.dyn=1;
   L.forEach((a,i)=>{a.im=im;a.idx=i;if(a.tint)im.setColorAt(i,new T.Color(...a.tint))});if(im.instanceColor)L.forEach((a,i)=>{if(!a.tint)im.setColorAt(i,new T.Color(1,1,1))});G.add(im);meshes.push(im)}
  const bl=new T.InstancedMesh(geo("plane1",()=>new T.PlaneGeometry(1,1)),mat("blob.5",()=>noAO(new T.MeshBasicMaterial({map:tex().blob,transparent:true,depthWrite:false,opacity:.5,color:0x000000,polygonOffset:true,polygonOffsetFactor:-2}))),A.length);
  bl.frustumCulled=false;bl.renderOrder=1;bl.userData.dyn=1;G.add(bl);
@@ -706,14 +726,16 @@ function aniStep(dt,t){const N=V3.ani;if(!N)return;const {m4,q,e,v,s}=N;let bi=0
   else{if(a.sleep){a.gait=Math.max(0,a.gait-dt*4);a.headT=a.sp==="dog"?.35:0}
    else if(a.state===1){const dx=a.tx-a.x,dz=a.tz-a.z,d=Math.hypot(dx,dz);
     if(d<.3){a.state=0;a.timer=S.pause[0]+N.R()*S.pause[1]}
-    else{const h=Math.atan2(dz,dx);let dy=h-a.hd;dy=Math.atan2(Math.sin(dy),Math.cos(dy));a.hd+=Math.max(-dt*S.turn*1.6,Math.min(dt*S.turn*1.6,dy));const sp=S.sp*(Math.abs(dy)>1.1?.3:1)*(a.sc||1);a.x+=Math.cos(a.hd)*sp*dt;a.z+=Math.sin(a.hd)*sp*dt;a.ph+=dt*sp/S.st*6.283}
+    else{const h=Math.atan2(dz,dx);let dy=h-a.hd;dy=Math.atan2(Math.sin(dy),Math.cos(dy));a.hd+=Math.max(-dt*S.turn*1.6,Math.min(dt*S.turn*1.6,dy));const sp=(S.glb?GSP[a.sp].sp:S.sp)*(Math.abs(dy)>1.1?.3:1)*(a.sc||1)*(a.obj||!S.glb?1:0);a.spd=sp;a.x+=Math.cos(a.hd)*sp*dt;a.z+=Math.sin(a.hd)*sp*dt;a.ph+=dt*sp/(S.st||1)*6.283}
     a.gait+=(1-a.gait)*Math.min(1,dt*5);a.headT=0}
    else{a.timer-=dt;a.gait+=(0-a.gait)*Math.min(1,dt*5);
     a.headT=S.peck?(Math.sin(t*7+a.seed)>.25?1.15:.15):S.graze?(Math.sin(t*.35+a.seed)>.6?0:S.graze):0;
     if(a.timer<=0){const p=a.pick();if(p){a.tx=p[0];a.tz=p[1];a.state=1}else a.timer=2}}
    a.head+=(a.headT-a.head)*Math.min(1,dt*(S.peck?14:2.5));
    a.y=a.swimY!=null?a.swimY+Math.sin(t*2+a.seed)*.008:a.wade?.06:hgt(a.x,a.z);if(a.y<-.4&&a.swimY==null)a.y=Math.max(a.y,-.5)}
-  e.set(a.roll||0,-a.hd,0,"YXZ");q.setFromEuler(e);v.set(a.x,a.y,a.z);s.setScalar(a.sc||1);m4.compose(v,q,s);a.im.setMatrixAt(a.idx,m4);a.im.geometry.attributes.aAnim.setXYZW(a.idx,a.ph,a.gait,a.head,a.flap||0);
+  if(a.im){e.set(a.roll||0,-a.hd,0,"YXZ");q.setFromEuler(e);v.set(a.x,a.y,a.z);s.setScalar(a.sc||1);m4.compose(v,q,s);a.im.setMatrixAt(a.idx,m4);a.im.geometry.attributes.aAnim.setXYZW(a.idx,a.ph,a.gait,a.head,a.flap||0)}
+  else if(a.obj){a.obj.position.set(a.x,a.y,a.z);a.obj.rotation.y=-a.hd;const walking=a.state===1&&!a.sleep;glbAct(a,walking?"walk":(S.graze&&a.headT>.3)?"eat":"idle",dt);
+   if(a.acts.walk)a.acts.walk.timeScale=Math.max(.35,(a.spd||.5)/(.8*a.tp.len*(a.sc||1)/a.tp.dur));const far=V3.cam.position.distanceTo(a.obj.position)>140;a.acc=(a.acc||0)+dt;if(!far||a.acc>.12){a.mx.update(a.acc);a.acc=0}}
   if(!a.fly&&S.sz[0]>0){const k=a.sc||1;v.set(a.x,a.y+.04,a.z);e.set(-Math.PI/2,0,-a.hd,"XYZ");q.setFromEuler(e);s.set(S.sz[0]*k,S.sz[1]*k,1);m4.compose(v,q,s);N.blob.setMatrixAt(bi++,m4)}}
  N.blob.count=bi;N.blob.instanceMatrix.needsUpdate=true;for(const im of N.meshes){im.instanceMatrix.needsUpdate=true;im.geometry.attributes.aAnim.needsUpdate=true}
  if(V3.follow){const a=V3.follow;V3.goal=null;V3.tgt.lerp(v.set(a.x,a.y+(a.fly?0:.8),a.z),Math.min(1,dt*3))}}
@@ -748,8 +770,8 @@ function init(){const hd=v3HD(),r=new T.WebGLRenderer({antialias:!(hd&&PP&&PP.Ef
 function size(){if(!V3)return;const el=V3.r.domElement.parentElement;if(!el)return;const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;V3.r.setSize(w,h,false);V3.cam.aspect=w/h;V3.cam.updateProjectionMatrix();if(V3.cp){V3.cp.setPixelRatio(V3.r.getPixelRatio());V3.cp.setSize(w,h)}}
 function pick(e){const c=V3.r.domElement,b=c.getBoundingClientRect(),m=new T.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),rc=new T.Raycaster();rc.setFromCamera(m,V3.cam);
  const tg=(V3.vil?V3.vil.children:[]).concat(V3.era?V3.era.children:[]),hit=rc.intersectObjects(tg,true).find(h=>{let o=h.object;while(o&&!o.userData.bid&&!o.userData.era)o=o.parent;return o});
- if(V3.ani){rc.params.Mesh={threshold:0};let ah=null;for(const im of V3.ani.meshes){im.boundingSphere=null;const h=rc.intersectObject(im,false)[0];if(h&&(!ah||h.distance<ah.distance))ah=h}
-  if(ah&&(!hit||ah.distance<hit.distance+1.5)){const sp=ah.object.userData.sp,key=sp==="duckF"?"duckM":sp==="craneF"?"crane":sp,a=V3.ani.A.find(x=>x.im===ah.object&&x.idx===ah.instanceId);if(a){V3.follow=a;V3.rad=Math.min(V3.rad,a.fly?60:22)}
+ if(V3.ani){let ah=null,best=1e9;const pv=new T.Vector3();for(const a of V3.ani.A){const S=ASP[a.sp],r=Math.max(.45,(S.sz[0]||1.2)*.55*(a.sc||1));pv.set(a.x,a.y+r*.8,a.z);const d=rc.ray.distanceToPoint(pv),t=pv.distanceTo(rc.ray.origin);if(d<r&&t<best){best=t;ah=a}}
+  if(ah&&(!hit||best<hit.distance+1.5)){const sp=ah.sp,key=sp==="duckF"?"duckM":sp==="craneF"?"crane":sp,a=ah;if(a){V3.follow=a;V3.rad=Math.min(V3.rad,a.fly?60:22)}
    const s=cur();if(s.v==="village"){s.ani=key;try{sfx("next")}catch(x){}try{syToast(ASP[key].ko+" · "+ASP[key].fr+" · "+ASP[key].en)}catch(x){}s.keepScroll=true;render();s.keepScroll=false}return}}
  if(!hit)return;let o=hit.object;while(!o.userData.bid&&!o.userData.era)o=o.parent;V3.follow=null;
  const s=cur();if(s.v!=="village")return;if(o.userData.era)s.era=o.userData.era;else{s.sel=o.userData.bid;s.era=null}try{sfx("next")}catch(x){}s.keepScroll=true;render();s.keepScroll=false;
@@ -770,7 +792,7 @@ function build(sel){const s=sea(),esig=scn();
   const rv=V3.land.userData.river;if(rv&&rv.material.uniforms&&rv.material.uniforms.sunDirection)rv.material.uniforms.sunDirection.value.copy(sv);
   V3.r.toneMappingExposure=s.exp*(V3.sky.userData.sky?.52:1);if(V3.envRT){V3.envRT.dispose();V3.envRT=null}V3.sc.environment=null;V3.hemi.intensity=s.hemi[2];
   if(V3.sky.userData.sky){const ps=new T.PMREMGenerator(V3.r),tmp=new T.Scene();tmp.add(V3.sky.userData.sky.clone());V3.envRT=ps.fromScene(tmp,0,1,9000);ps.dispose();V3.sc.environment=V3.envRT.texture;V3.sc.environmentIntensity=.65;V3.hemi.intensity=s.hemi[2]*.35}
-  if(V3.ani){V3.sc.remove(V3.ani.G);disposeTree(V3.ani.G)}V3.follow=null;V3.ani=aniBuild();V3.sc.add(V3.ani.G);
+  if(V3.ani){V3.sc.remove(V3.ani.G);disposeTree(V3.ani.G)}V3.follow=null;V3.ani=aniBuild();V3.sc.add(V3.ani.G);V3.ani.pend=1;
   if(V3.bloom){V3.bloom.strength=s.night?.5:.08;V3.bloom.threshold=s.night?.8:1.3;V3.bloom.radius=s.night?.6:.3}
   if(!V3.birds.length)for(let i=0;i<2;i++){const b=magpie();b.userData.ph=i*Math.PI;V3.birds.push(b);V3.sc.add(b)}}
  const esig2=esig+Object.keys((S.voy&&S.voy.st)||{}).sort().join("");if(V3.erasig!==esig2){if(V3.era){V3.sc.remove(V3.era);disposeTree(V3.era)}V3.era=eras();V3.sc.add(V3.era);V3.erasig=esig2;refreshNoAO();V3.r.shadowMap.needsUpdate=true}
@@ -818,7 +840,7 @@ function v3dImport(){const hd=v3HD();if(V3mods&&V3modHD===hd)return V3mods;V3mod
   .then(([m,k,pp])=>{T=m;SKY=k&&k.Sky;PP=pp;return true}).catch(e=>{V3mods=null;throw e})}
 // quelques secondes après l'ouverture du site, si le village a déjà été visité : on charge three.js et on prépare textures, plan et relief
 function v3dPreload(){try{if(V3||!localStorage.getItem("hgn-v3seen")||!v3dOn())return}catch(e){return}
- v3dImport().then(()=>{const q=[()=>tex(),()=>plan(),()=>padCells(plan()),()=>heights(v3HD()?300:210),()=>vgMask(),()=>occ(),()=>["broad","needle"].forEach(leafTex)];
+ v3dImport().then(()=>{const q=[()=>tex(),()=>plan(),()=>padCells(plan()),()=>heights(v3HD()?300:210),()=>vgMask(),()=>occ(),()=>["broad","needle"].forEach(leafTex),()=>glbMods().then(()=>["Tiger","Bear","Wolf","Deer","ShibaInu","Cow","Horse","Fox","Stag"].forEach(glbGet)).catch(()=>{})];
   const step=()=>{const f=q.shift();if(!f||V3)return;try{f()}catch(e){console.warn(e)}idle(step)};idle(step)}).catch(()=>{})}
 setTimeout(()=>idle(v3dPreload),2500);
 function firstFrame(){const c=V3.cam,sp=Math.sin(V3.ph);c.position.set(V3.tgt.x+V3.rad*sp*Math.sin(V3.th),V3.tgt.y+V3.rad*Math.cos(V3.ph),V3.tgt.z+V3.rad*sp*Math.cos(V3.th));c.lookAt(V3.tgt);c.updateMatrixWorld()}
@@ -829,7 +851,9 @@ function v3dMount(el,sel){if(!el)return;try{localStorage.setItem("hgn-v3seen","1
  V3load.then(()=>{if(!V3||!el.isConnected)return;
   if(!el.querySelector(".v3ui"))el.insertAdjacentHTML("beforeend",`<div class="v3ui"><button data-v3z="-1" aria-label="Zoomer">＋</button><button data-v3z="1" aria-label="Dézoomer">－</button><button data-v3z="0" aria-label="Recentrer">⟲</button><button data-v3q="1" aria-label="Qualité" class="v3q">${V3.hd?"HD":"SD"}</button></div><div class="v3title"><b class="ko">까치 마을</b><span>${typeof villageLv==="function"?"Nv "+villageLv():""}</span></div>`);
   if(V3.r.domElement.parentElement!==el){el.prepend(V3.r.domElement);V3.ro.disconnect();V3.ro.observe(el)}size();
-  const finish=()=>{if(V3.prof&&V3.t0m){V3.prof.ready=Math.round(performance.now()-V3.t0m);V3.t0m=0}const ap=document.querySelector(".anipanel");if(ap)ap.innerHTML=aniPanel(cur());el.querySelectorAll(".v3dload").forEach(x=>{x.classList.add("out");setTimeout(()=>x.remove(),400)});if(!V3.running){V3.running=true;V3.tl=performance.now();loop()}};
+  const finish=()=>{if(V3.prof&&V3.t0m){V3.prof.ready=Math.round(performance.now()-V3.t0m);V3.t0m=0}
+   // vrais animaux (modèles animés) : chargés une fois le village affiché, pour ne pas ralentir l'ouverture
+   if(V3.ani&&V3.ani.pend){const N=V3.ani;N.pend=0;setTimeout(()=>{if(V3&&V3.ani===N)glbSpawn(N)},80)}const ap=document.querySelector(".anipanel");if(ap)ap.innerHTML=aniPanel(cur());el.querySelectorAll(".v3dload").forEach(x=>{x.classList.add("out");setTimeout(()=>x.remove(),400)});if(!V3.running){V3.running=true;V3.tl=performance.now();loop()}};
   const go=()=>{if(!V3||!el.isConnected)return;V3.busy=1;let changed=false;
    try{const tb=performance.now(),before=V3.esig+"|"+V3.sig+"|"+V3.erasig;build(sel);changed=before!==V3.esig+"|"+V3.sig+"|"+V3.erasig;PF("build total",tb);const s=cur();if(s.era&&s.era!==V3.focused){focusEra(s.era);V3.focused=s.era}else if(!s.era)V3.focused=null}
    catch(e){console.error(e);V3.busy=0;V3FAIL=true;render();return}
@@ -850,5 +874,5 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ani]");if(!b)return;e.stopPropagation();const s=cur(),k=b.dataset.ani||null;s.ani=k;
  if(k){const ok=aniFollow(k);try{syToast(ASP[k].ko+" · "+ASP[k].fr+" · "+ASP[k].en+(ok?"":" · 💤"))}catch(x){}const v=document.getElementById("v3d");if(ok&&v&&innerWidth<1100)v.scrollIntoView({behavior:"smooth",block:"center"})}else if(V3)V3.follow=null;
  s.keepScroll=true;render();s.keepScroll=false},true);
-window.eraPanel=eraPanel;window.v3dOn=v3dOn;window.v3dMount=v3dMount;window.webglOK=webglOK;window.v3dState=()=>V3;
+window.eraPanel=eraPanel;window.v3dOn=v3dOn;window.v3dMount=v3dMount;window.webglOK=webglOK;window.v3dState=()=>V3;window.v3dDbg=()=>({GSP,GTPL,glbTpl,GSU,T});
 })();

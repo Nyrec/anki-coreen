@@ -159,17 +159,17 @@ function tone(f,t0,dur,o){const a=ac();if(!a)return;o=o||{};const t=a.currentTim
   osc.type=o.type||"sine";osc.frequency.setValueAtTime(f,t);if(o.to)osc.frequency.exponentialRampToValueAtTime(o.to,t+dur);
   const v=(o.v||.12)*(S.cfg.sfxv||1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(o.a||.008));g.gain.exponentialRampToValueAtTime(.0008,t+dur);
   osc.connect(g).connect(a.destination);osc.start(t);osc.stop(t+dur+.02)}
-const SFX={
-  tap:()=>tone(1200,0,.045,{type:"triangle",v:.05,to:900}),
-  ok:()=>{tone(880,0,.12,{type:"triangle",v:.11});tone(1318,.075,.22,{type:"triangle",v:.11})},
-  no:()=>{tone(220,0,.16,{type:"sine",v:.12,to:170});tone(196,.09,.2,{type:"sine",v:.08,to:150})},
-  combo:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,i*.06,.16,{type:"triangle",v:.09})),
-  step:()=>{[523,659,784].forEach((f,i)=>tone(f,i*.09,.25,{type:"triangle",v:.11}));tone(1046,.27,.45,{type:"sine",v:.1})},
-  fanfare:()=>{[[523,0],[523,.12],[523,.24],[659,.36],[784,.6],[659,.78],[784,.9],[1046,1.08]].forEach(([f,d],i)=>tone(f,d,i===7?.7:.16,{type:"square",v:.045}));[262,392,523].forEach(f=>tone(f,1.08,.8,{type:"triangle",v:.07}))},
-  streak:()=>{tone(300,0,.35,{type:"sawtooth",v:.035,to:1400});tone(1568,.3,.4,{type:"triangle",v:.1})},
-  chirp:()=>{tone(2400,0,.07,{v:.08,to:3400});tone(2600,.09,.06,{v:.07,to:3800});tone(2200,.18,.1,{v:.06,to:3200})},
-  rec:()=>tone(660,0,.08,{type:"sine",v:.08}),
-  next:()=>{tone(523,0,.08,{type:"triangle",v:.07});tone(784,.06,.12,{type:"triangle",v:.07})}};
+const SFX={  // secours si les échantillons ne se chargent pas : notes médium, sinusoïdes douces (24 déc. : plus de sons stridents)
+  tap:()=>tone(300,0,.05,{type:"sine",v:.05,to:260}),
+  ok:()=>{tone(523,0,.16,{v:.08,a:.01});tone(659,.075,.28,{v:.08,a:.01})},
+  no:()=>{tone(220,0,.16,{type:"sine",v:.1,to:170});tone(196,.09,.2,{type:"sine",v:.07,to:150})},
+  combo:()=>[523,659,784].forEach((f,i)=>tone(f,i*.065,.22,{v:.07,a:.01})),
+  step:()=>{[392,440,523].forEach((f,i)=>tone(f,i*.09,.3,{v:.08,a:.01}));tone(523,.27,.6,{v:.06,a:.02})},
+  fanfare:()=>{[262,330,392,523].forEach((f,i)=>tone(f,i*.11,.35,{v:.07,a:.01}));[262,330,392].forEach(f=>tone(f,.45,.9,{v:.05,a:.03}))},
+  streak:()=>{tone(220,0,.35,{v:.04,to:520,a:.05});tone(659,.3,.5,{v:.07,a:.02})},
+  chirp:()=>{tone(1700,0,.08,{v:.05,to:2400});tone(1900,.1,.07,{v:.04,to:2600});tone(2400,.2,.11,{v:.04,to:1700})},
+  rec:()=>tone(440,0,.1,{v:.06}),
+  next:()=>{tone(392,0,.1,{v:.05});tone(523,.06,.14,{v:.05})}};
 // Vrais échantillons (gayageum, marimba, cloches, bois, gazouillis) générés par site/sfx_gen.py ; les bips ci-dessus ne servent que de secours.
 const SFXBUF={};let sfxLoading=null;
 function sfxLoad(){const a=ac();if(!a||sfxLoading||typeof SFXDATA==="undefined")return sfxLoading;

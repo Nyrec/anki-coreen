@@ -166,6 +166,38 @@ SOFT = {'ok': (4200, .5), 'no': (3500, .42), 'next': (3800, .36), 'rec': (3500, 
 for k, (fc, pk) in SOFT.items():
     x, peak, wet = S[k]; S[k] = (lp(x, fc), pk, wet)
 
+# 24 déc. : sons de réussite et de récompense refaits (« stridents et horribles ») : registre médium,
+# partiels harmoniques seulement (plus de cloches métalliques aiguës), attaque feutrée, rien au-dessus de ~2,5–3 kHz, moins forts.
+def kal(f, dur=.7, v=1.):
+    """Lamelle douce (kalimba feutrée) : fondamentale + harmoniques faibles + un peu de corps grave."""
+    t = np.arange(N(dur)) / SR
+    s = (np.sin(2*np.pi*f*t) * np.exp(-t/.2) + .14*np.sin(2*np.pi*2*f*t) * np.exp(-t/.07)
+         + .04*np.sin(2*np.pi*3*f*t) * np.exp(-t/.035) + .25*np.sin(2*np.pi*.5*f*t) * np.exp(-t/.11))
+    return s * (1 - np.exp(-t/.005)) * v
+def glass(f, dur=1.4, v=1.):
+    """Bol chantant doux : partiels harmoniques, léger battement, attaque lente."""
+    t = np.arange(N(dur)) / SR
+    s = sum(a*np.sin(2*np.pi*f*r*t + ph) * np.exp(-t/d) for r, a, d, ph in [(1, 1, .5, 0), (1.004, .45, .45, 1.3), (2, .16, .22, .4), (3, .04, .1, 2.)])
+    return s * (1 - np.exp(-t/.014)) * v
+def soft(x, fc): return lp(lp(x, fc), fc * 1.25)
+def swish(dur=.5, v=1.):
+    return lp(whoosh(dur, v), 1500, 2)
+S['ok'] = (soft(song([(0, kal(hz('C5'), .5, .85)), (.075, kal(hz('E5'), .7, 1.))], .9), 2500), .4, .12)
+S['combo'] = (soft(song([(i * .065, kal(hz(n), .6, .85)) for i, n in enumerate(['C5', 'E5', 'G5'])] + [(.2, glass(hz('C5'), 1.3, .35))], 1.5), 2700), .45, .16)
+S['coin'] = (soft(song([(0, glass(hz('E5'), .9, .75)), (.085, glass(hz('A5'), 1.0, .9)), (.085, kal(hz('A4'), .4, .35))], 1.1), 2600), .34, .14)
+S['buy'] = (soft(song([(i * .065, kal(hz(n), .5, .8)) for i, n in enumerate(['G4', 'C5', 'E5'])] + [(.2, glass(hz('E5'), 1.1, .55)), (.2, pluck(hz('C3'), 1.2, .6, .3, bend=False))], 1.6), 2700), .44, .16)
+S['step'] = (soft(song([(i * .09, pluck(hz(n), 1.3, .85, .4, bend=(i == 3))) for i, n in enumerate(['G3', 'A3', 'C4', 'E4'])] + [(.36, glass(hz('C5'), 1.6, .45))], 2.1), 2900), .52, .2)
+run = ['C3', 'D3', 'E3', 'G3', 'A3', 'C4', 'D4', 'E4', 'G4', 'A4', 'C5']
+fan = [(i * .075, pluck(hz(n), 1.2, .7, .4, bend=False)) for i, n in enumerate(run)]
+fan += [(.85, glass(hz(n), 2.2, .45)) for n in ['C4', 'E4', 'G4', 'C5']]
+fan += [(.85, pluck(hz('C2'), 2.0, .8, .25, bend=True))]
+S['fanfare'] = (soft(song(fan, 3.2), 3000), .56, .22)
+S['streak'] = (soft(song([(0, swish(.5, .45)), (.42, glass(hz('E5'), 1.4, .8)), (.42, kal(hz('E5'), .5, .45))], 1.9), 2700), .44, .18)
+S['next'] = (soft(song([(0, kal(hz('G4'), .4, .7)), (.06, kal(hz('C5'), .5, .7))], .7), 2300), .3, .1)
+S['rec'] = (soft(song([(0, kal(hz('A4'), .35, .6))], .45), 2300), .28, .06)
+ch = [(0, chirp_note(1700, 2400, .08)), (.11, chirp_note(1900, 2600, .075)), (.23, chirp_note(2500, 1700, .12, .9)), (.4, chirp_note(1900, 2300, .06, .6))]
+S['chirp'] = (soft(song(ch, .58), 3200), .26, .06)
+
 out = []
 os.makedirs('/tmp/sfx', exist_ok=True)
 for k, (x, peak, wet) in S.items():
