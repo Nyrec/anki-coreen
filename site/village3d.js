@@ -762,17 +762,28 @@ function glbTpl(key){if(GTPL[key])return GTPL[key];const G=GSP[key];return GTPL[
  root.updateMatrixWorld(true);const wf=TX?TXW.wf.clone():fwd.clone().transformDirection(sm.matrixWorld),box=TX?TXW.box.clone():new T.Box3().setFromObject(sm),bs=box.getSize(new T.Vector3()),wl=Math.abs(wf.x)>Math.abs(wf.z)?bs.x:bs.z;
  const scale=G.len/(TX&&meta.lenWalk?meta.lenWalk:wl),yaw=Math.atan2(wf.z,wf.x),wk=g.animations.find(c=>c.name==="Walk"),dur=wk?wk.duration:1;
  // pas : amplitude avant/arrière d'une cible de patte avant pendant la marche (animation sur place) → vitesse qui ne fait pas glisser les pieds
- let vnat=0;if(TX&&meta.walkSpeed)vnat=meta.walkSpeed*scale;else if(wk){const tr=wk.tracks.find(t=>/^IKFrontLeg/.test(t.name)&&/position$/.test(t.name));if(tr){let lo=1e9,hi=-1e9;for(let i=0;i<tr.values.length;i+=3){const d=tr.values[i]*fwd.x+tr.values[i+1]*fwd.y+tr.values[i+2]*fwd.z;lo=Math.min(lo,d);hi=Math.max(hi,d)}
+ let vnat=0;if(TX&&wk){const gs=meta.walkSpeed>0?meta.walkSpeed:gaitSpeed(root,wk,TXW.wf,TXW.box,base);vnat=gs*scale}else if(wk){const tr=wk.tracks.find(t=>/^IKFrontLeg/.test(t.name)&&/position$/.test(t.name));if(tr){let lo=1e9,hi=-1e9;for(let i=0;i<tr.values.length;i+=3){const d=tr.values[i]*fwd.x+tr.values[i+1]*fwd.y+tr.values[i+2]*fwd.z;lo=Math.min(lo,d);hi=Math.max(hi,d)}
   vnat=(hi-lo)*new T.Vector3().setFromMatrixScale(sm.matrixWorld).x*scale/(.6*dur)}}
  // fourrure : couches de poils (vues de près seulement), longueur réelle en mètres convertie dans l'espace du modèle
  if(G.fur&&!/noshell/.test(DBG)){const ws=new T.Vector3().setFromMatrixScale(TX?TXW.G2W:sm.matrixWorld).x*scale,K=Math.min(V3.hd?8:5,Math.floor(60000/(I.length/3)));for(let i=1;i<=K;i++){
   const shm=new T.SkinnedMesh(geo,coatPatch(noAO(M(G.tint?new T.Color(...G.tint):0xffffff,Object.assign(mopt(),{roughness:.95}))),kind,X2,{H:G.fur/ws,t:i/K,den:ws/.0075}));shm.userData.shell=i;
   shm.position.copy(sm.position);shm.quaternion.copy(sm.quaternion);shm.scale.copy(sm.scale);sm.parent.add(shm);shm.bind(sk,base.bindMatrix);shm.frustumCulled=false;shm.castShadow=false;shm.receiveShadow=false}}
- return {root,clips:g.animations,scale,yaw,y0:-(TX&&meta.minY!=null?meta.minY:box.min.y)*scale,dur,len:G.len,vnat}})}
+ return {root,clips:g.animations,scale,yaw,y0:-(TX&&meta.minY!=null?meta.minY:box.min.y)*scale,dur,len:G.len,vnat,vwalk:vnat>0?vnat*(G.ts||1):G.sp}})}
+// pendant l'appui, un pied posé recule (dans le repère de l'animal) exactement à la vitesse où le corps doit avancer pour qu'il ne glisse pas
+function gaitSpeed(root,clip,wf,box,sm){const v=new T.Vector3(),bones=[];root.traverse(o=>{if(o.isBone)bones.push(o)});if(!bones.length)return 0;
+ const wb=new Set();if(sm){const A=sm.geometry.attributes,sk=sm.skeleton.bones,w=new Float32Array(sk.length);for(let i=0;i<A.position.count;i++)for(let k=0;k<4;k++)w[A.skinIndex.getComponent(i,k)]+=A.skinWeight.getComponent(i,k);sk.forEach((b,i)=>{if(w[i]>.5)wb.add(b.name)})}
+ const save=bones.map(b=>[b.position.clone(),b.quaternion.clone(),b.scale.clone()]);root.updateMatrixWorld(true);const c=box.getCenter(new T.Vector3()),sd=new T.Vector3(-wf.z,0,wf.x),q={};
+ const ok=b=>/toe|foot|hoof|claw|paw|digit|finger|hand/i.test(b.name)&&!/nub|end|ik|target|pole|prop/i.test(b.name)&&(!wb.size||wb.has(b.name));let cand=bones.filter(ok);if(cand.length<4)cand=bones.filter(b=>!/nub|end|ik|target|pole|prop|root/i.test(b.name));
+ for(const b of cand){b.getWorldPosition(v);const f=v.clone().sub(c),k=(f.dot(wf)>0?"F":"B")+(f.dot(sd)>0?"L":"R");if(Math.abs(f.dot(sd))<.02*(box.max.x-box.min.x+box.max.z-box.min.z))continue;if(!q[k]||v.y<q[k].y)q[k]={b,y:v.y}}
+ const feet=Object.values(q).map(o=>o.b),mx=new T.AnimationMixer(root),ac=mx.clipAction(clip);ac.play();const n=Math.max(60,Math.round(clip.duration*60)),dt=clip.duration/n,rec=feet.map(()=>[]);
+ for(let i=0;i<=n;i++){mx.setTime(i*dt);root.updateMatrixWorld(true);feet.forEach((b,k)=>{b.getWorldPosition(v);rec[k].push([v.dot(wf),v.y])})}
+ ac.stop();mx.uncacheRoot(root);bones.forEach((b,i)=>{b.position.copy(save[i][0]);b.quaternion.copy(save[i][1]);b.scale.copy(save[i][2])});root.updateMatrixWorld(true);
+ const vs=[];for(const r of rec){const lo=Math.min(...r.map(x=>x[1])),hi=Math.max(...r.map(x=>x[1])),th=lo+Math.max(.06*(hi-lo),1e-4);for(let i=1;i<r.length;i++)if(r[i][1]<th&&r[i-1][1]<th)vs.push(-(r[i][0]-r[i-1][0])/dt)}
+ if(vs.length<4)return 0;vs.sort((x,y)=>x-y);const a=Math.floor(vs.length*.2),b2=Math.ceil(vs.length*.8),m=vs.slice(a,b2);return m.reduce((s2,x)=>s2+x,0)/m.length}
 function glbSpawn(N){const want={};N.A.forEach(a=>{if(GSP[a.sp])(want[a.sp]=want[a.sp]||[]).push(a)});
  for(const k in want)glbTpl(k).then(tp=>{if(!V3||V3.ani!==N)return;for(const a of want[k]){const inner=GSU.clone(tp.root),hold=new T.Group();inner.rotation.y=tp.yaw;inner.scale.setScalar(tp.scale*(a.sc||1));inner.position.y=tp.y0*(a.sc||1);hold.add(inner);
    a.shells=[];hold.traverse(o=>{if(o.isSkinnedMesh){o.frustumCulled=false;if(o.userData.shell)a.shells.push(o);if(a.tint){const om=o.material;o.material=om.clone();o.material.onBeforeCompile=om.onBeforeCompile;o.material.customProgramCacheKey=om.customProgramCacheKey;o.material.color.setRGB(...a.tint)}}});
-   const mx=new T.AnimationMixer(inner),cl=n=>tp.clips.find(c=>c.name===n),acts={};for(const [k2,n] of [["walk","Walk"],["idle","Idle"],["eat","Eating"]]){const c=cl(n);if(c)acts[k2]=mx.clipAction(c)}
+   const mx=new T.AnimationMixer(inner),cl=n=>tp.clips.find(c=>c.name===n),acts={};for(const [k2,n] of [["walk","Walk"],["idle","Idle"],["idle2","Idle2"],["idle3","Idle3"],["eat","Eating"]]){const c=cl(n);if(c)acts[k2]=mx.clipAction(c)}
    for(const k2 in acts){acts[k2].play();acts[k2].setEffectiveWeight(k2==="idle"?1:0)}a.mx=mx;a.acts=acts;a.cur="idle";a.tp=tp;mx.update(Math.random()*2);a.hold=hold}
   // shaders compilés avant l'apparition (pas d'à-coup), puis on les montre
   const grp=new T.Group();want[k].forEach(a=>{a.hold.position.set(a.x,a.y||0,a.z);grp.add(a.hold)});
@@ -795,6 +806,43 @@ function pshAdd(a,N){let base=null;a.hold.traverse(o=>{if(o.isSkinnedMesh&&o.use
   S.set(dot-L.x*n.x,-L.x*n.y,-L.x*n.z,-L.x*d, -L.y*n.x,dot-L.y*n.y,-L.y*n.z,-L.y*d, -L.z*n.x,-L.z*n.y,dot-L.z*n.z,-L.z*d, 0,0,0,dot);
   m.matrixWorld.multiplyMatrices(S,base.matrixWorld);m.bindMatrixInverse.copy(base.bindMatrixInverse)};
  a.psh=m;N.G.add(m)}
+function aniObs(){if(V3.aobs)return V3.aobs;const O=camObs(),G=new Map(),cs=6,put=(x,z,r)=>{const k=Math.floor(x/cs)+","+Math.floor(z/cs);let L=G.get(k);if(!L)G.set(k,L=[]);L.push(x,z,r)};
+ const S=O.S;for(let i=0;i<S.length;i+=4){const x=S[i],y=S[i+1],z=S[i+2],r=S[i+3],h=hgtR(x,z);if(y-h>r*.6)put(x,z,.5);else if(r<4)put(x,z,r*.75)}
+ const C=O.C;for(let i=0;i<C.length;i+=4)put(C[i],C[i+1],C[i+2]);return V3.aobs={G,cs}}
+function obsNear(x,z,R,cb){const A=aniObs(),cs=A.cs,i0=Math.floor((x-R)/cs),i1=Math.floor((x+R)/cs),j0=Math.floor((z-R)/cs),j1=Math.floor((z+R)/cs);for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const L=A.G.get(i+","+j);if(L)for(let k=0;k<L.length;k+=3)cb(L[k],L[k+1],L[k+2])}}
+function freeSpot(x,z,m){let ok=true;obsNear(x,z,m+5,(ox,oz,r)=>{if(Math.hypot(ox-x,oz-z)<r+m)ok=false});return ok}
+// la tête part dans le virage avant le corps (anticipation), en douceur ; ajouté par-dessus l'animation
+let HLQ=null;
+function headLook(a,dt){if(!HLQ)HLQ={u:new T.Vector3(0,1,0),d:new T.Quaternion(),p:new T.Quaternion()};if(!a.hb){const L=[];a.hold.traverse(o=>{if(o.isBone&&/neck|head/i.test(o.name)&&!/nub|end|jaw|ear|eye|top|bottom|fix|inf|ik/i.test(o.name))L.push(o)});a.hb=L.slice(-4);a.hbq=a.hb.map(()=>new T.Quaternion());a.hbs=a.hb.map(()=>null)}
+ const n=a.hb.length;if(!n)return;const tgt=Math.max(-.5,Math.min(.5,(a.yr||0)*.6));a.la=(a.la||0)+(tgt-(a.la||0))*Math.min(1,dt*3);
+ for(let i=0;i<n;i++){const b=a.hb[i];if(a.hbs[i]&&b.quaternion.equals(a.hbs[i]))b.quaternion.copy(a.hbq[i]);a.hbq[i].copy(b.quaternion)}
+ if(Math.abs(a.la)<.004){a.hbs.fill(null);return}
+ for(let i=0;i<n;i++){const b=a.hb[i];b.parent.getWorldQuaternion(HLQ.p);HLQ.d.setFromAxisAngle(HLQ.u,-a.la/n);b.quaternion.premultiply(HLQ.p.clone().invert().multiply(HLQ.d).multiply(HLQ.p));b.updateMatrixWorld();a.hbs[i]=(a.hbs[i]||new T.Quaternion()).copy(b.quaternion)}}
+function pickIdle(a,R){const ks=["idle","idle2","idle3"].filter(k=>a.acts&&a.acts[k]);if(!ks.length)return "idle";const r=R(),i=r<.5?0:r<.8?1:2;return ks[Math.min(i,ks.length-1)]}
+function glbMove(a,S,dt,t,N){const vw=(a.tp?a.tp.vwalk:GSP[a.sp].sp)*(a.sc||1);
+ if(a.sleep||!a.obj){a.v=0;a.headT=0;return}
+ if(a.state===1){const dx=a.tx-a.x,dz=a.tz-a.z,d=Math.hypot(dx,dz),h=Math.atan2(dz,dx),dy=Math.atan2(Math.sin(h-a.hd),Math.cos(h-a.hd)),v0=a.v||0;
+  // on tourne d'autant plus vite qu'on avance (pas de pivot sur place), en douceur
+  // on contourne ce qui est devant (troncs, rochers, maisons) au lieu de passer au travers
+  const bw=a.tp.len*(a.sc||1)*.28,look=Math.max(1.6,v0*2.4+bw*2.5),ch=Math.cos(a.hd),shd=Math.sin(a.hd);let av=0;
+  obsNear(a.x,a.z,look+4,(ox,oz,r)=>{const ex=ox-a.x,ez=oz-a.z,fa=ex*ch+ez*shd,la=-ex*shd+ez*ch,R=r+bw,dd=Math.hypot(ex,ez);
+   if(dd<R){const k=(R-dd)/(dd||1);a.x-=ex*k;a.z-=ez*k}
+   if(fa<-R*.5||fa>look+R||Math.abs(la)>R+.5)return;av+=(la>=0?-1:1)*(1-Math.max(0,fa)/(look+R))*Math.min(1,(R+.5-Math.abs(la))/(R+.5))*1.5});
+  const dyA=Math.max(-2.5,Math.min(2.5,dy+av));a.wt=(a.wt||0)+dt;
+  const wmax=S.turn*(.35+.65*Math.min(1,v0/vw)),yr=Math.max(-wmax,Math.min(wmax,dyA*1.6));a.yr=(a.yr||0)+(yr-(a.yr||0))*Math.min(1,dt*3);a.hd+=a.yr*dt;
+  // vitesse visée : moins vite dans un virage serré et en arrivant ; accélération ~1,2 s, freinage ~0,8 s
+  const vt=vw*Math.max(.2,1-Math.abs(dy)/2)*Math.min(1,.15+d/(vw*1.8));a.v=v0+Math.max(-dt*vw*1.3,Math.min(dt*vw*.8,vt-v0));
+  a.x+=Math.cos(a.hd)*a.v*dt;a.z+=Math.sin(a.hd)*a.v*dt;a.headT=0;
+  if(d<.4||(d<1.2&&Math.abs(dy)>2.2)||a.wt>30){a.state=0;a.wt=0;a.timer=S.pause[0]+N.R()*S.pause[1];a.idleK=pickIdle(a,N.R)}}
+ else{const v0=a.v||0;a.v=Math.max(0,v0-dt*vw*1.3);if(a.v>0){a.x+=Math.cos(a.hd)*a.v*dt;a.z+=Math.sin(a.hd)*a.v*dt}a.yr=(a.yr||0)*(1-Math.min(1,dt*3));a.hd+=a.yr*dt;
+  a.timer-=dt;a.headT=S.graze?(Math.sin(t*.35+a.seed)>.6?0:S.graze):0;if(a.timer<=0&&a.v<.05){let p=null;for(let i=0;i<6&&!p;i++){const q=a.pick();if(q&&freeSpot(q[0],q[1],a.tp.len*(a.sc||1)*.5))p=q}if(p){a.tx=p[0];a.tz=p[1];a.state=1;a.wt=0}else a.timer=2}}
+ a.spd=a.v}
+// mélange des animations : le poids de la marche suit la vitesse (les pattes ne tournent jamais à vide), les pas sont calés sur la vitesse réelle
+function glbBlend(a,S,dt){const vw=a.tp.vwalk*(a.sc||1),v=a.v||0,x=Math.min(1,Math.max(0,(v-.03*vw)/(.42*vw))),wW=a.sleep?0:x*x*(3-2*x);
+ const rest=(S.graze&&a.headT>.3&&a.acts.eat)?"eat":(a.acts[a.idleK]?a.idleK:"idle"),k=Math.min(1,dt*2.2),rw=a.rw||(a.rw={});
+ let sum=0;for(const n in a.acts){if(n==="walk")continue;const w=rw[n]||0,tw=n===rest?1:0;if(w<.01&&tw===1)a.acts[n].time=0;rw[n]=w+(tw-w)*k;sum+=rw[n]}
+ for(const n in a.acts){if(n==="walk")a.acts[n].setEffectiveWeight(wW);else a.acts[n].setEffectiveWeight((1-wW)*(rw[n]||0)/(sum||1))}
+ if(a.acts.walk)a.acts.walk.timeScale=a.tp.vnat>0?v/(a.tp.vnat*(a.sc||1)):1}
 function glbAct(a,name,dt){if(!a.acts[name])name="idle";const k=Math.min(1,dt*3);for(const n in a.acts){const ac=a.acts[n],w=ac.getEffectiveWeight(),tw=n===name?1:0;ac.setEffectiveWeight(w+(tw-w)*k)}a.cur=name}
 
 function aniMat(map){const m=M(0xffffff,{vertexColors:true,map:map||null,roughness:.82});
@@ -843,7 +891,8 @@ function aniStep(dt,t){const N=V3.ani;if(!N)return;const {m4,q,e,v,s}=N;let bi=0
  for(const a of N.A){const S=ASP[a.sp];
   if(a.fly){const k=a.k,side=k%2?1:-1,back=Math.ceil(k/2)*2.4,ch=Math.cos(lh),shh=Math.sin(lh);a.x=lx-ch*back-shh*side*Math.ceil(k/2)*2;a.z=lz-shh*back+ch*side*Math.ceil(k/2)*2;a.y=42+Math.sin(t*.3+k)*1.5;a.hd=lh;a.roll=.18;
    a.ph=t*2.6+k*.5;a.flap=.75+.15*Math.sin(t*.2+k)}
-  else{if(a.sleep){a.gait=Math.max(0,a.gait-dt*4);a.headT=a.sp==="dog"?.35:0}
+  else{if(S.glb)glbMove(a,S,dt,t,N);
+   else if(a.sleep){a.gait=Math.max(0,a.gait-dt*4);a.headT=a.sp==="dog"?.35:0}
    else if(a.state===1){const dx=a.tx-a.x,dz=a.tz-a.z,d=Math.hypot(dx,dz);
     if(d<.3){a.state=0;a.timer=S.pause[0]+N.R()*S.pause[1]}
     else{const h=Math.atan2(dz,dx);let dy=h-a.hd;dy=Math.atan2(Math.sin(dy),Math.cos(dy));a.hd+=Math.max(-dt*S.turn*1.6,Math.min(dt*S.turn*1.6,dy));const sp=(S.glb?GSP[a.sp].sp:S.sp)*(Math.abs(dy)>1.1?.3:1)*(a.sc||1)*(a.obj||!S.glb?1:0);a.spd=sp;a.x+=Math.cos(a.hd)*sp*dt;a.z+=Math.sin(a.hd)*sp*dt;a.ph+=dt*sp/(S.st||1)*6.283}
@@ -855,8 +904,7 @@ function aniStep(dt,t){const N=V3.ani;if(!N)return;const {m4,q,e,v,s}=N;let bi=0
    a.y=a.swimY!=null?a.swimY+Math.sin(t*2+a.seed)*.008:a.wade?.06:hgtR(a.x,a.z);if(a.y<-.4&&a.swimY==null)a.y=Math.max(a.y,-.5)}
   if(a.im){e.set(a.roll||0,-a.hd,0,"YXZ");q.setFromEuler(e);v.set(a.x,a.y,a.z);s.setScalar(a.sc||1);m4.compose(v,q,s);a.im.setMatrixAt(a.idx,m4);a.im.geometry.attributes.aAnim.setXYZW(a.idx,a.ph,a.gait,a.head,a.flap||0)}
   else if(a.obj){const L=a.tp.len*(a.sc||1),c=Math.cos(a.hd),sn=Math.sin(a.hd),hx=L*.32,wz=L*.12,hf=hgtR(a.x+c*hx,a.z+sn*hx),hb=hgtR(a.x-c*hx,a.z-sn*hx),hl=hgtR(a.x-sn*wz,a.z+c*wz),hr=hgtR(a.x+sn*wz,a.z-c*wz);
-   const gy=Math.max(-.5,Math.min(hf,hb,hl,hr)*.35+(hf+hb+hl+hr)*.1625);a.y=gy;(a.gn||(a.gn=new T.Vector3())).set(-(hf-hb)/(2*hx)*c+(hl-hr)/(2*wz)*sn,1,-(hf-hb)/(2*hx)*sn-(hl-hr)/(2*wz)*c).normalize();(a.gs||(a.gs=a.gn.clone())).lerp(a.gn,Math.min(1,dt*6)).normalize();a.obj.position.set(a.x,gy,a.z);a.obj.rotation.set(-Math.atan2(hl-hr,2*wz)*.7,-a.hd,Math.atan2(hf-hb,2*hx)*.85,"YZX");const walking=a.state===1&&!a.sleep;glbAct(a,walking?"walk":(S.graze&&a.headT>.3)?"eat":"idle",dt);
-   if(a.acts.walk)a.acts.walk.timeScale=Math.max(.35,(a.spd||.5)/(a.tp.vnat>0?a.tp.vnat*(a.sc||1):.8*a.tp.len*(a.sc||1)/a.tp.dur));const cd=V3.cam.position.distanceTo(a.obj.position),far=cd>140,nearF=cd<(V3.hd?42:28);if(a.psh)a.psh.visible=!a.sleep&&cd<75&&!sea().night;if(a.shells&&a.shellOn!==nearF){a.shellOn=nearF;a.shells.forEach(o=>o.visible=nearF)}a.acc=(a.acc||0)+dt;if(!far||a.acc>.12){a.mx.update(a.acc);a.acc=0}}
+   const gy=Math.max(-.5,Math.min(hf,hb,hl,hr)*.35+(hf+hb+hl+hr)*.1625);a.y=gy;(a.gn||(a.gn=new T.Vector3())).set(-(hf-hb)/(2*hx)*c+(hl-hr)/(2*wz)*sn,1,-(hf-hb)/(2*hx)*sn-(hl-hr)/(2*wz)*c).normalize();(a.gs||(a.gs=a.gn.clone())).lerp(a.gn,Math.min(1,dt*6)).normalize();a.obj.position.set(a.x,gy,a.z);a.obj.rotation.set(-Math.atan2(hl-hr,2*wz)*.7,-a.hd,Math.atan2(hf-hb,2*hx)*.85,"YZX");glbBlend(a,S,dt);const cd=V3.cam.position.distanceTo(a.obj.position),far=cd>140,nearF=cd<(V3.hd?42:28);if(a.psh)a.psh.visible=!a.sleep&&cd<75&&!sea().night;if(a.shells&&a.shellOn!==nearF){a.shellOn=nearF;a.shells.forEach(o=>o.visible=nearF)}a.acc=(a.acc||0)+dt;if(!far||a.acc>.12){a.mx.update(a.acc);if(cd<60)headLook(a,a.acc);a.acc=0}}
   if(!a.fly&&S.sz[0]>0){const k=a.sc||1;v.set(a.x,a.y+.06,a.z);e.set(-Math.PI/2,0,-a.hd,"XYZ");q.setFromEuler(e);if(a.gs)q.premultiply(N.qg.setFromUnitVectors(N.up,a.gs));s.set(S.sz[0]*k,S.sz[1]*k,1);m4.compose(v,q,s);N.blob.setMatrixAt(bi++,m4)}}
  {const U=aniU().value;let n=0;for(const a of N.A)if(a.obj&&n<24)U[n++].set(a.x,a.z,Math.max(.8,a.tp.len*(a.sc||1)*.62),0);for(;n<24;n++)U[n].z=0}
  if(PSH.m)PSH.m.opacity=.34*Math.min(1,V3.sun.intensity/2.6);
@@ -926,7 +974,7 @@ function refreshNoAO(){const L=[],sp=[];V3.sc.traverse(o=>{if(o===V3.sc)return;i
 function smokeFrom(G){G.updateMatrixWorld(true);const out=[];G.traverse(o=>{if(o.userData.smoke)out.push(o.getWorldPosition(new T.Vector3()))});return out}
 function setSmoke(){V3.smoke.forEach(p=>V3.sc.remove(p.sp));V3.smoke=[];const s=sea(),srcs=(V3.smokeL||[]).filter((_,i)=>i%2===0).concat(V3.smokeV||[]);if(!srcs.length)return;const base=new T.SpriteMaterial({map:tex().soft,color:s.night?0x9aa3b5:0xe9ecef,transparent:true,opacity:.5,depthWrite:false});
  for(const wp of srcs)for(let k=0;k<6;k++){const sp=new T.Sprite(base.clone());sp.position.copy(wp);V3.sc.add(sp);V3.smoke.push({sp,o:wp.clone(),t:k/6})}}
-function build(sel){const s=sea(),esig=scn();V3.obs=null;
+function build(sel){const s=sea(),esig=scn();V3.obs=null;V3.aobs=null;
  if(V3.esig!==esig){const ov=V3.land&&V3.land.userData.river;if(ov&&ov.dispose&&ov.material.uniforms)try{ov.dispose()}catch(x){}
   for(const k of ["land","sky","pt"])if(V3[k]){V3.sc.remove(V3[k]);disposeTree(V3[k])}
   for(const k in MC){if(/^(snow|roof|paper|lan|glass|pad|dike|path|riverW|pondW|leaf|mound|thatch|thS|plotP|grass|flower|yard|hay|chili)/.test(k)){delete MC[k]}}
@@ -1019,5 +1067,5 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ani]");if(!b)return;e.stopPropagation();const s=cur(),k=b.dataset.ani||null;s.ani=k;
  if(k){const ok=aniFollow(k);try{syToast(ASP[k].ko+" · "+ASP[k].fr+" · "+ASP[k].en+(ok?"":" · 💤"))}catch(x){}const v=document.getElementById("v3d");if(ok&&v&&innerWidth<1100)v.scrollIntoView({behavior:"smooth",block:"center"})}else if(V3)V3.follow=null;
  s.keepScroll=true;render();s.keepScroll=false},true);
-window.eraPanel=eraPanel;window.v3dOn=v3dOn;window.v3dMount=v3dMount;window.webglOK=webglOK;window.v3dState=()=>V3;window.v3dFollow=sp=>aniFollow(sp);window.v3dDbg=()=>({GSP,GTPL,glbTpl,GSU,T,hgt,hgtR,terGrid});
+window.eraPanel=eraPanel;window.v3dOn=v3dOn;window.v3dMount=v3dMount;window.webglOK=webglOK;window.v3dState=()=>V3;window.v3dFollow=sp=>aniFollow(sp);window.v3dDbg=()=>({GSP,GTPL,glbTpl,GSU,T,hgt,hgtR,terGrid,aniStep,ASP});
 })();

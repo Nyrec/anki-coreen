@@ -18,4 +18,5 @@ BearR.glb (ours, croissant blanc ajouté sur le poitrail), BoarR.glb (sanglier),
 
 - Auteur d'origine : Wildfire Games — https://www.wildfiregames.com/ (jeu 0 A.D., https://play0ad.com/)
 - Licence : Creative Commons Attribution-Share Alike 3.0, https://creativecommons.org/licenses/by-sa/3.0/
+- Modifications : marche recréée (animation procédurale, pieds posés sans glisser), animations de repos d'origine (plusieurs par animal), textures retouchées et compressées en WebP.
 - Ces fichiers modifiés sont eux aussi sous licence CC BY-SA 3.0.
