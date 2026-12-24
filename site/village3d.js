@@ -641,15 +641,15 @@ const ASP={
 const ANIORDER=["tiger","bear","deer","stag","fox","wolf","dog","cow","horse","hen","crane","egret","duckM"];
 /* ---------- animaux en vrais modèles animés (Quaternius, CC0 ; allégés : 3 animations, sommets fusionnés) ---------- */
 const GSP={
- tiger:{src:"Tiger",len:2.9,sp:1.15,coat:"tiger",col:{Main:0xd5772a,Main_Light:0xf2ece2,Eyes_Black:0x1a140f,Nose:0x6e3a33}},
- bear:{src:"Bear",len:1.7,sp:.7,coat:"bear",rough:.95,col:{Main:0x221e1c,Main_Light:0x262220,Eyes_Black:0x050505,Nose:0x0d0c0c}},
- deer:{src:"Deer",len:1.05,sp:.9,col:{Main:0x8f7a5b,Main_Light:0xc8b897,Main_Dark:0x64513b,Eye_Lighter:0x8f7a5b}},
- stag:{src:"Stag",len:1.55,sp:1},
- fox:{src:"Fox",len:.85,sp:.9},
- wolf:{src:"Wolf",len:1.3,sp:1.05,col:{Main:0x6c675f,Main_Light:0xc4beb2}},
- dog:{src:"ShibaInu",len:.78,sp:1.15,col:{Main:0xe8e1d4,Main_Light:0xf6f2ea}},
- cow:{src:"Cow",len:2.1,sp:.55,col:{Main:0xa86f30,Main_Light:0xb98747,Muzzle:0xd4ad84,Horns:0xd8cfb8}},
- horse:{src:"Horse",len:1.9,sp:.85}};
+ tiger:{src:"Tiger",len:2.9,sp:.9,coat:"tiger",col:{Main:0xd5772a,Main_Light:0xf2ece2,Eyes_Black:0x1a140f,Nose:0x6e3a33}},
+ bear:{src:"Bear",len:1.7,sp:.62,coat:"bear",rough:.95,col:{Main:0x221e1c,Main_Light:0x262220,Eyes_Black:0x050505,Nose:0x0d0c0c}},
+ deer:{src:"Deer",len:1.05,sp:.6,col:{Main:0x8f7a5b,Main_Light:0xc8b897,Main_Dark:0x64513b,Eye_Lighter:0x8f7a5b}},
+ stag:{src:"Stag",len:1.55,sp:.7},
+ fox:{src:"Fox",len:.85,sp:.5},
+ wolf:{src:"Wolf",len:1.3,sp:.7,col:{Main:0x6c675f,Main_Light:0xc4beb2}},
+ dog:{src:"ShibaInu",len:.78,sp:.55,col:{Main:0xe8e1d4,Main_Light:0xf6f2ea}},
+ cow:{src:"Cow",len:2.1,sp:.5,col:{Main:0xa86f30,Main_Light:0xb98747,Muzzle:0xd4ad84,Horns:0xd8cfb8}},
+ horse:{src:"Horse",len:1.9,sp:.75}};
 let GLL=null,GSU=null;const GLC={},GTPL={};
 function glbMods(){return GLL?Promise.resolve():Promise.all([import("three/addons/loaders/GLTFLoader.js"),import("three/addons/utils/SkeletonUtils.js")]).then(([a,b])=>{GLL=new a.GLTFLoader();GSU=b})}
 function glbGet(src){return GLC[src]||(GLC[src]=glbMods().then(()=>new Promise((res,rej)=>GLL.load("lib/ani/"+src+".glb",res,undefined,rej))))}
@@ -700,8 +700,11 @@ function glbTpl(key){if(GTPL[key])return GTPL[key];const G=GSP[key];return GTPL[
  sm.frustumCulled=false;sm.castShadow=false;sm.receiveShadow=true;
  // taille réelle, orientation (tête vers +X), pieds au sol
  root.updateMatrixWorld(true);const wf=fwd.clone().transformDirection(sm.matrixWorld),box=new T.Box3().setFromObject(sm),bs=box.getSize(new T.Vector3()),wl=Math.abs(wf.x)>Math.abs(wf.z)?bs.x:bs.z;
- const scale=G.len/wl,yaw=Math.atan2(wf.z,wf.x);
- return {root,clips:g.animations,scale,yaw,y0:-box.min.y*scale,dur:(g.animations.find(c=>c.name==="Walk")||{duration:1}).duration,len:G.len}})}
+ const scale=G.len/wl,yaw=Math.atan2(wf.z,wf.x),wk=g.animations.find(c=>c.name==="Walk"),dur=wk?wk.duration:1;
+ // pas : amplitude avant/arrière d'une cible de patte avant pendant la marche (animation sur place) → vitesse qui ne fait pas glisser les pieds
+ let vnat=0;if(wk){const tr=wk.tracks.find(t=>/^IKFrontLeg/.test(t.name)&&/position$/.test(t.name));if(tr){let lo=1e9,hi=-1e9;for(let i=0;i<tr.values.length;i+=3){const d=tr.values[i]*fwd.x+tr.values[i+1]*fwd.y+tr.values[i+2]*fwd.z;lo=Math.min(lo,d);hi=Math.max(hi,d)}
+  const ms=new T.Vector3().setFromMatrixScale(sm.matrixWorld).x;vnat=(hi-lo)*ms*scale/(.6*dur)}}
+ return {root,clips:g.animations,scale,yaw,y0:-box.min.y*scale,dur,len:G.len,vnat}})}
 function glbSpawn(N){const want={};N.A.forEach(a=>{if(GSP[a.sp])(want[a.sp]=want[a.sp]||[]).push(a)});
  for(const k in want)glbTpl(k).then(tp=>{if(!V3||V3.ani!==N)return;for(const a of want[k]){const inner=GSU.clone(tp.root),hold=new T.Group();inner.rotation.y=tp.yaw;inner.scale.setScalar(tp.scale*(a.sc||1));inner.position.y=tp.y0*(a.sc||1);hold.add(inner);
    hold.traverse(o=>{if(o.isSkinnedMesh){o.frustumCulled=false;if(a.tint){o.material=o.material.clone();o.material.color.setRGB(...a.tint)}}});
@@ -772,7 +775,7 @@ function aniStep(dt,t){const N=V3.ani;if(!N)return;const {m4,q,e,v,s}=N;let bi=0
   if(a.im){e.set(a.roll||0,-a.hd,0,"YXZ");q.setFromEuler(e);v.set(a.x,a.y,a.z);s.setScalar(a.sc||1);m4.compose(v,q,s);a.im.setMatrixAt(a.idx,m4);a.im.geometry.attributes.aAnim.setXYZW(a.idx,a.ph,a.gait,a.head,a.flap||0)}
   else if(a.obj){const L=a.tp.len*(a.sc||1),c=Math.cos(a.hd),sn=Math.sin(a.hd),hx=L*.32,wz=L*.12,hf=hgt(a.x+c*hx,a.z+sn*hx),hb=hgt(a.x-c*hx,a.z-sn*hx),hl=hgt(a.x-sn*wz,a.z+c*wz),hr=hgt(a.x+sn*wz,a.z-c*wz);
    const gy=Math.max(-.5,Math.min(hf,hb,hl,hr)*.35+(hf+hb+hl+hr)*.1625);a.y=gy;a.obj.position.set(a.x,gy,a.z);a.obj.rotation.set(-Math.atan2(hl-hr,2*wz)*.7,-a.hd,Math.atan2(hf-hb,2*hx)*.85,"YZX");const walking=a.state===1&&!a.sleep;glbAct(a,walking?"walk":(S.graze&&a.headT>.3)?"eat":"idle",dt);
-   if(a.acts.walk)a.acts.walk.timeScale=Math.max(.35,(a.spd||.5)/(.8*a.tp.len*(a.sc||1)/a.tp.dur));const far=V3.cam.position.distanceTo(a.obj.position)>140;a.acc=(a.acc||0)+dt;if(!far||a.acc>.12){a.mx.update(a.acc);a.acc=0}}
+   if(a.acts.walk)a.acts.walk.timeScale=Math.max(.35,(a.spd||.5)/(a.tp.vnat>0?a.tp.vnat*(a.sc||1):.8*a.tp.len*(a.sc||1)/a.tp.dur));const far=V3.cam.position.distanceTo(a.obj.position)>140;a.acc=(a.acc||0)+dt;if(!far||a.acc>.12){a.mx.update(a.acc);a.acc=0}}
   if(!a.fly&&S.sz[0]>0){const k=a.sc||1;v.set(a.x,a.y+.04,a.z);e.set(-Math.PI/2,0,-a.hd,"XYZ");q.setFromEuler(e);s.set(S.sz[0]*k,S.sz[1]*k,1);m4.compose(v,q,s);N.blob.setMatrixAt(bi++,m4)}}
  {const U=aniU().value;let n=0;for(const a of N.A)if(a.obj&&n<24)U[n++].set(a.x,a.z,Math.max(.8,a.tp.len*(a.sc||1)*.62),0);for(;n<24;n++)U[n].z=0}
  N.blob.count=bi;N.blob.instanceMatrix.needsUpdate=true;for(const im of N.meshes){im.instanceMatrix.needsUpdate=true;im.geometry.attributes.aAnim.needsUpdate=true}
