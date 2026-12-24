@@ -641,25 +641,33 @@ const ASP={
 const ANIORDER=["tiger","bear","deer","stag","fox","wolf","dog","cow","horse","hen","crane","egret","duckM"];
 /* ---------- animaux en vrais modèles animés (Quaternius, CC0 ; allégés : 3 animations, sommets fusionnés) ---------- */
 const GSP={
- tiger:{src:"Tiger",len:2.9,sp:.9,coat:"tiger",col:{Main:0xd5772a,Main_Light:0xf2ece2,Eyes_Black:0x1a140f,Nose:0x6e3a33}},
- bear:{src:"Bear",len:1.7,sp:.62,coat:"bear",rough:.95,col:{Main:0x221e1c,Main_Light:0x262220,Eyes_Black:0x050505,Nose:0x0d0c0c}},
- deer:{src:"Deer",len:1.05,sp:.6,col:{Main:0x8f7a5b,Main_Light:0xc8b897,Main_Dark:0x64513b,Eye_Lighter:0x8f7a5b}},
- stag:{src:"Stag",len:1.55,sp:.7},
- fox:{src:"Fox",len:.85,sp:.5},
- wolf:{src:"Wolf",len:1.3,sp:.7,col:{Main:0x6c675f,Main_Light:0xc4beb2}},
- dog:{src:"ShibaInu",len:.78,sp:.55,col:{Main:0xe8e1d4,Main_Light:0xf6f2ea}},
+ tiger:{src:"Tiger",len:2.9,sp:.9,fur:.022,coat:"tiger",col:{Main:0xd5772a,Main_Light:0xf2ece2,Eyes_Black:0x1a140f,Nose:0x6e3a33}},
+ bear:{src:"Bear",len:1.7,sp:.62,fur:.05,coat:"bear",rough:.95,col:{Main:0x221e1c,Main_Light:0x262220,Eyes_Black:0x050505,Nose:0x0d0c0c}},
+ deer:{src:"Deer",len:1.05,sp:.6,fur:.016,col:{Main:0x8f7a5b,Main_Light:0xc8b897,Main_Dark:0x64513b,Eye_Lighter:0x8f7a5b}},
+ stag:{src:"Stag",len:1.55,sp:.7,fur:.016,coat:"sika"},
+ fox:{src:"Fox",len:.85,sp:.5,fur:.035},
+ wolf:{src:"Wolf",len:1.3,sp:.7,fur:.04,col:{Main:0x6c675f,Main_Light:0xc4beb2}},
+ dog:{src:"ShibaInu",len:.78,sp:.55,fur:.032,col:{Main:0xe8e1d4,Main_Light:0xf6f2ea}},
  cow:{src:"Cow",len:2.1,sp:.5,col:{Main:0xa86f30,Main_Light:0xb98747,Muzzle:0xd4ad84,Horns:0xd8cfb8}},
  horse:{src:"Horse",len:1.9,sp:.75}};
 let GLL=null,GSU=null;const GLC={},GTPL={};
 function glbMods(){return GLL?Promise.resolve():Promise.all([import("three/addons/loaders/GLTFLoader.js"),import("three/addons/utils/SkeletonUtils.js")]).then(([a,b])=>{GLL=new a.GLTFLoader();GSU=b})}
 function glbGet(src){return GLC[src]||(GLC[src]=glbMods().then(()=>new Promise((res,rej)=>GLL.load("lib/ani/"+src+".glb",res,undefined,rej))))}
 // pelage dessiné dans le shader à partir de la pose de repos (il suit les mouvements) : rayures du tigre, croissant blanc et museau de l'ours
-function coatPatch(m,kind,X){m.onBeforeCompile=sh=>{cloudPatch(sh);const u=X.u||.01,e=X.eye||[0,0,0],c=X.chest||[0,0,0];X={top:0,belly:0,tail0:0,tail1:0,...X};
- Object.assign(sh.uniforms,{uEye:{value:new T.Vector3(e[0]/u,e[1]/u,e[2]/u)},uChest:{value:new T.Vector3(c[0]/u,c[1]/u,c[2]/u)},uLm:{value:new T.Vector4(X.top/u,X.belly/u,X.tail0/u,X.tail1/u)},uU:{value:u}});
- sh.vertexShader="attribute vec3 aReg;varying vec3 vReg,vBind,vNb;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvBind=position;vReg=aReg;vNb=normal;");
- sh.fragmentShader="varying vec3 vReg,vBind,vNb;uniform vec3 uEye,uChest;uniform vec4 uLm;uniform float uU;\nfloat hsh(float n){return fract(sin(n*91.7)*43758.5);}\nfloat h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\nfloat vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}\n"+sh.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\n"+`
+function coatPatch(m,kind,X,SH){m.onBeforeCompile=sh=>{cloudPatch(sh);const u=X.u||.01,e=X.eye||[0,0,0],c=X.chest||[0,0,0];X={top:0,belly:0,tail0:0,tail1:0,...X};
+ Object.assign(sh.uniforms,{uEye:{value:new T.Vector3(e[0]/u,e[1]/u,e[2]/u)},uChest:{value:new T.Vector3(c[0]/u,c[1]/u,c[2]/u)},uLm:{value:new T.Vector4(X.top/u,X.belly/u,X.tail0/u,X.tail1/u)},uU:{value:u},uH:{value:SH?SH.H*SH.t:0},uT:{value:SH?SH.t:0},uDen:{value:SH?SH.den:1}});
+ // couche de poils : le maillage regonflé le long de la normale (avant le squelette, donc elle suit les mouvements), poils couchés vers l'arrière et le bas
+ sh.vertexShader="attribute vec3 aReg;attribute float aFur;uniform float uH,uT;varying vec3 vReg,vBind,vNb;varying float vF;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvBind=position;vReg=aReg;vNb=normal;vF=aFur;"+(SH?"transformed+=(normalize(normal)+vec3(0.,.3,-.5)*uT)*uH*aFur;":""));
+ sh.fragmentShader=sh.fragmentShader.replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=mix(.16,roughnessFactor,clamp(vF,0.,1.));");
+ sh.fragmentShader="varying vec3 vReg,vBind,vNb;varying float vF;uniform vec3 uEye,uChest;uniform vec4 uLm;uniform float uU,uT,uDen;\nfloat hsh(float n){return fract(sin(n*91.7)*43758.5);}\nfloat h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\nfloat vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}\n"+sh.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\n"+`
  {vec3 Q=vBind/uU;float fz=vn(vec3(Q.x*15.,Q.y*4.,Q.z*15.))*.6+vn(vec3(Q.x*41.,Q.y*11.,Q.z*41.))*.4;diffuseColor.rgb*=.9+.17*fz;
-  diffuseColor.rgb*=mix(.74,1.,smoothstep(-.75,.25,normalize(vNb).z));}`+(kind==="fur"?"":kind==="tiger"?`
+  diffuseColor.rgb*=mix(.74,1.,smoothstep(-.75,.25,normalize(vNb).z));}`+(SH?`
+ {if(vF<.5)discard;vec3 cc=vBind*uDen,ci=floor(cc);float hh=fract(sin(dot(ci,vec3(12.9898,78.233,37.719)))*43758.5453),rr=length(fract(cc)-.5);
+  if(hh<uT*.8||rr>.52*(1.-uT*.75))discard;diffuseColor.rgb*=mix(.6,1.05,uT)*(.9+.2*hh);}`:"")+(kind==="fur"?"":kind==="sika"?`
+ {vec3 P=vBind/uU;float nb=clamp(1.-vReg.x-vReg.y-vReg.z,0.,1.),hn=clamp((P.z-uLm.y)/max(uLm.x-uLm.y,.01),0.,1.);
+  vec2 q=vec2(P.y*6.5,P.z*6.5+abs(P.x)*2.),ci=floor(q),f=fract(q)-.5;float hh=fract(sin(dot(ci,vec2(12.9898,78.233)))*43758.5453);
+  float sp=nb*step(.3,hh)*smoothstep(.2,.12,length(f+vec2(hh-.5,fract(hh*7.)-.5)*.3))*smoothstep(.3,.5,hn)*smoothstep(.97,.84,hn);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.86,.78),sp*.85);}`:kind==="tiger"?`
  {vec3 P=vBind/uU;float leg=vReg.x,tl=vReg.y,hd=vReg.z,bd=clamp(1.-leg-tl-hd,0.,1.);float org=smoothstep(.12,.25,diffuseColor.r-diffuseColor.b);
   float hn=clamp((P.z-uLm.y)/(uLm.x-uLm.y),0.,1.),st=0.;
   float ab=smoothstep(uLm.y-.08,uLm.y+.18,P.z),nb=clamp(1.-tl-hd,0.,1.);bd=ab*nb;leg=(1.-ab)*nb;
@@ -674,28 +682,56 @@ function coatPatch(m,kind,X){m.onBeforeCompile=sh=>{cloudPatch(sh);const u=X.u||
  {vec3 P=vBind/uU;float hd=vReg.z;
   float mz=hd*smoothstep(uEye.y-.05,uEye.y-.17,P.y)*smoothstep(uEye.z+.1,uEye.z-.02,P.z);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.4,.31,.23),mz*.9);
   float fr=smoothstep(uChest.y+.5,uChest.y+.15,P.y)*(1.-hd);float v=P.z-(uChest.z-.32+.95*abs(P.x));float cr=fr*smoothstep(.09,.04,abs(v))*smoothstep(.62,.45,abs(P.x));
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.83,.76),cr);}`))};m.customProgramCacheKey=()=>"coat-"+kind;return m}
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.83,.76),cr);}`))};m.customProgramCacheKey=()=>"coat-"+kind+(SH?"-s":"");return m}
+// lissage d'un maillage peu détaillé : chaque triangle → 4, milieux des arêtes posés sur la surface courbe (triangles PN), poids des os mélangés
+function pnSub(A){const {P,N,C,SI,SW,RG,F,I}=A,nv=P.length/3,em=new Map(),P2=Array.from(P),N2=Array.from(N),C2=Array.from(C),SI2=Array.from(SI),SW2=Array.from(SW),RG2=Array.from(RG),F2=Array.from(F),I2=[];
+ const mid=(a,b)=>{const key=a<b?a*nv+b:b*nv+a;let m=em.get(key);if(m!==undefined)return m;m=P2.length/3;em.set(key,m);
+  const e0=P[b*3]-P[a*3],e1=P[b*3+1]-P[a*3+1],e2=P[b*3+2]-P[a*3+2],el=Math.hypot(e0,e1,e2)||1e-9,n0=[N[a*3],N[a*3+1],N[a*3+2]],n1=[N[b*3],N[b*3+1],N[b*3+2]];
+  const w01=e0*n0[0]+e1*n0[1]+e2*n0[2],w10=-(e0*n1[0]+e1*n1[1]+e2*n1[2]),dn=n0[0]*n1[0]+n0[1]*n1[1]+n0[2]*n1[2];
+  let o=[(w01*n0[0]+w10*n1[0])/8,(w01*n0[1]+w10*n1[1])/8,(w01*n0[2]+w10*n1[2])/8];const ol=Math.hypot(o[0],o[1],o[2]),lim=dn<0?0:.22*el;if(ol>lim){const k=lim/(ol||1);o=o.map(v=>v*k)}
+  for(let i=0;i<3;i++)P2.push((P[a*3+i]+P[b*3+i])/2-o[i]);
+  const s0=n0[0]+n1[0],s1=n0[1]+n1[1],s2=n0[2]+n1[2],v=2*(e0*s0+e1*s1+e2*s2)/(el*el),h0=s0-v*e0,h1=s1-v*e1,h2=s2-v*e2,hl=Math.hypot(h0,h1,h2)||1,m0=s0+2*h0/hl,m1=s1+2*h1/hl,m2=s2+2*h2/hl,ml=Math.hypot(m0,m1,m2)||1;N2.push(m0/ml,m1/ml,m2/ml);
+  for(let i=0;i<3;i++){C2.push((C[a*3+i]+C[b*3+i])/2);RG2.push((RG[a*3+i]+RG[b*3+i])/2)}F2.push(Math.min(F[a],F[b]));
+  const w=new Map();for(let k=0;k<4;k++){for(const q of [a,b]){const j=SI[q*4+k],x=SW[q*4+k]/2;if(x>0)w.set(j,(w.get(j)||0)+x)}}
+  const top=[...w].sort((x,y)=>y[1]-x[1]).slice(0,4),sw=top.reduce((t,x)=>t+x[1],0)||1;for(let k=0;k<4;k++){SI2.push(top[k]?top[k][0]:0);SW2.push(top[k]?top[k][1]/sw:0)}
+  return m};
+ for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2],ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);I2.push(a,ab,ca,ab,b,bc,ca,bc,c,ab,bc,ca)}
+ return {P:new Float32Array(P2),N:new Float32Array(N2),C:new Float32Array(C2),SI:new Uint16Array(SI2),SW:new Float32Array(SW2),RG:new Float32Array(RG2),F:new Float32Array(F2),I:new Uint32Array(I2)}}
 function glbTpl(key){if(GTPL[key])return GTPL[key];const G=GSP[key];return GTPL[key]=glbGet(G.src).then(g=>{
  const root=GSU.clone(g.scene);root.updateMatrixWorld(true);const sks=[];root.traverse(o=>{if(o.isSkinnedMesh)sks.push(o)});const base=sks[0],sk=base.skeleton;
  const X=(base.userData&&base.userData.eye?base.userData:base.parent&&base.parent.userData)||{};
  let nv=0,ni=0;sks.forEach(m=>{nv+=m.geometry.attributes.position.count;ni+=m.geometry.index.count});
- const P=new Float32Array(nv*3),Nn=new Float32Array(nv*3),C=new Float32Array(nv*3),SI=new Uint16Array(nv*4),SW=new Float32Array(nv*4),RG=new Float32Array(nv*3),I=new Uint32Array(ni);let vo=0,io=0;
+ let P=new Float32Array(nv*3),Nn=new Float32Array(nv*3),C=new Float32Array(nv*3),SI=new Uint16Array(nv*4),SW=new Float32Array(nv*4),RG=new Float32Array(nv*3),FM=new Float32Array(nv),I=new Uint32Array(ni);let vo=0,io=0;
  // régions (patte, queue, tête) d'après les os, pour le pelage
  const bt=sk.bones.map(b=>/^Tail/.test(b.name)?1:/^(Head|Ear)/.test(b.name)?2:/Leg|Shoulder|^FF|^IK/.test(b.name)?0:-1);
  for(const m of sks){const g2=m.geometry,A=g2.attributes,cnt=A.position.count,col=new T.Color().copy(m.material.color);if(G.col&&G.col[m.material.name]!=null)col.set(G.col[m.material.name]);
+  FM.fill(/^Eye|Eyes|Nose|Hoof|Hooves|Horn|Pupil/i.test(m.material.name)?0:1,vo,vo+cnt);
   P.set(A.position.array,vo*3);if(A.normal)Nn.set(A.normal.array,vo*3);
   for(let i=0;i<cnt;i++){const j=vo+i;for(let k=0;k<4;k++){const b=A.skinIndex.getComponent(i,k),w=A.skinWeight.getComponent(i,k);SI[j*4+k]=b;SW[j*4+k]=w;if(w>0&&bt[b]>=0)RG[j*3+bt[b]]+=w}C[j*3]=col.r;C[j*3+1]=col.g;C[j*3+2]=col.b}
   const ia=g2.index.array;for(let j=0;j<ia.length;j++)I[io+j]=ia[j]+vo;io+=ia.length;vo+=cnt}
  // normales lissées d'une couleur à l'autre (pas de couture)
  {const mp=new Map(),q=v=>Math.round(v*2e4);for(let i=0;i<nv;i++){const k=q(P[i*3])+","+q(P[i*3+1])+","+q(P[i*3+2]);let a=mp.get(k);if(!a){a=[0,0,0];mp.set(k,a)}a[0]+=Nn[i*3];a[1]+=Nn[i*3+1];a[2]+=Nn[i*3+2]}
   for(let i=0;i<nv;i++){const a=mp.get(q(P[i*3])+","+q(P[i*3+1])+","+q(P[i*3+2])),l=Math.hypot(a[0],a[1],a[2])||1;Nn[i*3]=a[0]/l;Nn[i*3+1]=a[1]/l;Nn[i*3+2]=a[2]/l}}
+ // corps arrondis (fini les facettes) : une subdivision courbe
+ const DBG=(location.search.match(/anidbg=([\w,]+)/)||[])[1]||"";
+ if(!/nodiff/.test(DBG)){const q=v=>Math.round(v*2e4),gm=new Map(),gid=new Int32Array(nv);let ng=0;for(let i=0;i<nv;i++){const k=q(P[i*3])+","+q(P[i*3+1])+","+q(P[i*3+2]);let g=gm.get(k);if(g===undefined){g=ng++;gm.set(k,g)}gid[i]=g}
+  const gc=new Float32Array(ng*3),gn=new Float32Array(ng);for(let i=0;i<nv;i++){if(!FM[i])continue;const g=gid[i];gc[g*3]+=C[i*3];gc[g*3+1]+=C[i*3+1];gc[g*3+2]+=C[i*3+2];gn[g]++}
+  for(let g=0;g<ng;g++)if(gn[g]){gc[g*3]/=gn[g];gc[g*3+1]/=gn[g];gc[g*3+2]/=gn[g]}
+  const nb=Array.from({length:ng},()=>new Set());for(let t=0;t<I.length;t+=3){const a=gid[I[t]],b=gid[I[t+1]],c=gid[I[t+2]];nb[a].add(b).add(c);nb[b].add(a).add(c);nb[c].add(a).add(b)}
+  for(let it=0;it<2;it++){const nc=gc.slice();for(let g=0;g<ng;g++){if(!gn[g])continue;let r=0,gg=0,b=0,n=0;for(const h of nb[g]){if(!gn[h])continue;r+=gc[h*3];gg+=gc[h*3+1];b+=gc[h*3+2];n++}
+   if(n){nc[g*3]=gc[g*3]*.5+r/n*.5;nc[g*3+1]=gc[g*3+1]*.5+gg/n*.5;nc[g*3+2]=gc[g*3+2]*.5+b/n*.5}}gc.set(nc)}
+  for(let i=0;i<nv;i++)if(FM[i]){const g=gid[i];C[i*3]=gc[g*3];C[i*3+1]=gc[g*3+1];C[i*3+2]=gc[g*3+2]}}
+ if(!/nosub/.test(DBG)){const R=pnSub({P,N:Nn,C,SI,SW,RG,F:FM,I});P=R.P;Nn=R.N;C=R.C;SI=R.SI;SW=R.SW;RG=R.RG;FM=R.F;I=R.I;nv=P.length/3}
+ // repères pour le pelage (haut du dos, ventre) si le modèle n'en donne pas
+ let zt=-1e9,zb=1e9;for(let i=0;i<nv;i++)if(RG[i*3]+RG[i*3+1]+RG[i*3+2]<.2){zt=Math.max(zt,P[i*3+2]);zb=Math.min(zb,P[i*3+2])}
+ const X2={u:.01,top:zt,belly:zb,...X};
  const gb=new T.Box3().setFromArray(P),gc=gb.getCenter(new T.Vector3()),gs=gb.getSize(new T.Vector3()),hb=sk.bones.findIndex(b=>b.name==="Head"),tmp=new T.Matrix4();
  const hpos=hb>=0?new T.Vector3().setFromMatrixPosition(tmp.copy(sk.boneInverses[hb]).invert()):gc.clone();
  const mw=base.matrixWorld,axes=[[1,0,0],[0,1,0],[0,0,1]].map(a=>new T.Vector3(...a)),wy=axes.map(a=>a.clone().transformDirection(mw).y),ui=wy.map(Math.abs).indexOf(Math.max(...wy.map(Math.abs))),upAx=axes[ui].clone().multiplyScalar(Math.sign(wy[ui]));
  const fwd=hpos.clone().sub(gc);fwd.addScaledVector(upAx,-fwd.dot(upAx)).normalize();
  const geo=new T.BufferGeometry();geo.setAttribute("position",new T.BufferAttribute(P,3));geo.setAttribute("normal",new T.BufferAttribute(Nn,3));geo.setAttribute("color",new T.BufferAttribute(C,3));geo.setAttribute("aReg",new T.BufferAttribute(RG,3));
- geo.setAttribute("skinIndex",new T.Uint16BufferAttribute(SI,4));geo.setAttribute("skinWeight",new T.Float32BufferAttribute(SW,4));geo.setIndex(new T.BufferAttribute(I,1));
- let mtl=noAO(M(0xffffff,{vertexColors:true,roughness:G.rough||.86}));coatPatch(mtl,G.coat&&X.eye?G.coat:"fur",X);
+ geo.setAttribute("skinIndex",new T.Uint16BufferAttribute(SI,4));geo.setAttribute("skinWeight",new T.Float32BufferAttribute(SW,4));geo.setAttribute("aFur",new T.BufferAttribute(FM,1));geo.setIndex(new T.BufferAttribute(I,1));
+ const kind=G.coat&&(X.eye||G.coat==="sika")?G.coat:"fur";let mtl=noAO(M(0xffffff,{vertexColors:true,roughness:G.rough||.86}));coatPatch(mtl,kind,X2,null);
  const sm=new T.SkinnedMesh(geo,mtl);sm.name="ani";sm.position.copy(base.position);sm.quaternion.copy(base.quaternion);sm.scale.copy(base.scale);base.parent.add(sm);sm.bind(sk,base.bindMatrix);sks.forEach(m=>m.parent.remove(m));
  sm.frustumCulled=false;sm.castShadow=false;sm.receiveShadow=true;
  // taille réelle, orientation (tête vers +X), pieds au sol
@@ -703,17 +739,30 @@ function glbTpl(key){if(GTPL[key])return GTPL[key];const G=GSP[key];return GTPL[
  const scale=G.len/wl,yaw=Math.atan2(wf.z,wf.x),wk=g.animations.find(c=>c.name==="Walk"),dur=wk?wk.duration:1;
  // pas : amplitude avant/arrière d'une cible de patte avant pendant la marche (animation sur place) → vitesse qui ne fait pas glisser les pieds
  let vnat=0;if(wk){const tr=wk.tracks.find(t=>/^IKFrontLeg/.test(t.name)&&/position$/.test(t.name));if(tr){let lo=1e9,hi=-1e9;for(let i=0;i<tr.values.length;i+=3){const d=tr.values[i]*fwd.x+tr.values[i+1]*fwd.y+tr.values[i+2]*fwd.z;lo=Math.min(lo,d);hi=Math.max(hi,d)}
-  const ms=new T.Vector3().setFromMatrixScale(sm.matrixWorld).x;vnat=(hi-lo)*ms*scale/(.6*dur)}}
+  vnat=(hi-lo)*new T.Vector3().setFromMatrixScale(sm.matrixWorld).x*scale/(.6*dur)}}
+ // fourrure : couches de poils (vues de près seulement), longueur réelle en mètres convertie dans l'espace du modèle
+ if(G.fur&&!/noshell/.test(DBG)){const ws=new T.Vector3().setFromMatrixScale(sm.matrixWorld).x*scale,K=V3.hd?8:5;for(let i=1;i<=K;i++){
+  const shm=new T.SkinnedMesh(geo,coatPatch(noAO(M(0xffffff,{vertexColors:true,roughness:.95})),kind,X2,{H:G.fur/ws,t:i/K,den:ws/.0075}));shm.userData.shell=i;
+  shm.position.copy(sm.position);shm.quaternion.copy(sm.quaternion);shm.scale.copy(sm.scale);sm.parent.add(shm);shm.bind(sk,base.bindMatrix);shm.frustumCulled=false;shm.castShadow=false;shm.receiveShadow=false}}
  return {root,clips:g.animations,scale,yaw,y0:-box.min.y*scale,dur,len:G.len,vnat}})}
 function glbSpawn(N){const want={};N.A.forEach(a=>{if(GSP[a.sp])(want[a.sp]=want[a.sp]||[]).push(a)});
  for(const k in want)glbTpl(k).then(tp=>{if(!V3||V3.ani!==N)return;for(const a of want[k]){const inner=GSU.clone(tp.root),hold=new T.Group();inner.rotation.y=tp.yaw;inner.scale.setScalar(tp.scale*(a.sc||1));inner.position.y=tp.y0*(a.sc||1);hold.add(inner);
-   hold.traverse(o=>{if(o.isSkinnedMesh){o.frustumCulled=false;if(a.tint){o.material=o.material.clone();o.material.color.setRGB(...a.tint)}}});
+   a.shells=[];hold.traverse(o=>{if(o.isSkinnedMesh){o.frustumCulled=false;if(o.userData.shell)a.shells.push(o);if(a.tint){const om=o.material;o.material=om.clone();o.material.onBeforeCompile=om.onBeforeCompile;o.material.customProgramCacheKey=om.customProgramCacheKey;o.material.color.setRGB(...a.tint)}}});
    const mx=new T.AnimationMixer(inner),cl=n=>tp.clips.find(c=>c.name===n),acts={};for(const [k2,n] of [["walk","Walk"],["idle","Idle"],["eat","Eating"]]){const c=cl(n);if(c)acts[k2]=mx.clipAction(c)}
    for(const k2 in acts){acts[k2].play();acts[k2].setEffectiveWeight(k2==="idle"?1:0)}a.mx=mx;a.acts=acts;a.cur="idle";a.tp=tp;mx.update(Math.random()*2);a.hold=hold}
   // shaders compilés avant l'apparition (pas d'à-coup), puis on les montre
   const grp=new T.Group();want[k].forEach(a=>{a.hold.position.set(a.x,a.y||0,a.z);grp.add(a.hold)});
-  const show=()=>{if(!V3||V3.ani!==N)return;want[k].forEach(a=>{a.obj=a.hold;N.G.add(a.hold)});refreshNoAO()};
+  const show=()=>{if(!V3||V3.ani!==N)return;want[k].forEach(a=>{a.obj=a.hold;N.G.add(a.hold);pshAdd(a,N)});refreshNoAO()};
   try{V3.sc.add(grp);grp.visible=true;const pr=V3.r.compileAsync(grp,V3.cam,V3.sc);V3.sc.remove(grp);(pr&&pr.then?pr:Promise.resolve()).then(show,show)}catch(e){V3.sc.remove(grp);show()}}).catch(e=>console.warn("animal",k,e))}
+const PSH={m:null,S:null,L:null,pl:null};
+function pshMat(){return PSH.m||(PSH.m=new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.32,depthWrite:false,stencilWrite:true,stencilRef:1,stencilFunc:T.NotEqualStencilFunc,stencilZPass:T.ReplaceStencilOp,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}))}
+function pshAdd(a,N){let base=null;a.hold.traverse(o=>{if(o.isSkinnedMesh&&!o.userData.shell&&!base)base=o});if(!base)return;
+ const m=new T.SkinnedMesh(base.geometry,pshMat());m.bind(base.skeleton,base.bindMatrix);m.bindMode="detached";m.matrixAutoUpdate=false;m.matrixWorldAutoUpdate=false;m.frustumCulled=false;m.renderOrder=1;m.userData.dyn=1;
+ m.onBeforeRender=()=>{const L=PSH.L||(PSH.L=new T.Vector3()),S=PSH.S||(PSH.S=new T.Matrix4()),n=a.gn||(a.gn=new T.Vector3(0,1,0));L.copy(V3.sun.position).sub(V3.sun.target.position).normalize();
+  const d=-(n.x*a.x+n.y*(a.y+.03)+n.z*a.z),dot=n.x*L.x+n.y*L.y+n.z*L.z;
+  S.set(dot-L.x*n.x,-L.x*n.y,-L.x*n.z,-L.x*d, -L.y*n.x,dot-L.y*n.y,-L.y*n.z,-L.y*d, -L.z*n.x,-L.z*n.y,dot-L.z*n.z,-L.z*d, 0,0,0,dot);
+  m.matrixWorld.multiplyMatrices(S,base.matrixWorld);m.bindMatrixInverse.copy(base.bindMatrixInverse)};
+ a.psh=m;N.G.add(m)}
 function glbAct(a,name,dt){if(!a.acts[name])name="idle";const k=Math.min(1,dt*3);for(const n in a.acts){const ac=a.acts[n],w=ac.getEffectiveWeight(),tw=n===name?1:0;ac.setEffectiveWeight(w+(tw-w)*k)}a.cur=name}
 
 function aniMat(map){const m=M(0xffffff,{vertexColors:true,map:map||null,roughness:.82});
@@ -774,10 +823,11 @@ function aniStep(dt,t){const N=V3.ani;if(!N)return;const {m4,q,e,v,s}=N;let bi=0
    a.y=a.swimY!=null?a.swimY+Math.sin(t*2+a.seed)*.008:a.wade?.06:hgt(a.x,a.z);if(a.y<-.4&&a.swimY==null)a.y=Math.max(a.y,-.5)}
   if(a.im){e.set(a.roll||0,-a.hd,0,"YXZ");q.setFromEuler(e);v.set(a.x,a.y,a.z);s.setScalar(a.sc||1);m4.compose(v,q,s);a.im.setMatrixAt(a.idx,m4);a.im.geometry.attributes.aAnim.setXYZW(a.idx,a.ph,a.gait,a.head,a.flap||0)}
   else if(a.obj){const L=a.tp.len*(a.sc||1),c=Math.cos(a.hd),sn=Math.sin(a.hd),hx=L*.32,wz=L*.12,hf=hgt(a.x+c*hx,a.z+sn*hx),hb=hgt(a.x-c*hx,a.z-sn*hx),hl=hgt(a.x-sn*wz,a.z+c*wz),hr=hgt(a.x+sn*wz,a.z-c*wz);
-   const gy=Math.max(-.5,Math.min(hf,hb,hl,hr)*.35+(hf+hb+hl+hr)*.1625);a.y=gy;a.obj.position.set(a.x,gy,a.z);a.obj.rotation.set(-Math.atan2(hl-hr,2*wz)*.7,-a.hd,Math.atan2(hf-hb,2*hx)*.85,"YZX");const walking=a.state===1&&!a.sleep;glbAct(a,walking?"walk":(S.graze&&a.headT>.3)?"eat":"idle",dt);
-   if(a.acts.walk)a.acts.walk.timeScale=Math.max(.35,(a.spd||.5)/(a.tp.vnat>0?a.tp.vnat*(a.sc||1):.8*a.tp.len*(a.sc||1)/a.tp.dur));const far=V3.cam.position.distanceTo(a.obj.position)>140;a.acc=(a.acc||0)+dt;if(!far||a.acc>.12){a.mx.update(a.acc);a.acc=0}}
+   const gy=Math.max(-.5,Math.min(hf,hb,hl,hr)*.35+(hf+hb+hl+hr)*.1625);a.y=gy;(a.gn||(a.gn=new T.Vector3())).set(-(hf-hb)/(2*hx)*c+(hl-hr)/(2*wz)*sn,1,-(hf-hb)/(2*hx)*sn-(hl-hr)/(2*wz)*c).normalize();a.obj.position.set(a.x,gy,a.z);a.obj.rotation.set(-Math.atan2(hl-hr,2*wz)*.7,-a.hd,Math.atan2(hf-hb,2*hx)*.85,"YZX");const walking=a.state===1&&!a.sleep;glbAct(a,walking?"walk":(S.graze&&a.headT>.3)?"eat":"idle",dt);
+   if(a.acts.walk)a.acts.walk.timeScale=Math.max(.35,(a.spd||.5)/(a.tp.vnat>0?a.tp.vnat*(a.sc||1):.8*a.tp.len*(a.sc||1)/a.tp.dur));const cd=V3.cam.position.distanceTo(a.obj.position),far=cd>140,nearF=cd<(V3.hd?42:28);if(a.psh)a.psh.visible=!a.sleep&&cd<75&&!sea().night;if(a.shells&&a.shellOn!==nearF){a.shellOn=nearF;a.shells.forEach(o=>o.visible=nearF)}a.acc=(a.acc||0)+dt;if(!far||a.acc>.12){a.mx.update(a.acc);a.acc=0}}
   if(!a.fly&&S.sz[0]>0){const k=a.sc||1;v.set(a.x,a.y+.04,a.z);e.set(-Math.PI/2,0,-a.hd,"XYZ");q.setFromEuler(e);s.set(S.sz[0]*k,S.sz[1]*k,1);m4.compose(v,q,s);N.blob.setMatrixAt(bi++,m4)}}
  {const U=aniU().value;let n=0;for(const a of N.A)if(a.obj&&n<24)U[n++].set(a.x,a.z,Math.max(.8,a.tp.len*(a.sc||1)*.62),0);for(;n<24;n++)U[n].z=0}
+ if(PSH.m)PSH.m.opacity=.34*Math.min(1,V3.sun.intensity/2.6);
  N.blob.count=bi;N.blob.instanceMatrix.needsUpdate=true;for(const im of N.meshes){im.instanceMatrix.needsUpdate=true;im.geometry.attributes.aAnim.needsUpdate=true}
  if(V3.follow){const a=V3.follow;V3.goal=null;V3.tgt.lerp(v.set(a.x,a.y+(a.fly?0:.8),a.z),Math.min(1,dt*3));
   // point de vue dégagé : on cherche autour de l'animal un angle sans arbre, maison ni colline devant
@@ -809,12 +859,12 @@ function aniPanel(s){const present=new Set(V3&&V3.ani?V3.ani.A.map(a=>a.sp==="du
  return `<section><h2><span class="ko">동물</span> · Les animaux du village</h2><div class="chips">${chips}</div><p class="count">Touche un nom (ou l'animal dans la 3D) : la caméra le suit.</p></section>${card}`}
 
 /* ---------- moteur ---------- */
-function init(){const hd=v3HD(),r=new T.WebGLRenderer({antialias:!(hd&&PP&&PP.EffectComposer),powerPreference:"high-performance"});r.setPixelRatio(Math.min(devicePixelRatio||1,hd?(PP&&PP.EffectComposer?1.5:2):1.5));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.shadowMap.autoUpdate=false;r.toneMapping=T.ACESFilmicToneMapping;
+function init(){const hd=v3HD(),r=new T.WebGLRenderer({antialias:!(hd&&PP&&PP.EffectComposer),powerPreference:"high-performance",stencil:true});r.setPixelRatio(Math.min(devicePixelRatio||1,hd?(PP&&PP.EffectComposer?1.5:2):1.5));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.shadowMap.autoUpdate=false;r.toneMapping=T.ACESFilmicToneMapping;
  const sc=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.6,9000);
  V3={T,r,sc,cam,hd,th:.42,ph:.94,rad:innerWidth<700?140:120,tgt:new T.Vector3(0,3,6),vth:0,vph:0,land:null,sky:null,vil:null,era:null,sel:null,selId:null,sig:"",esig:"",ptr:new Map(),moved:0,idle:0,t0:performance.now(),tl:performance.now(),birds:[],smoke:[],wind:{value:0},noAO:[]};
  const hemi=new T.HemisphereLight(0xffffff,0x444444,1),sun=new T.DirectionalLight(0xffffff,3);sun.castShadow=true;const sm=hd?4096:2048;sun.shadow.mapSize.set(sm,sm);
  Object.assign(sun.shadow.camera,{left:-80,right:80,top:80,bottom:-80,near:20,far:460});sun.shadow.bias=-.0003;sun.shadow.normalBias=.04;sun.shadow.radius=hd?2.6:1.8;sc.add(hemi,sun,sun.target);V3.hemi=hemi;V3.sun=sun;
- if(hd&&PP&&PP.EffectComposer){try{const rt=new T.WebGLRenderTarget(2,2,{type:T.HalfFloatType,samples:4}),cp=new PP.EffectComposer(r,rt);cp.addPass(new PP.RenderPass(sc,cam));
+ if(hd&&PP&&PP.EffectComposer){try{const rt=new T.WebGLRenderTarget(2,2,{type:T.HalfFloatType,samples:4,stencilBuffer:true}),cp=new PP.EffectComposer(r,rt);cp.addPass(new PP.RenderPass(sc,cam));
   if(PP.GTAOPass){const ao=new PP.GTAOPass(sc,cam,2,2);ao.output=PP.GTAOPass.OUTPUT.Default;ao.blendIntensity=1;ao.updateGtaoMaterial({radius:2.4,distanceExponent:1.5,thickness:1.4,scale:1.3,samples:16,distanceFallOff:1,screenSpaceRadius:false});ao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:16});
    const orig=ao.render.bind(ao);ao.render=(...a)=>{const h=V3.noAO,vis=h.map(o=>o.visible);h.forEach(o=>o.visible=false);try{orig(...a)}finally{h.forEach((o,i)=>o.visible=vis[i])}};cp.addPass(ao);V3.ao=ao}
   const bloom=new PP.UnrealBloomPass(new T.Vector2(256,256),.1,.3,1.3);cp.addPass(bloom);const vg=new PP.ShaderPass({uniforms:{tDiffuse:{value:null},amount:{value:.3}},vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
