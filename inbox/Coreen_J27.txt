@@ -1,0 +1,22 @@
+#separator:tab
+#html:true
+#tags column:5
+#deck column:6
+-는다면 / -ㄴ다면	if (hypothetical / unlikely condition)	한국에 간다면 다시 친구를 만날 거예요.<br>I'd see my friend again if I were to go to Korea.	Plain-form stem + -다면; past -았/었다면 gives 'if I had…, I would have…' (더웠다면 갔을 거예요).	cours::J27 회화 문법 niveau::B2	Coréen::Jihyeon::J27 · Free talk (Hypothetical -ㄴ다면 vs. past -았다면)
+-아/어도	even if, even though	한국어를 공부해도 아직 좀 어려워요.<br>Even though I study Korean, it's still a bit hard.	Concession. 운동해도 살이 안 빠져요 = even if I exercise, I don't lose weight.	cours::J27 회화 문법 niveau::A2	Coréen::Jihyeon::J27 · Free talk (Concessive -아/어도)
+재택근무	remote work, working from home	재택근무를 해요.<br>I work from home.	Hanja 在宅勤務. Verb: 재택근무를 하다.	cours::J27 회화 명사 niveau::B1	Coréen::Jihyeon::J27 · Free talk (Working from home)
+유제품	dairy products	유제품을 못 먹어요.<br>I can't eat dairy products.	Hanja 乳製品. Typical allergy/diet vocab.	cours::J27 회화 명사 niveau::B1	Coréen::Jihyeon::J27 · Free talk (Food restrictions)
+굴	oyster	푸아그라하고 굴을 먹을 거예요.<br>I'm going to eat foie gras and oysters.	Classic French Christmas dinner food.	cours::J27 회화 명사 niveau::A2	Coréen::Jihyeon::J27 · Free talk (Christmas food in France)
+따로따로	separately, one by one	따로따로 만나요.<br>We meet separately.	Emphatic form of 따로. Adverb.	cours::J27 회화 부사 niveau::B1	Coréen::Jihyeon::J27 · Free talk (따로따로 = separately)
+장식	decoration	장식하고 마켓이 있어요.<br>There are decorations and markets.	Hanja 裝飾. Verb: 장식하다 = to decorate.	cours::J27 회화 명사 niveau::B1	Coréen::Jihyeon::J27 · Free talk (Christmas decorations/markets)
+중세 시대	the Middle Ages	중세 시대에는 성이 많았어요.<br>There were many castles in the Middle Ages.	중세 = medieval (中世); 시대 = era. Also 르네상스 시대 = Renaissance era.	cours::J27 회화 명사 niveau::B2	Coréen::Jihyeon::J27 · Free talk (Eras: 중세 / 르네상스)
+과거로 돌아가다	to go back in time	과거로 돌아간다면 르네상스 시대로 돌아가고 싶어요.<br>If I could go back in time, I'd go back to the Renaissance.	과거 = past. Pairs with -ㄴ다면 for hypotheticals.	cours::J27 회화 표현 niveau::B1	Coréen::Jihyeon::J27 · Free talk (Going back in time)
+살이 찌다	to gain weight	요즘 살이 쪄서 걱정이에요.<br>I've gained weight lately and I'm worried.	Intransitive. Intentional: 살을 찌우다 (put on weight). ↔ 살이 빠지다 (lose weight, by itself) / 살을 빼다 (lose weight on purpose).	cours::J27 회화 표현 niveau::B1	Coréen::Jihyeon::J27 · Free talk (살이 찌다 / 살이 빠지다 / 살을 빼다)
+살이 빠지다	to lose weight (naturally)	운동해도 살이 안 빠져요.<br>Even though I exercise, I don't lose weight.	Subject is 살. Intentional version: 살을 빼다.	cours::J27 회화 표현 niveau::B1	Coréen::Jihyeon::J27 · Free talk (살이 빠지다 vs. 살을 빼다)
+상처받다	to be hurt (emotionally)	친구가 상처받아도 얘기해야 돼요.<br>Even if my friend gets hurt, I have to tell her.	Hanja 傷處. 상처 = wound/hurt; 상처를 주다 = to hurt someone.	cours::J27 회화 동사 niveau::B1	Coréen::Jihyeon::J27 · Free talk (Emotional hurt)
+못되다	mean, nasty, bad-natured	그 사람은 못된 사람이에요.<br>He's a mean person.	Used as adjective 못된 + N. Not the same as 못 되다 (cannot become).	cours::J27 회화 형용사 niveau::B1	Coréen::Jihyeon::J27 · Free talk (못된 사람 = a mean person)
+바람을 피우다	to cheat (on a partner)	남자친구가 바람을 피워서 헤어졌어요.<br>Her boyfriend cheated on her, so they broke up.	Lit. 'to blow wind'. Also 바람을 피우다 as adultery/infidelity.	cours::J27 회화 표현 niveau::B1	Coréen::Jihyeon::J27 · Free talk (Cheating: 바람을 피우다)
+숙취	hangover	숙취가 있어서 머리가 아파요.<br>I have a hangover, so my head hurts.	Hanja 宿醉. Also: 술이 덜 깼어요 (still not sober).	cours::J27 회화 명사 niveau::B1	Coréen::Jihyeon::J27 · Free talk (숙취가 있다)
+동기부여	motivation (being motivated)	그 말이 저한테 동기부여가 돼요.<br>Those words motivate me.	Hanja 動機附與. 동기부여가 되다 = to be motivated.	cours::J27 회화 명사 niveau::B2	Coréen::Jihyeon::J27 · Free talk (동기부여가 되다)
+당첨되다	to win (lottery, prize), be selected	로또에 당첨된다면 투자할 거예요.<br>If I won the lottery, I would invest.	로또 = lotto. Also 추첨 = drawing.	cours::J27 회화 동사 niveau::B1	Coréen::Jihyeon::J27 · Free talk (로또에 당첨되다)
+전자제품	electronic devices / appliances	전자제품 없이 살 수 없어요.<br>I can't live without electronic devices.	Hanja 電子製品.	cours::J27 회화 명사 niveau::B1	Coréen::Jihyeon::J27 · Free talk (전자제품 없이 살다)

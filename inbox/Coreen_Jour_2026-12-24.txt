@@ -1,0 +1,5 @@
+#separator:tab
+#html:true
+#deck:Coréen::Du jour
+#tags column:5
+송년회	year-end party<br><i>fête de fin d'année (soirée pour dire au revoir à l'année)</i>	이번 주 금요일에 회사 송년회가 있어요.<br>There's the company year-end party this Friday.<br><i>Ce vendredi, il y a la fête de fin d'année de l'entreprise.</i>	[songnyeonhoe] Hanja 送年會 (send off + year + gathering). Opposite of 신년회 (New Year gathering). The older term 망년회 (忘年會, 'forget the year') is now avoided as a Japanese loan. Common verbs: 송년회를 하다 / 송년회에 가다.	quotidien::2026-12-24 명사 niveau::B1
