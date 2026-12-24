@@ -58,6 +58,8 @@ function audGuard(){const s=cur();if(!["quiz","exam","dictee"].includes(s.v)){AU
   const k=s.v+"|"+(s.i==null?"":s.i)+"|"+(s.ix==null?"":s.ix);if(AUDPOS&&AUDPOS!==k&&AUDPOS.split("|")[0]===s.v)stopAudio();AUDPOS=k}
 function seanceBefore(){trackFlush();audGuard();if(BANNER){clearInterval(BANNER.iv);BANNER=null}const o=$("#nxban");if(o)o.remove()}
 function seanceAfter(s){
+  // village : une mise à jour sur place (choix d'un bâtiment, minuteur des chantiers) ne refait pas l'animation d'entrée de toute la page
+  $("#view").classList.toggle("vstill",!!s.keepScroll&&s.v==="village");
   if(!s.keepScroll&&!calm()){const v=$("#view");v.classList.remove("vin");void v.offsetWidth;v.classList.add("vin")}
   // Carte retournée : petite rotation 3D (réponse à ton geste).
   if(s.v==="study"&&s.rev&&!calm()){const key=(s.curK||"")+"|"+(s.done||0);if(s._flip!==key){s._flip=key;const f=document.querySelector(".study .flash");if(f){f.classList.add("flipin")}}}

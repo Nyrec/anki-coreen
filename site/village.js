@@ -13,6 +13,7 @@ const BLD={
  jangdok:["장독대","Terrasse aux jarres","Kimchi, doenjang et gochujang y mûrissent au soleil.",[100,250,600],[5,30,180],[44,140]],
  gate:["성문","Porte de la ville","Une grande porte comme 숭례문 à Séoul, l'entrée du village.",[500,1200,2500],[20,240,720],[360,140]]};
 const MKT_RATE=[0,15,30,50],MKT_CAP=3,BUILDER2=800;
+const BEMO={hanok:"🏡",market:"🪙",seodang:"📜",jeongja:"📖",pagoda:"☸️",pond:"🐟",jangdok:"🏺",gate:"🏯"};
 function vil(){S.vil=S.vil||{};const v=S.vil;v.b=v.b||{};v.bu=v.bu||1;v.coll=v.coll||{};return v}
 function mergeVil(a,b){a=a||{};b=b||{};const o={b:{},bu:Math.max(a.bu||1,b.bu||1),coll:Object.assign({},b.coll||{},a.coll||{}),sc:(a.scu||0)>=(b.scu||0)?a.sc:b.sc,scu:Math.max(a.scu||0,b.scu||0)};
   for(const id of new Set([...Object.keys(a.b||{}),...Object.keys(b.b||{})])){const x=(a.b||{})[id],y=(b.b||{})[id];
@@ -31,6 +32,18 @@ function mktStock(){const x=vil().b.market;if(!x||!bLv("market"))return 0;const 
   return Math.max(0,Math.min(n-vilCollected(),MKT_RATE[lv]*MKT_CAP))}
 const fmtLeft=ms=>{const m=Math.ceil(ms/6e4);return m>=60?Math.floor(m/60)+" h "+(m%60?String(m%60).padStart(2,"0"):""):m+" min"};
 const rushCost=ms=>Math.max(5,Math.ceil(ms/6e4/3));
+// État court d'un bâtiment (étiquettes de la 3D, liste des bâtiments)
+function bState(id){const lv=bLv(id),x=vil().b[id];
+  if(bBusy(id))return {t:`🔨 niveau ${x.lv} · ${fmtLeft(x.until-Date.now())}`,c:"busy"};
+  if(lv<3&&typeof bldLocked==="function"&&bldLocked(id))return {t:"🔒 tampon du voyage",c:"lock"};
+  if(!lv)return {t:"🏗 à construire",c:"new"};
+  if(id==="market"&&mktStock())return {t:`🪙 ${mktStock()} à récolter`,c:"gold"};
+  return {t:`niveau ${lv}/3`,c:""}}
+// Dans la 3D : la fiche du bâtiment choisi, ou la liste de tous les bâtiments
+function v3Dir(k){const eras=typeof v3dEras==="function"?v3dEras():[];
+  const rows=Object.keys(BLD).map(id=>{const b=BLD[id],st=bState(id);return `<button class="v3drow ${st.c}" data-v3go="${id}"><i>${BEMO[id]}</i><span><b><span class="ko">${b[0]}</span> · ${b[1]}</b><small>${b[2]}</small><em>${st.t}</em></span><span class="go">›</span></button>`}).join("");
+  const er=eras.map(e=>`<button class="v3drow${e.on?"":" lock"}" data-v3go="era:${e.id}"><i>${e.on?e.ic:"🔒"}</i><span><b><span class="ko">${e.ko}</span> · ${e.fr}</b><small>${e.on?e.era:`Apparaît avec le tampon de ${e.st} (voyage).`}</small></span><span class="go">›</span></button>`).join("");
+  return `<div class="v3sheet${k||""}" role="dialog" aria-label="Les bâtiments du village"><div class="v3sh"><b>🏛 <span class="ko">건물</span> · Les bâtiments</b><button class="v3x" data-v3dir="0" aria-label="Fermer">✕</button></div><div class="v3sb"><p class="count">Touche un bâtiment : la caméra y va et sa fiche s'ouvre.</p>${rows}${er?`<h3><span class="ko">시대</span> · Les quartiers d'époque</h3>${er}`:""}<p class="count">🏠 Les autres maisons sont celles des villageois : elles font partie du décor.</p></div></div>`}
 
 // Une ligne par bâtiment, avec son bouton : tout se fait sans toucher la carte.
 function vRow(id,bal,free){const b=BLD[id],lv=bLv(id),x=vil().b[id],busy=bBusy(id);let btn,info;
@@ -39,7 +52,7 @@ function vRow(id,bal,free){const b=BLD[id],lv=bLv(id),x=vil().b[id],busy=bBusy(i
   else if(lv<3){const c=b[3][lv];info=lv?`niveau ${lv}/3 · améliorer : ${c} ${COIN}`:`à construire : ${c} ${COIN} · ${fmtLeft(b[4][lv]*6e4)}`;btn=`<button class="mini${bal>=c&&free>0?" on":""}" data-vact="up" data-id="${id}" ${bal>=c&&free>0?"":"disabled"}>${lv?"⬆ Améliorer":"🏗 Construire"}</button>`}
   else{info="niveau 3/3 ✓";btn=""}
   if(id==="market"&&lv&&!busy&&mktStock())btn=`<button class="mini on" data-vact="collect" data-id="market">🪙 Récolter ${mktStock()}</button>`+btn;
-  return `<div class="setrow"><span><b class="ko">${b[0]}</b> · ${b[1]}<small>${info}</small></span><span class="stepper"><button class="mini" data-vb="${id}" aria-label="Voir sur la carte">👁</button>${btn}</span></div>`}
+  return `<div class="setrow"><span>${BEMO[id]} <b class="ko">${b[0]}</b> · ${b[1]}<small>${info}</small></span><span class="stepper"><button class="mini" data-vb="${id}" aria-label="Voir sur la carte">👁</button>${btn}</span></div>`}
 /* ---- dessins des bâtiments (base au point 0,0) ---- */
 /* ---- dessins des bâtiments, style village hanok réaliste (21 déc.) : base au point 0,0 ---- */
 let VSC="spring";
@@ -132,27 +145,31 @@ function villageSVG(sel){const sc=vScene();VSC=sc;const P=VPAL[sc],now=Date.now(
   </svg>`}
 
 /* ---- vue ---- */
-function vVillage(s){const v=vil(),sel=s.sel||"hanok",b=BLD[sel],lv=bLv(sel),x=v.b[sel],busy=bBusy(sel),bal=balance(),free=v.bu-buildersBusy();
+function vVillage(s){const is3d=typeof v3dOn==="function"&&v3dOn(),v=vil(),sel=s.sel||"hanok",b=BLD[sel],lv=bLv(sel),x=v.b[sel],busy=bBusy(sel),bal=balance(),free=v.bu-buildersBusy();
   let act="";
   if(busy){const left=x.until-Date.now(),rc=rushCost(left);act=`<p class="count">🔨 Chantier vers le niveau ${x.lv} : encore ${fmtLeft(left)}.</p><button class="btn${bal>=rc?"":" ghost"}" data-vact="rush" ${bal>=rc?"":"disabled"}>⚡ 지금 완료 · Finir maintenant (${rc} ${COIN})</button>`}
   else if(lv<3&&typeof bldLocked==="function"&&bldLocked(sel)){const st=BLDNEED[sel];act=`<p class="count">🔒 Gagne le tampon de <b class="ko">${st.ko}</b> (${st.fr}) dans le voyage pour le construire.</p><button class="btn ghost" data-act="voyage">🧭 여행 · Voir le voyage</button>`}
   else if(lv<3){const c=b[3][lv],d=b[4][lv];act=`<button class="btn big${bal>=c&&free>0?"":" ghost"}" data-vact="up" ${bal>=c&&free>0?"":"disabled"}>${lv?`⬆ 레벨 ${lv+1} · Améliorer`:"🏗 짓기 · Construire"} — ${c} ${COIN} · ${fmtLeft(d*6e4)}</button>${free<=0?`<p class="count">Tous tes ouvriers sont occupés.</p>`:bal<c?`<p class="count">Il te manque ${c-bal} ${COIN}.</p>`:""}`}
   else act=`<p class="tagok">✓ Niveau maximum</p>`;
   const mk=sel==="market"&&lv?`<div class="mkbox"><b>🪙 ${mktStock()} en stock</b><small>+${MKT_RATE[lv]} par jour travaillé · réserve max ${MKT_RATE[lv]*MKT_CAP}</small><button class="btn" data-vact="collect" ${mktStock()?"":"disabled"}>수확 · Récolter</button></div>`:"";
+  const ovid=s.v3dir?"dir":s.card?(s.era?"e:"+s.era:"b:"+sel):"",ovk=ovid&&ovid===s.ovid?" still":"";s.ovid=ovid;
+  const keep=[".v3sb",".v3card"].map(q=>{const e=document.querySelector(q);return e?e.scrollTop:0});
   const scenes=Object.keys(SCENES).map(k=>{const own=k==="spring"||(S.shop&&S.shop.own["vs-"+k]);return own?`<button class="chip" aria-pressed="${vScene()===k}" data-vsc="${k}">${SCENES[k][0]} · ${SCENES[k][1]}</button>`:""}).join("");
   $("#view").innerHTML=`${backBtn()}<h1>까치 마을<small>Le village de 까치 : construis et améliore avec tes 엽전. Les chantiers prennent du vrai temps, comme dans Clash of Clans.</small></h1>
   <div class="vstats"><span>🏯 마을 Nv ${villageLv()}</span><span>👷 ${free}/${v.bu} libre${free>1?"s":""}</span><span>${COIN} ${bal}</span></div>
-  <div class="vwrap${typeof v3dOn==="function"&&v3dOn()?" is3d":""}">${typeof v3dOn==="function"&&v3dOn()?`<div class="v3d" id="v3d"><p class="v3dload">🏯 마을을 짓는 중… · Chargement du village en 3D…</p></div>`:villageSVG(sel)}</div>
-  ${typeof webglOK==="function"&&webglOK()?`<div class="v3dbar"><button class="chip" data-v3d="${v3dOn()?0:1}">${v3dOn()?"🗺 Vue dessinée":"🧊 Vue 3D"}</button><span class="count">${v3dOn()?"Glisse pour tourner, pince ou molette pour zoomer, touche un bâtiment pour le choisir.":"Le village existe aussi en 3D."}</span></div>`:""}
+  <div class="vwrap${is3d?" is3d":""}${is3d&&s.v3full?" v3full":""}">${is3d?`<div class="v3d" id="v3d">${typeof v3dReady==="function"&&v3dReady()?"":`<p class="v3dload">🏯 마을을 짓는 중… · Chargement du village en 3D…</p>`}${s.v3dir?v3Dir(ovk):s.card?(s.era&&typeof v3dEraCard==="function"?`<div class="v3card${ovk}">${v3dEraCard(s.era)}</div>`:`<div class="v3card${ovk}"><button class="v3x" data-v3card="0" aria-label="Fermer">✕</button><div class="vph"><b class="ko">${BEMO[sel]} ${b[0]}</b><span>${b[1]} · ${lv?`niveau ${lv}/3`:"pas encore construit"}</span></div><p class="count">${b[2]}</p>${mk}${act}</div>`):""}</div>`:villageSVG(sel)}</div>
+  ${typeof webglOK==="function"&&webglOK()?`<div class="v3dbar"><button class="chip" data-v3d="${is3d?0:1}">${is3d?"🗺 Vue dessinée":"🧊 Vue 3D"}</button>${is3d?`<button class="chip" data-v3dir="1">🏛 Bâtiments</button><button class="chip" data-v3f="1">⛶ Plein écran</button>`:""}<span class="count">${is3d?(matchMedia("(pointer:fine)").matches?"Glisse pour te promener · clic droit (ou Maj) + glisser pour tourner · molette pour zoomer · ZQSD ou flèches · touche un nom pour voir le bâtiment.":"Glisse un doigt pour te promener · pince pour zoomer · tourne ou incline à deux doigts · touche un nom pour voir le bâtiment."):"Le village existe aussi en 3D."}</span></div>`:""}
   ${typeof eraPanel==="function"?eraPanel(s):""}
   <section class="vpanel"><div class="vph"><b class="ko">${b[0]}</b><span>${b[1]} · ${lv?`niveau ${lv}/3`:"pas encore construit"}</span></div><p class="count">${b[2]}</p>${mk}${act}</section>
   ${v.bu<2?`<section class="vpanel"><b>👷 두 번째 일꾼 · 2e ouvrier</b><p class="count">Deux chantiers en même temps.</p><button class="btn${bal>=BUILDER2?"":" ghost"}" data-vact="builder" ${bal>=BUILDER2?"":"disabled"}>${s.cb?"Confirmer ? ":""}${BUILDER2} ${COIN}</button></section>`:""}
   <section class="vlist"><h2><span class="ko">건물</span> · Tous les bâtiments</h2>${Object.keys(BLD).map(id=>vRow(id,bal,free)).join("")}</section>
   <section><h2><span class="ko">마을 풍경</span> · Décor du village</h2><div class="chips">${scenes}</div><p class="count">D'autres décors (hiver, automne, nuit aux lanternes, cerisiers) sont dans la boutique, catégorie « 마을 ».</p></section>`;
+  [".v3sb",".v3card"].forEach((q,i)=>{const e=keep[i]&&ovk&&document.querySelector(q);if(e)e.scrollTop=keep[i]});
   if(typeof v3dOn==="function"&&v3dOn())v3dMount(document.getElementById("v3d"),sel);
   clearTimeout(s.tm);if(Object.keys(BLD).some(bBusy))s.tm=setTimeout(()=>{if(cur()===s){s.keepScroll=true;render();s.keepScroll=false}},20000)}
 document.addEventListener("click",e=>{const s=cur();if(s.v!=="village")return;const t=e.target;
-  const g=t.closest("[data-vb]");if(g){e.stopPropagation();s.sel=g.dataset.vb;sfx("next");s.keepScroll=true;render();s.keepScroll=false;return}
+  const g=t.closest("[data-vb]");if(g){e.stopPropagation();const same=s.sel===g.dataset.vb;s.sel=g.dataset.vb;s.era=null;s.card=1;s.v3dir=false;sfx("next");s.keepScroll=true;render();s.keepScroll=false;
+    const d=document.getElementById("v3d");if(d){if(same&&typeof v3dFly==="function")v3dFly(s.sel);d.scrollIntoView({behavior:"smooth",block:"center"})}return}
   const sc=t.closest("[data-vsc]");if(sc){e.stopPropagation();const v=vil();v.sc=sc.dataset.vsc;v.scu=Date.now();save();s.keepScroll=true;render();s.keepScroll=false;return}
   const a=t.closest("[data-vact]");if(!a)return;e.stopPropagation();const v=vil(),id=a.dataset.id||s.sel||"hanok",k=a.dataset.vact,bal=balance();s.sel=id;
   if(k==="up"){const lv=bLv(id);if(typeof bldLocked==="function"&&bldLocked(id))return;if(lv>=3||bBusy(id)||v.bu-buildersBusy()<=0)return;const c=BLD[id][3][lv];if(bal<c)return;
