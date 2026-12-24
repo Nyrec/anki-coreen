@@ -12,10 +12,24 @@ const BLD={
  pond:["연못","Étang aux carpes","Des carpes koï, des lotus, puis un petit pont.",[150,350,800],[5,45,240],[204,232]],
  jangdok:["장독대","Terrasse aux jarres","Kimchi, doenjang et gochujang y mûrissent au soleil.",[100,250,600],[5,30,180],[44,140]],
  gate:["성문","Porte de la ville","Une grande porte comme 숭례문 à Séoul, l'entrée du village.",[500,1200,2500],[20,240,720],[360,140]]};
+// 24 déc. : bâtiments utiles (dans les remparts) et maisons des villageois (autour du village), à construire sans tampon du voyage
+Object.assign(BLD,{
+ library:["도서관","Bibliothèque","Chaque histoire lue ou émission écoutée rapporte des 엽전 en plus : +3, puis +6, puis +10 (selon le niveau).",[300,700,1400],[10,90,360],null],
+ inn:["주막","Auberge","La 주모 te garde un joker de série 🧊 : un tous les 7 jours, puis tous les 5, puis tous les 3 (2 au plus d'avance).",[350,800,1600],[10,120,420],null],
+ hall:["마을회관","Maison commune","On y bavarde : chaque phrase dite à voix haute rapporte des 엽전 en plus : +1, puis +2, puis +3.",[250,600,1200],[10,60,300],null],
+ well:["우물","Puits","Des relances de quête gratuites chaque jour : 1, puis 2, puis 3.",[150,400,900],[5,45,240],null],
+ cottage:["초가집","Maison au toit de chaume","순자 할머니 s'y installe et te dit chaque jour une phrase de la vie de tous les jours.",[120,300,700],[5,30,180],null],
+ manor:["기와집","Maison à toits de tuiles","김 선비, un lettré, s'y installe : chaque jour une phrase polie ou soutenue.",[250,600,1300],[10,90,360],null],
+ farm:["농가","Ferme","박 농부 s'y installe : chaque jour une phrase sur le temps, les saisons et la ferme.",[200,500,1100],[10,60,300],null],
+ mill:["방앗간","Moulin à eau","이 씨, le meunier, s'y installe : chaque jour une phrase sur le riz et la cuisine.",[250,600,1200],[10,90,360],null],
+ forge:["대장간","Forge","최 대장장이 s'y installe : un ouvrier de plus, puis des chantiers plus courts (−15 %, puis −30 %).",[400,900,1800],[15,120,480],null]});
 const MKT_RATE=[0,15,30,50],MKT_CAP=3,BUILDER2=800;
-const BEMO={hanok:"🏡",market:"🪙",seodang:"📜",jeongja:"📖",pagoda:"☸️",pond:"🐟",jangdok:"🏺",gate:"🏯"};
-function vil(){S.vil=S.vil||{};const v=S.vil;v.b=v.b||{};v.bu=v.bu||1;v.coll=v.coll||{};return v}
-function mergeVil(a,b){a=a||{};b=b||{};const o={b:{},bu:Math.max(a.bu||1,b.bu||1),coll:Object.assign({},b.coll||{},a.coll||{}),sc:(a.scu||0)>=(b.scu||0)?a.sc:b.sc,scu:Math.max(a.scu||0,b.scu||0)};
+const BEMO={hanok:"🏡",market:"🪙",seodang:"📜",jeongja:"📖",pagoda:"☸️",pond:"🐟",jangdok:"🏺",gate:"🏯",library:"📚",inn:"🍶",hall:"🗣️",well:"🪣",cottage:"🛖",manor:"🏠",farm:"🐄",mill:"🌾",forge:"⚒️"};
+const BGRP=id=>({library:1,inn:1,hall:1,well:1}[id]?"u":{cottage:1,manor:1,farm:1,mill:1,forge:1}[id]?"m":"v");
+const BGRPN={v:["건물","Les bâtiments du village"],u:["쓸모 있는 건물","Les bâtiments utiles"],m:["주민의 집","Les maisons des villageois"]};
+function vil(){S.vil=S.vil||{};const v=S.vil;v.b=v.b||{};v.bu=v.bu||1;v.coll=v.coll||{};v.hi=v.hi||{};return v}
+function mergeVil(a,b){a=a||{};b=b||{};const o={b:{},bu:Math.max(a.bu||1,b.bu||1),coll:Object.assign({},b.coll||{},a.coll||{}),sc:(a.scu||0)>=(b.scu||0)?a.sc:b.sc,scu:Math.max(a.scu||0,b.scu||0),hi:{}};
+  for(const src of [b.hi||{},a.hi||{}])for(const d in src)o.hi[d]=Object.assign({},o.hi[d]||{},src[d]);
   for(const id of new Set([...Object.keys(a.b||{}),...Object.keys(b.b||{})])){const x=(a.b||{})[id],y=(b.b||{})[id];
     if(!x||!y){o.b[id]=Object.assign({},x||y);continue}
     const w=x.lv!==y.lv?(x.lv>y.lv?x:y):((x.until||0)<=(y.until||0)?x:y);o.b[id]=Object.assign({},w,{r:Math.max(x.r||0,y.r||0),t0:Math.min(x.t0||Infinity,y.t0||Infinity)})}
@@ -23,6 +37,23 @@ function mergeVil(a,b){a=a||{};b=b||{};const o={b:{},bu:Math.max(a.bu||1,b.bu||1
 const bLv=id=>{const x=vil().b[id];if(!x)return 0;return x.until>Date.now()?x.lv-1:x.lv};
 const bBusy=id=>{const x=vil().b[id];return !!(x&&x.until>Date.now())};
 const buildersBusy=()=>Object.keys(BLD).filter(bBusy).length;
+const vBu=()=>vil().bu+(bLv("forge")>=1?1:0); // la forge fournit un ouvrier de plus
+const bMin=(id,lv)=>Math.max(1,Math.round(BLD[id][4][lv]*[1,1,.85,.7][bLv("forge")])); // durée d'un chantier (minutes), raccourcie par la forge
+const dayOf=ts=>Math.floor((ts-new Date().getTimezoneOffset()*6e4)/DAY);
+// niveau qu'avait un bâtiment tel jour (dates de fin de chaque niveau dans x.at)
+function lvOnDay(id,d){const x=vil().b[id];if(!x)return 0;const at=x.at||{};let n=0;for(let l=1;l<=x.lv;l++){const t=at[l]!=null?at[l]:(l===x.lv?x.until:(x.done||x.t0));if(t!=null&&dayOf(t)<=d)n=l}return n}
+const keyDay=k=>Math.round(Date.parse(k)/DAY);
+/* ---- effets des bâtiments utiles (comptés dans les 엽전 gagnés, la réserve de jokers, les relances) ---- */
+function libBonus(){if(!vil().b.library)return 0;const R=[0,3,6,10];let n=0;for(const o of [S.read||{},S.heard||{}])for(const k in o)n+=R[lvOnDay("library",+o[k])];return n}
+function hallBonus(){if(!vil().b.hall)return 0;const R=[0,1,2,3];let n=0;for(const k in S.log){const c=S.log[k][7]||0;if(c)n+=R[lvOnDay("hall",keyDay(k))]*c}return n}
+const wellFree=k=>vil().b.well?lvOnDay("well",keyDay(k)):0;
+function wellLeft(){if(!vil().b.well)return 0;const k=dstr(today()),o=shop();return Math.max(0,wellFree(k)-(o.rr[k]||0))}
+// jokers offerts par l'auberge : un tous les 7 / 5 / 3 jours, 2 au plus d'avance ; un joker utilisé puise d'abord dans ceux-là
+function innFree(){const x=vil().b.inn;if(!x||!x.at||x.at[1]==null)return {free:0,used:0};const t=today(),d1=dayOf(x.at[1]);if(d1>t)return {free:0,used:0};
+  const used=new Set(Object.keys((S.shop&&S.shop.fz)||{}).map(keyDay));let f=0,u=0,next=d1;
+  for(let d=d1;d<=t;d++){const L=lvOnDay("inn",d);if(!L){next=d+1;continue}if(d>=next){f=Math.min(2,f+1);next=d+[0,7,5,3][L]}if(used.has(d)&&f>0){f--;u++}}return {free:f,used:u}}
+// salut quotidien aux villageois : +3 엽전 chacun
+const vilHiCoins=()=>{const h=vil().hi||{};let n=0;for(const d in h)n+=Object.keys(h[d]).length;return 3*n};
 const villageLv=()=>Object.keys(BLD).reduce((s,id)=>s+bLv(id),0);
 function vilSpent(){const v=vil();let n=0;for(const id in v.b){const x=v.b[id];for(let l=0;l<x.lv;l++)n+=BLD[id]?BLD[id][3][l]:0;n+=x.r||0}return n+(v.bu-1)*BUILDER2}
 const vilCollected=()=>Object.values(vil().coll).reduce((x,n)=>x+n,0);
@@ -41,7 +72,8 @@ function bState(id){const lv=bLv(id),x=vil().b[id];
   return {t:`niveau ${lv}/3`,c:""}}
 // Dans la 3D : la fiche du bâtiment choisi, ou la liste de tous les bâtiments
 function v3Dir(k){const eras=typeof v3dEras==="function"?v3dEras():[];
-  const rows=Object.keys(BLD).map(id=>{const b=BLD[id],st=bState(id);return `<button class="v3drow ${st.c}" data-v3go="${id}"><i>${BEMO[id]}</i><span><b><span class="ko">${b[0]}</span> · ${b[1]}</b><small>${b[2]}</small><em>${st.t}</em></span><span class="go">›</span></button>`}).join("");
+  const row=id=>{const b=BLD[id],st=bState(id);return `<button class="v3drow ${st.c}" data-v3go="${id}"><i>${BEMO[id]}</i><span><b><span class="ko">${b[0]}</span> · ${b[1]}</b><small>${b[2]}</small><em>${st.t}</em></span><span class="go">›</span></button>`};
+  const rows=["v","u","m"].map(g=>`${g==="v"?"":`<h3><span class="ko">${BGRPN[g][0]}</span> · ${BGRPN[g][1]}</h3>`}${Object.keys(BLD).filter(id=>BGRP(id)===g).map(row).join("")}`).join("");
   const er=eras.map(e=>`<button class="v3drow${e.on?"":" lock"}" data-v3go="era:${e.id}"><i>${e.on?e.ic:"🔒"}</i><span><b><span class="ko">${e.ko}</span> · ${e.fr}</b><small>${e.on?e.era:`Apparaît avec le tampon de ${e.st} (voyage).`}</small></span><span class="go">›</span></button>`).join("");
   return `<div class="v3sheet${k||""}" role="dialog" aria-label="Les bâtiments du village"><div class="v3sh"><b>🏛 <span class="ko">건물</span> · Les bâtiments</b><button class="v3x" data-v3dir="0" aria-label="Fermer">✕</button></div><div class="v3sb"><p class="count">Touche un bâtiment : la caméra y va et sa fiche s'ouvre.</p>${rows}${er?`<h3><span class="ko">시대</span> · Les quartiers d'époque</h3>${er}`:""}<p class="count">🏠 Les autres maisons sont celles des villageois : elles font partie du décor.</p></div></div>`}
 
@@ -49,10 +81,89 @@ function v3Dir(k){const eras=typeof v3dEras==="function"?v3dEras():[];
 function vRow(id,bal,free){const b=BLD[id],lv=bLv(id),x=vil().b[id],busy=bBusy(id);let btn,info;
   if(busy){const left=x.until-Date.now(),rc=rushCost(left);info=`🔨 niveau ${x.lv} dans ${fmtLeft(left)}`;btn=`<button class="mini" data-vact="rush" data-id="${id}" ${bal>=rc?"":"disabled"}>⚡ ${rc} ${COIN}</button>`}
   else if(lv<3&&typeof bldLocked==="function"&&bldLocked(id)){const st=BLDNEED[id];info=`🔒 tampon de ${st.ko} (${st.fr})`;btn=`<button class="mini" data-act="voyage">🧭 Voyage</button>`}
-  else if(lv<3){const c=b[3][lv];info=lv?`niveau ${lv}/3 · améliorer : ${c} ${COIN}`:`à construire : ${c} ${COIN} · ${fmtLeft(b[4][lv]*6e4)}`;btn=`<button class="mini${bal>=c&&free>0?" on":""}" data-vact="up" data-id="${id}" ${bal>=c&&free>0?"":"disabled"}>${lv?"⬆ Améliorer":"🏗 Construire"}</button>`}
+  else if(lv<3){const c=b[3][lv];info=lv?`niveau ${lv}/3 · améliorer : ${c} ${COIN} · ${fmtLeft(bMin(id,lv)*6e4)}`:`à construire : ${c} ${COIN} · ${fmtLeft(bMin(id,lv)*6e4)}`;btn=`<button class="mini${bal>=c&&free>0?" on":""}" data-vact="up" data-id="${id}" ${bal>=c&&free>0?"":"disabled"}>${lv?"⬆ Améliorer":"🏗 Construire"}</button>`}
   else{info="niveau 3/3 ✓";btn=""}
   if(id==="market"&&lv&&!busy&&mktStock())btn=`<button class="mini on" data-vact="collect" data-id="market">🪙 Récolter ${mktStock()}</button>`+btn;
   return `<div class="setrow"><span>${BEMO[id]} <b class="ko">${b[0]}</b> · ${b[1]}<small>${info}</small></span><span class="stepper"><button class="mini" data-vb="${id}" aria-label="Voir sur la carte">👁</button>${btn}</span></div>`}
+/* ---- les villageois : chacun arrive quand sa maison est construite et dit une phrase par jour ----
+   phrase : [coréen, français, anglais, mot clé (forme du dictionnaire), sens en français, sens en anglais] */
+const VILL={
+ cottage:{n:"순자 할머니",fr:"Grand-mère Sunja",ic:"👵",p:[
+  ["밥 먹었어요?","Tu as mangé ? (une façon de dire bonjour)","Have you eaten? (a way to say hello)","먹다","manger","to eat"],
+  ["오늘 김치를 담가요.","Aujourd'hui, je fais du kimchi.","Today I'm making kimchi.","담그다","préparer (kimchi, conserves)","to make (kimchi), to pickle"],
+  ["손주가 다음 주에 와요.","Mon petit-enfant vient la semaine prochaine.","My grandchild is coming next week.","오다","venir","to come"],
+  ["날씨가 추우니까 따뜻하게 입어요.","Il fait froid, alors couvre-toi bien.","It's cold, so dress warmly.","입다","porter (un vêtement)","to wear"],
+  ["된장찌개 끓여 줄게요.","Je vais te faire un ragoût au doenjang.","I'll make you some doenjang stew.","끓이다","faire bouillir, cuisiner","to boil, to cook"],
+  ["천천히 많이 드세요.","Mange tranquillement, et beaucoup.","Eat slowly, and plenty.","드시다","manger (honorifique de 먹다)","to eat (honorific)"],
+  ["시장에서 고등어를 샀어요.","J'ai acheté du maquereau au marché.","I bought mackerel at the market.","사다","acheter","to buy"],
+  ["건강이 제일 중요해요.","La santé, c'est le plus important.","Health is the most important thing.","중요하다","important","to be important"]]},
+ manor:{n:"김 선비",fr:"Kim, le lettré",ic:"🧑‍🏫",p:[
+  ["처음 뵙겠습니다.","Enchanté (très poli).","Nice to meet you (formal).","뵙다","voir, rencontrer (humble)","to see, to meet (humble)"],
+  ["책을 읽으면 마음이 편해집니다.","Quand je lis, mon esprit s'apaise.","Reading calms my mind.","편해지다","devenir paisible","to become at ease"],
+  ["천천히 말씀해 주시겠어요?","Pourriez-vous parler lentement ?","Could you speak slowly?","말씀하다","parler (honorifique)","to speak (honorific)"],
+  ["배움에는 끝이 없습니다.","Apprendre n'a pas de fin.","There is no end to learning.","배우다","apprendre (배움 : l'apprentissage)","to learn"],
+  ["오늘도 수고하셨습니다.","Merci pour vos efforts aujourd'hui.","Thank you for your hard work today.","수고하다","se donner de la peine","to work hard"],
+  ["실례지만 성함이 어떻게 되세요?","Excusez-moi, quel est votre nom ?","Excuse me, may I ask your name?","성함","nom (honorifique de 이름)","name (honorific)"],
+  ["조금만 기다려 주십시오.","Veuillez patienter un instant.","Please wait a moment.","기다리다","attendre","to wait"],
+  ["좋은 하루 보내십시오.","Passez une bonne journée.","Have a good day.","보내다","passer (du temps), envoyer","to spend (time), to send"]]},
+ farm:{n:"박 농부",fr:"Park, le fermier",ic:"👨‍🌾",p:[
+  ["오늘 날씨가 참 맑네요.","Il fait vraiment beau aujourd'hui.","The sky is really clear today.","맑다","clair, dégagé","to be clear"],
+  ["비가 와서 논에 물이 많아요.","Il a plu : il y a beaucoup d'eau dans la rizière.","It rained, so the rice paddy is full of water.","오다","venir (비가 오다 : pleuvoir)","to come (to rain)"],
+  ["봄에는 모를 심어요.","Au printemps, on repique les plants de riz.","In spring we plant rice seedlings.","심다","planter","to plant"],
+  ["가을이 되면 벼가 노랗게 익어요.","En automne, le riz mûrit et devient jaune.","In autumn the rice ripens golden.","익다","mûrir","to ripen"],
+  ["아침 일찍 소에게 먹이를 줘요.","Tôt le matin, je donne à manger à la vache.","Early in the morning I feed the cow.","주다","donner","to give"],
+  ["올해 고추 농사가 잘됐어요.","Cette année, les piments ont bien donné.","This year's pepper crop went well.","잘되다","bien marcher, réussir","to go well"],
+  ["바람이 많이 불어서 추워요.","Le vent souffle fort, il fait froid.","The wind is blowing hard, so it's cold.","불다","souffler","to blow"],
+  ["내일은 눈이 올 것 같아요.","Je crois qu'il va neiger demain.","I think it will snow tomorrow.","오다","venir (눈이 오다 : neiger)","to come (to snow)"]]},
+ mill:{n:"이 씨 아저씨",fr:"M. Lee, le meunier",ic:"🧔",p:[
+  ["갓 찧은 쌀이 제일 맛있어요.","Le riz tout juste décortiqué est le meilleur.","Freshly milled rice tastes best.","찧다","piler, décortiquer","to pound, to mill"],
+  ["떡을 만들려면 찹쌀이 필요해요.","Pour faire du tteok, il faut du riz gluant.","To make rice cakes you need glutinous rice.","필요하다","nécessaire","to be necessary"],
+  ["밥을 지을 때 물을 조금 더 넣으세요.","Quand tu cuis le riz, mets un peu plus d'eau.","When you cook rice, add a little more water.","짓다","faire (밥을 짓다 : cuire le riz), construire","to make (to cook rice), to build"],
+  ["물레방아가 하루 종일 돌아가요.","La roue du moulin tourne toute la journée.","The water wheel turns all day long.","돌아가다","tourner","to turn"],
+  ["쌀 한 가마니는 무거워요.","Un sac de riz, c'est lourd.","A sack of rice is heavy.","무겁다","lourd","to be heavy"],
+  ["추석에는 송편을 빚어요.","À Chuseok, on façonne des songpyeon.","At Chuseok we shape songpyeon.","빚다","façonner (des boulettes)","to shape (dumplings)"],
+  ["배고프면 누룽지 좀 드세요.","Si tu as faim, prends un peu de nurungji.","If you're hungry, have some scorched rice.","배고프다","avoir faim","to be hungry"],
+  ["맛있게 드세요!","Bon appétit !","Enjoy your meal!","맛있다","délicieux","to be delicious"]]},
+ forge:{n:"최 대장장이",fr:"Choi, le forgeron",ic:"👷",p:[
+  ["망치로 쇠를 두드려요.","Je bats le fer au marteau.","I hammer the iron.","두드리다","frapper, battre","to hit, to hammer"],
+  ["낫 두 자루를 만들었어요.","J'ai fait deux faucilles.","I made two sickles.","만들다","faire, fabriquer","to make"],
+  ["불이 뜨거우니까 조심하세요.","Le feu est brûlant, faites attention.","The fire is hot, so be careful.","조심하다","faire attention","to be careful"],
+  ["이 호미는 삼천 원이에요.","Cette petite houe coûte trois mille wons.","This hoe is three thousand won.","이다","être","to be"],
+  ["하루에 열 시간 일해요.","Je travaille dix heures par jour.","I work ten hours a day.","일하다","travailler","to work"],
+  ["칼이 무뎌져서 갈아야 해요.","Le couteau s'est émoussé, il faut l'aiguiser.","The knife has gone dull, I need to sharpen it.","갈다","aiguiser, moudre","to sharpen, to grind"],
+  ["쇠는 뜨거울 때 두드려야 해요.","Il faut battre le fer pendant qu'il est chaud.","You must strike the iron while it's hot.","뜨겁다","brûlant","to be hot"],
+  ["내일까지 다 고쳐 드릴게요.","Je vous répare tout d'ici demain.","I'll fix everything for you by tomorrow.","고치다","réparer","to fix"]]},
+ inn:{n:"주모",fr:"l'aubergiste",ic:"👩‍🍳",p:[
+  ["어서 오세요! 국밥 한 그릇 드릴까요?","Bienvenue ! Je vous sers un bol de gukbap ?","Welcome! Shall I bring you a bowl of gukbap?","드리다","donner (honorifique de 주다)","to give (honorific)"],
+  ["먼 길 오느라 피곤하시죠?","Vous devez être fatigué par la route ?","You must be tired from the long road?","피곤하다","fatigué","to be tired"],
+  ["막걸리 한 잔 하실래요?","Un verre de makgeolli ?","Would you like a glass of makgeolli?","하다","faire (한 잔 하다 : boire un verre)","to do (to have a drink)"],
+  ["방이 하나 남았어요.","Il reste une chambre.","There's one room left.","남다","rester","to remain"],
+  ["여기서 하룻밤 쉬어 가세요.","Reposez-vous ici pour la nuit.","Rest here for the night.","쉬다","se reposer","to rest"],
+  ["계산은 나갈 때 하시면 돼요.","Vous pouvez payer en partant.","You can pay when you leave.","계산하다","payer, calculer","to pay, to calculate"],
+  ["내일 아침은 몇 시에 드릴까요?","À quelle heure je vous sers le petit-déjeuner ?","What time shall I serve breakfast?","드리다","donner (honorifique)","to give (honorific)"],
+  ["조심히 가세요. 또 오세요!","Bonne route, et revenez !","Take care, and come again!","가다","aller","to go"]]},
+ library:{n:"민지 사서",fr:"Minji, la bibliothécaire",ic:"👩‍💼",p:[
+  ["책은 2주 동안 빌릴 수 있어요.","On peut emprunter les livres pendant deux semaines.","You can borrow books for two weeks.","빌리다","emprunter","to borrow"],
+  ["도서관에서는 조용히 해 주세요.","Merci de faire silence à la bibliothèque.","Please be quiet in the library.","조용하다","calme, silencieux","to be quiet"],
+  ["이 소설 읽어 봤어요?","Tu as déjà lu ce roman ?","Have you read this novel?","읽다","lire","to read"],
+  ["반납은 저쪽에서 하세요.","Les retours, c'est par là.","Returns are over there.","반납하다","rendre (un emprunt)","to return (a loan)"],
+  ["요즘 무슨 책을 읽어요?","Qu'est-ce que tu lis en ce moment ?","What are you reading these days?","요즘","ces temps-ci","these days"],
+  ["모르는 단어는 사전에서 찾아요.","Les mots inconnus, je les cherche dans le dictionnaire.","I look up unknown words in the dictionary.","찾다","chercher","to look for"]]},
+ hall:{n:"이장님",fr:"le chef du village",ic:"🧓",p:[
+  ["마을 회의는 저녁 일곱 시에 해요.","La réunion du village est à sept heures du soir.","The village meeting is at seven in the evening.","회의","réunion","meeting"],
+  ["새로 이사 오셨어요? 반가워요.","Vous venez d'emménager ? Enchanté.","Did you just move in? Nice to meet you.","이사 오다","emménager","to move in"],
+  ["다 같이 이야기해 봐요.","Parlons-en tous ensemble.","Let's all talk about it together.","이야기하다","parler, discuter","to talk"],
+  ["내일 마을 잔치가 있어요.","Demain, il y a une fête au village.","There's a village feast tomorrow.","있다","il y a, avoir","to exist, to have"],
+  ["의견이 있으면 말해 주세요.","Si vous avez un avis, dites-le.","If you have an opinion, please say it.","말하다","dire, parler","to say, to speak"],
+  ["우리 마을이 점점 커지고 있어요.","Notre village grandit peu à peu.","Our village is getting bigger and bigger.","커지다","grandir","to grow bigger"]]}};
+const vilPhrase=id=>{const V=VILL[id];if(!V)return null;let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%997;return V.p[(today()+h)%V.p.length]};
+const vilHere=()=>Object.keys(VILL).filter(id=>bLv(id)>=1);
+// carte d'un villageois : phrase du jour, mot clé (forme du dictionnaire + sens), écoute et salut (+3 엽전 par jour)
+function vilCard(id){const V=VILL[id],ph=vilPhrase(id),hi=!!((vil().hi[today()]||{})[id]);if(!V||!ph)return "";
+  return `<div class="vilc"><div class="vilh"><span class="vilic">${V.ic}</span><b class="ko">${V.n}</b><small>${V.fr} · ${BEMO[id]} <span class="ko">${BLD[id][0]}</span></small></div>
+  <p class="vilko"><button class="mini" data-say="${ph[0].replace(/"/g,"&quot;")}" aria-label="Écouter">🔊</button> <span class="ko">${ph[0]}</span></p><p class="count">${ph[1]}<br><i>${ph[2]}</i></p>
+  <p class="vilkw"><b class="ko">${ph[3]}</b> · ${ph[4]} · <i>${ph[5]}</i></p>
+  ${hi?`<span class="tagok">✓ Salué aujourd'hui</span>`:`<button class="btn" data-vhi="${id}">인사하기 · Saluer (+3 ${COIN})</button>`}</div>`}
 /* ---- dessins des bâtiments (base au point 0,0) ---- */
 /* ---- dessins des bâtiments, style village hanok réaliste (21 déc.) : base au point 0,0 ---- */
 let VSC="spring";
@@ -108,7 +219,7 @@ const VPAL={spring:{sky:["#a9d4f2","#e9f4fb"],m:["#9db8c9","#7f9fa0","#5d8466"],
 function villageSVG(sel){const sc=vScene();VSC=sc;const P=VPAL[sc],now=Date.now();
   const tree=(x,y,i)=>sc==="cherry"&&i%2===0?cherryT(x,y,.9):(i%3===1?persimmon(x,y,.85):pine(x,y,.9));
   const trees=[[22,120],[384,112],[18,232],[386,236],[160,62],[248,60],[140,278],[268,282],[60,74],[344,72]].map(([x,y],i)=>tree(x,y,i)).join("");
-  const parts=Object.keys(BLD).sort((a,b)=>BLD[a][5][1]-BLD[b][5][1]).map(id=>{const [x,y]=BLD[id][5],lv=bLv(id),busy=bBusy(id),s=.9+.1*Math.max(0,lv-1),xx=vil().b[id];
+  const parts=Object.keys(BLD).filter(id=>BLD[id][5]).sort((a,b)=>BLD[a][5][1]-BLD[b][5][1]).map(id=>{const [x,y]=BLD[id][5],lv=bLv(id),busy=bBusy(id),s=.9+.1*Math.max(0,lv-1),xx=vil().b[id];
     const inner=lv||busy?bldArt(id,Math.max(1,busy?xx.lv:lv)):`<path d="M-26 0 l26 -11 l26 11 l-26 11z" fill="rgba(120,90,50,.25)" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3"/><text x="0" y="4" font-size="14" text-anchor="middle" fill="#fff" font-weight="800" stroke="rgba(0,0,0,.35)" stroke-width="2" paint-order="stroke">+</text>`;
     const scaffold=busy?`<g class="scaf" opacity=".95"><path d="M-30 0 v-50 M30 0 v-50 M-30 -16 h60 M-30 -34 h60 M-30 0 l60 -34 M-30 -34 l60 34" stroke="#a07a4a" stroke-width="2.2"/><text x="0" y="-58" font-size="15" text-anchor="middle" class="hammer">🔨</text></g><rect x="-26" y="10" width="52" height="7" rx="3.5" fill="rgba(0,0,0,.45)"/><rect x="-25" y="11" width="${50*Math.min(1,(now-(xx.t0||now))/Math.max(1,(xx.until-(xx.t0||now))))}" height="5" rx="2.5" fill="#f6c84c"/>`:"";
     const ready=id==="market"&&lv&&!busy&&mktStock()>0?`<g class="mready"><circle cx="24" cy="-48" r="12" fill="#fff" stroke="#e0b93f" stroke-width="2"/><text x="24" y="-43" font-size="13" text-anchor="middle">🪙</text></g>`:"";
@@ -145,24 +256,28 @@ function villageSVG(sel){const sc=vScene();VSC=sc;const P=VPAL[sc],now=Date.now(
   </svg>`}
 
 /* ---- vue ---- */
-function vVillage(s){const is3d=typeof v3dOn==="function"&&v3dOn(),v=vil(),sel=s.sel||"hanok",b=BLD[sel],lv=bLv(sel),x=v.b[sel],busy=bBusy(sel),bal=balance(),free=v.bu-buildersBusy();
+function vVillagers(){const L=vilHere();if(!L.length)return `<section class="vpanel"><b>🧑‍🤝‍🧑 <span class="ko">주민</span> · Les villageois</b><p class="count">Construis une maison (초가집, 기와집, ferme, moulin, forge) ou l'auberge, la bibliothèque, la maison commune : quelqu'un viendra s'y installer et te dira chaque jour une phrase coréenne. Salue-le : +3 ${COIN}.</p></section>`;
+  const todo=L.filter(id=>!(vil().hi[today()]||{})[id]).length;
+  return `<section><h2><span class="ko">주민</span> · Les villageois du jour${todo?` <small class="count">· ${todo} à saluer</small>`:""}</h2><div class="vilg">${L.map(vilCard).join("")}</div></section>`}
+function vVillage(s){const is3d=typeof v3dOn==="function"&&v3dOn(),v=vil(),sel=s.sel||"hanok",b=BLD[sel],lv=bLv(sel),x=v.b[sel],busy=bBusy(sel),bal=balance(),free=vBu()-buildersBusy();
   let act="";
   if(busy){const left=x.until-Date.now(),rc=rushCost(left);act=`<p class="count">🔨 Chantier vers le niveau ${x.lv} : encore ${fmtLeft(left)}.</p><button class="btn${bal>=rc?"":" ghost"}" data-vact="rush" ${bal>=rc?"":"disabled"}>⚡ 지금 완료 · Finir maintenant (${rc} ${COIN})</button>`}
   else if(lv<3&&typeof bldLocked==="function"&&bldLocked(sel)){const st=BLDNEED[sel];act=`<p class="count">🔒 Gagne le tampon de <b class="ko">${st.ko}</b> (${st.fr}) dans le voyage pour le construire.</p><button class="btn ghost" data-act="voyage">🧭 여행 · Voir le voyage</button>`}
-  else if(lv<3){const c=b[3][lv],d=b[4][lv];act=`<button class="btn big${bal>=c&&free>0?"":" ghost"}" data-vact="up" ${bal>=c&&free>0?"":"disabled"}>${lv?`⬆ 레벨 ${lv+1} · Améliorer`:"🏗 짓기 · Construire"} — ${c} ${COIN} · ${fmtLeft(d*6e4)}</button>${free<=0?`<p class="count">Tous tes ouvriers sont occupés.</p>`:bal<c?`<p class="count">Il te manque ${c-bal} ${COIN}.</p>`:""}`}
+  else if(lv<3){const c=b[3][lv],d=bMin(sel,lv);act=`<button class="btn big${bal>=c&&free>0?"":" ghost"}" data-vact="up" ${bal>=c&&free>0?"":"disabled"}>${lv?`⬆ 레벨 ${lv+1} · Améliorer`:"🏗 짓기 · Construire"} — ${c} ${COIN} · ${fmtLeft(d*6e4)}</button>${free<=0?`<p class="count">Tous tes ouvriers sont occupés.</p>`:bal<c?`<p class="count">Il te manque ${c-bal} ${COIN}.</p>`:""}`}
   else act=`<p class="tagok">✓ Niveau maximum</p>`;
   const mk=sel==="market"&&lv?`<div class="mkbox"><b>🪙 ${mktStock()} en stock</b><small>+${MKT_RATE[lv]} par jour travaillé · réserve max ${MKT_RATE[lv]*MKT_CAP}</small><button class="btn" data-vact="collect" ${mktStock()?"":"disabled"}>수확 · Récolter</button></div>`:"";
   const ovid=s.v3dir?"dir":s.card?(s.era?"e:"+s.era:"b:"+sel):"",ovk=ovid&&ovid===s.ovid?" still":"";s.ovid=ovid;
   const keep=[".v3sb",".v3card"].map(q=>{const e=document.querySelector(q);return e?e.scrollTop:0});
   const scenes=Object.keys(SCENES).map(k=>{const own=k==="spring"||(S.shop&&S.shop.own["vs-"+k]);return own?`<button class="chip" aria-pressed="${vScene()===k}" data-vsc="${k}">${SCENES[k][0]} · ${SCENES[k][1]}</button>`:""}).join("");
   $("#view").innerHTML=`${backBtn()}<h1>까치 마을<small>Le village de 까치 : construis et améliore avec tes 엽전. Les chantiers prennent du vrai temps, comme dans Clash of Clans.</small></h1>
-  <div class="vstats"><span>🏯 마을 Nv ${villageLv()}</span><span>👷 ${free}/${v.bu} libre${free>1?"s":""}</span><span>${COIN} ${bal}</span></div>
-  <div class="vwrap${is3d?" is3d":""}${is3d&&s.v3full?" v3full":""}">${is3d?`<div class="v3d" id="v3d">${typeof v3dReady==="function"&&v3dReady()?"":`<p class="v3dload">🏯 마을을 짓는 중… · Chargement du village en 3D…</p>`}${s.v3dir?v3Dir(ovk):s.card?(s.era&&typeof v3dEraCard==="function"?`<div class="v3card${ovk}">${v3dEraCard(s.era)}</div>`:`<div class="v3card${ovk}"><button class="v3x" data-v3card="0" aria-label="Fermer">✕</button><div class="vph"><b class="ko">${BEMO[sel]} ${b[0]}</b><span>${b[1]} · ${lv?`niveau ${lv}/3`:"pas encore construit"}</span></div><p class="count">${b[2]}</p>${mk}${act}</div>`):""}</div>`:villageSVG(sel)}</div>
+  <div class="vstats"><span>🏯 마을 Nv ${villageLv()}</span><span>👷 ${free}/${vBu()} libre${free>1?"s":""}</span>${vilHere().length?`<span>🧑‍🤝‍🧑 ${vilHere().length} villageois</span>`:""}<span>${COIN} ${bal}</span></div>
+  <div class="vwrap${is3d?" is3d":""}${is3d&&s.v3full?" v3full":""}">${is3d?`<div class="v3d" id="v3d">${typeof v3dReady==="function"&&v3dReady()?"":`<p class="v3dload">🏯 마을을 짓는 중… · Chargement du village en 3D…</p>`}${s.v3dir?v3Dir(ovk):s.card?(s.era&&typeof v3dEraCard==="function"?`<div class="v3card${ovk}">${v3dEraCard(s.era)}</div>`:`<div class="v3card${ovk}"><button class="v3x" data-v3card="0" aria-label="Fermer">✕</button><div class="vph"><b class="ko">${BEMO[sel]} ${b[0]}</b><span>${b[1]} · ${lv?`niveau ${lv}/3`:"pas encore construit"}</span></div><p class="count">${b[2]}</p>${lv&&VILL[sel]?vilCard(sel):""}${mk}${act}</div>`):""}</div>`:villageSVG(sel)}</div>
   ${typeof webglOK==="function"&&webglOK()?`<div class="v3dbar"><button class="chip" data-v3d="${is3d?0:1}">${is3d?"🗺 Vue dessinée":"🧊 Vue 3D"}</button>${is3d?`<button class="chip" data-v3dir="1">🏛 Bâtiments</button><button class="chip" data-v3f="1">⛶ Plein écran</button>`:""}<span class="count">${is3d?(matchMedia("(pointer:fine)").matches?"Glisse pour te promener · clic droit (ou Maj) + glisser pour tourner · molette pour zoomer · ZQSD ou flèches · touche un nom pour voir le bâtiment.":"Glisse un doigt pour te promener · pince pour zoomer · tourne ou incline à deux doigts · touche un nom pour voir le bâtiment."):"Le village existe aussi en 3D."}</span></div>`:""}
   ${typeof eraPanel==="function"?eraPanel(s):""}
-  <section class="vpanel"><div class="vph"><b class="ko">${b[0]}</b><span>${b[1]} · ${lv?`niveau ${lv}/3`:"pas encore construit"}</span></div><p class="count">${b[2]}</p>${mk}${act}</section>
+  ${vVillagers()}
+  <section class="vpanel"><div class="vph"><b class="ko">${BEMO[sel]} ${b[0]}</b><span>${b[1]} · ${lv?`niveau ${lv}/3`:"pas encore construit"}</span></div><p class="count">${b[2]}</p>${mk}${act}</section>
   ${v.bu<2?`<section class="vpanel"><b>👷 두 번째 일꾼 · 2e ouvrier</b><p class="count">Deux chantiers en même temps.</p><button class="btn${bal>=BUILDER2?"":" ghost"}" data-vact="builder" ${bal>=BUILDER2?"":"disabled"}>${s.cb?"Confirmer ? ":""}${BUILDER2} ${COIN}</button></section>`:""}
-  <section class="vlist"><h2><span class="ko">건물</span> · Tous les bâtiments</h2>${Object.keys(BLD).map(id=>vRow(id,bal,free)).join("")}</section>
+  ${["v","u","m"].map(g=>`<section class="vlist"><h2><span class="ko">${BGRPN[g][0]}</span> · ${BGRPN[g][1]}</h2>${g==="u"?`<p class="count">Ils t'aident vraiment à apprendre : plus de 엽전 pour lire, écouter et parler, des jokers de série, des relances de quête.</p>`:g==="m"?`<p class="count">Chaque maison construite fait venir un villageois qui te dit une phrase coréenne par jour.</p>`:""}${Object.keys(BLD).filter(id=>BGRP(id)===g).map(id=>vRow(id,bal,free)).join("")}</section>`).join("")}
   <section><h2><span class="ko">마을 풍경</span> · Décor du village</h2><div class="chips">${scenes}</div><p class="count">D'autres décors (hiver, automne, nuit aux lanternes, cerisiers) sont dans la boutique, catégorie « 마을 ».</p></section>`;
   [".v3sb",".v3card"].forEach((q,i)=>{const e=keep[i]&&ovk&&document.querySelector(q);if(e)e.scrollTop=keep[i]});
   if(typeof v3dOn==="function"&&v3dOn())v3dMount(document.getElementById("v3d"),sel);
@@ -170,11 +285,12 @@ function vVillage(s){const is3d=typeof v3dOn==="function"&&v3dOn(),v=vil(),sel=s
 document.addEventListener("click",e=>{const s=cur();if(s.v!=="village")return;const t=e.target;
   const g=t.closest("[data-vb]");if(g){e.stopPropagation();const same=s.sel===g.dataset.vb;s.sel=g.dataset.vb;s.era=null;s.card=1;s.v3dir=false;sfx("next");s.keepScroll=true;render();s.keepScroll=false;
     const d=document.getElementById("v3d");if(d){if(same&&typeof v3dFly==="function")v3dFly(s.sel);d.scrollIntoView({behavior:"smooth",block:"center"})}return}
+  const hi=t.closest("[data-vhi]");if(hi){e.stopPropagation();const v=vil(),d=today(),id=hi.dataset.vhi;if(bLv(id)<1)return;v.hi[d]=v.hi[d]||{};if(v.hi[d][id])return;v.hi[d][id]=1;save();sfx("coin");confetti(25);syToast(`${VILL[id].ic} ${VILL[id].n} : 반가워요! · +3 ${COIN}`);s.keepScroll=true;render();s.keepScroll=false;return}
   const sc=t.closest("[data-vsc]");if(sc){e.stopPropagation();const v=vil();v.sc=sc.dataset.vsc;v.scu=Date.now();save();s.keepScroll=true;render();s.keepScroll=false;return}
   const a=t.closest("[data-vact]");if(!a)return;e.stopPropagation();const v=vil(),id=a.dataset.id||s.sel||"hanok",k=a.dataset.vact,bal=balance();s.sel=id;
-  if(k==="up"){const lv=bLv(id);if(typeof bldLocked==="function"&&bldLocked(id))return;if(lv>=3||bBusy(id)||v.bu-buildersBusy()<=0)return;const c=BLD[id][3][lv];if(bal<c)return;
-    const x=v.b[id]||(v.b[id]={lv:0,r:0});x.lv=lv+1;x.t0=Date.now();x.until=Date.now()+BLD[id][4][lv]*6e4;if(id==="market"&&lv===0)x.done=x.until;save();sfx("buy");confetti(30);syToast(`🔨 Chantier lancé : ${BLD[id][0]} niveau ${x.lv}, prêt dans ${fmtLeft(x.until-Date.now())}`)}
-  else if(k==="rush"){const x=v.b[id];if(!x||!bBusy(id))return;const rc=rushCost(x.until-Date.now());if(bal<rc)return;x.r=(x.r||0)+rc;x.until=Date.now()-1;if(id==="market"&&x.lv===1)x.done=Date.now();save();sfx("fanfare");confetti(90);syToast(`✨ ${BLD[id][0]} niveau ${x.lv} terminé !`)}
+  if(k==="up"){const lv=bLv(id);if(typeof bldLocked==="function"&&bldLocked(id))return;if(lv>=3||bBusy(id)||vBu()-buildersBusy()<=0)return;const c=BLD[id][3][lv];if(bal<c)return;
+    const x=v.b[id]||(v.b[id]={lv:0,r:0});x.lv=lv+1;x.t0=Date.now();x.until=Date.now()+bMin(id,lv)*6e4;x.at=Object.assign({},x.at,{[x.lv]:x.until});if(id==="market"&&lv===0)x.done=x.until;save();sfx("buy");confetti(30);syToast(`🔨 Chantier lancé : ${BLD[id][0]} niveau ${x.lv}, prêt dans ${fmtLeft(x.until-Date.now())}`)}
+  else if(k==="rush"){const x=v.b[id];if(!x||!bBusy(id))return;const rc=rushCost(x.until-Date.now());if(bal<rc)return;x.r=(x.r||0)+rc;x.until=Date.now()-1;x.at=Object.assign({},x.at,{[x.lv]:x.until});if(id==="market"&&x.lv===1)x.done=Date.now();save();sfx("fanfare");confetti(90);syToast(`✨ ${BLD[id][0]} niveau ${x.lv} terminé !`)}
   else if(k==="collect"){const n=mktStock();if(!n)return;v.coll[Date.now()]=n;save();sfx("coin");confetti(40);syToast(`🪙 Récolte du marché : +${n} ${COIN}`)}
   else if(k==="builder"){if(v.bu>=2||bal<BUILDER2)return;if(!s.cb){s.cb=1}else{v.bu=2;s.cb=0;save();sfx("buy");confetti(60);syToast("👷 Un 2e ouvrier rejoint le village !")}}
   s.keepScroll=true;render();s.keepScroll=false},true);

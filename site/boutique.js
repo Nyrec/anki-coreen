@@ -315,7 +315,7 @@ const ACH=[
 const achDone=a=>a.cur()>=a.goal;
 
 /* ---- gains ---- */
-const EARN=[["Niveau TOPIK atteint au test (1급 → 6급)","100 à 500"],["Bonne réponse",1],["Phrase dite à voix haute",2],["Étape de la séance finie",5],["Séance complète",15],["Histoire lue ou émission écoutée",5],["Quête du jour","10 à 25"],["Succès débloqué",25],["Palier de série (3, 7, 14, 30… jours)","× 3 le nombre de jours"]];
+const EARN=[["Niveau TOPIK atteint au test (1급 → 6급)","100 à 500"],["도서관 Bibliothèque : histoire lue ou émission écoutée","+3 à +10"],["마을회관 Maison commune : phrase dite à voix haute","+1 à +3"],["Saluer un villageois (une fois par jour chacun)",3],["Bonne réponse",1],["Phrase dite à voix haute",2],["Étape de la séance finie",5],["Séance complète",15],["Histoire lue ou émission écoutée",5],["Quête du jour","10 à 25"],["Succès débloqué",25],["Palier de série (3, 7, 14, 30… jours)","× 3 le nombre de jours"]];
 let ECACHE=null;function earned(){if(ECACHE&&Date.now()-ECACHE.t<700)return ECACHE.v;const v=earnedRaw();ECACHE={t:Date.now(),v};return v}
 function earnedRaw(){let n=0;const g=preset();
   const dbl=(S.shop&&S.shop.dbl)||{};
@@ -327,15 +327,16 @@ function earnedRaw(){let n=0;const g=preset();
     n+=dbl[d]?2*m:m}
   n+=5*(Object.keys(S.read||{}).length+Object.keys(S.heard||{}).length);
   if(typeof vilCollected==="function")n+=vilCollected();
+  if(typeof libBonus==="function")n+=libBonus()+hallBonus()+vilHiCoins(); // bibliothèque, maison commune, saluts aux villageois
   if(typeof voyCoins==="function")n+=voyCoins();
   const so=shop();n+=Object.keys(so.gift).reduce((x,d)=>x+giftAmt(d),0);n+=SETS.filter(setDone).reduce((x,st)=>x+st[4],0);
   n+=25*ACH.filter(achDone).length;n+=TK_COINS[typeof tkBest==="function"?tkBest():0]||0;const b=bestStreak();n+=MILES.filter(m=>b>=m).reduce((x,m)=>x+3*m,0);return n}
-function spent(){const o=shop();return Object.keys(o.own).reduce((x,id)=>x+(ITEM[id]?(o.boxed&&o.boxed[id]?0:(o.paid[id]!=null?o.paid[id]:ITEM[id][4])):0),0)+o.fzb*ITEM.freeze[4]+Object.keys(o.dbl).length*ITEM.double[4]+(o.box||0)*ITEM.mystery[4]+Object.values(o.rr).reduce((x,n)=>x+n,0)*ITEM.reroll[4]+(typeof vilSpent==="function"?vilSpent():0)+offSpent()}
+function spent(){const o=shop();return Object.keys(o.own).reduce((x,id)=>x+(ITEM[id]?(o.boxed&&o.boxed[id]?0:(o.paid[id]!=null?o.paid[id]:ITEM[id][4])):0),0)+o.fzb*ITEM.freeze[4]+Object.keys(o.dbl).length*ITEM.double[4]+(o.box||0)*ITEM.mystery[4]+Object.entries(o.rr).reduce((x,[k,n])=>x+Math.max(0,n-(typeof wellFree==="function"?wellFree(k):0)),0)*ITEM.reroll[4]+(typeof vilSpent==="function"?vilSpent():0)+offSpent()}
 const balance=()=>Math.max(0,earned()-spent());
 function level(){const xp=earned(),lv=Math.floor(Math.sqrt(xp/50))+1,a=50*(lv-1)**2,b=50*lv**2;return {lv,xp,p:(xp-a)/(b-a),next:b-xp}}
 
 /* ---- joker de série 🧊 : couvre automatiquement les jours manqués (au plus 2 en réserve) ---- */
-const fzLeft=()=>{const o=shop();return o.fzb-Object.keys(o.fz).length};
+const fzLeft=()=>{const o=shop(),I=typeof innFree==="function"?innFree():{free:0,used:0};return o.fzb-(Object.keys(o.fz).length-I.used)+I.free}; // + jokers offerts par l'auberge (주막)
 function applyFreeze(){const o=shop();let left=fzLeft();if(left<=0)return;const t=today();
   const gap=[];let d=t-1;while(gap.length<=left&&!activeDay(S.log[dstr(d)])&&!o.fz[dstr(d)]){gap.push(dstr(d));d--}
   if(!gap.length||gap.length>left)return;if(!activeDay(S.log[dstr(d)])&&!o.fz[dstr(d)])return; // rien à sauver avant le trou
@@ -362,7 +363,7 @@ const fmtMD=md=>md.slice(3)+"/"+md.slice(0,2);
 /* ---- promo du jour : un objet à −40 %, le même sur tous tes appareils ---- */
 const hashS=s=>{let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h};
 function dealFor(d){const pool=SHOP.filter(x=>!["item"].includes(x[1])&&x[4]>=150&&!(x[5]&&x[5].season&&!inSeason(x[5].season)));return pool[hashS("deal"+d)%pool.length][0]}
-function priceOf(it){return dealFor(dstr(today()))===it[0]?Math.round(it[4]*.6/10)*10:it[4]}
+function priceOf(it){if(it[0]==="reroll"&&typeof wellLeft==="function"&&wellLeft()>0)return 0;return dealFor(dstr(today()))===it[0]?Math.round(it[4]*.6/10)*10:it[4]}
 /* ---- cadeau quotidien de 까치 : 10 à 30 엽전 à ouvrir une fois par jour ---- */
 const giftAmt=d=>10+hashS("gift"+d)%21;
 /* ---- ensembles : tout posséder rapporte un bonus ---- */
@@ -423,7 +424,7 @@ function vRoom(s){s.tabr=s.tabr||"shop";const o=shop(),L=level(),bal=balance(),W
     <div class="chips slotf">${["all",...sls].map(k=>`<button class="chip" aria-pressed="${(s.slot||"all")===k}" data-slotf="${k}">${k==="all"?"전체 · Tout":SLOTS[k][0]+" · "+SLOTS[k][1]}</button>`).join("")}</div>`+sls.filter(sl=>!s.slot||s.slot==="all"||s.slot===sl).map(sl=>{const its=SHOP.filter(x=>x[1]===sl);return `<section><h2><span class="ko">${SLOTS[sl][0]}</span> · ${SLOTS[sl][1]}</h2><div class="shopg">${its.map(it=>{
       const [id,,ko,fr,price,,isNew]=it,own=!!o.own[id],lk=lockOf(it),fz=id==="freeze",fzl=fzLeft(),dblT=id==="double"&&!!o.dbl[dstr(today())],box=id==="mystery",boxEmpty=box&&!boxPool().length,rrT=id==="reroll"&&((o.rr[dstr(today())]||0)>=3),full=(fz&&fzl>=FZ_MAX)||dblT||boxEmpty||rrT,pr=priceOf(it),deal=pr<price,afford=bal>=pr,conf=s.confirm===id;
       const pv=pvOf(it,76),on=sl==="deco"?!!o.deco[id]:sl==="vscene"?vScene()===id.slice(3):W[sl]===id;
-      const btn=sl==="item"?(full?`<span class="tagok">${fz?`${fzl} / ${FZ_MAX} en réserve`:dblT?"× 2 actif aujourd'hui !":rrT?"3 relances déjà utilisées aujourd'hui":"tu as déjà tout ce que la boîte contient"}</span>`:`<button class="btn${afford?"":" ghost"}" data-buy="${id}" ${afford?"":"disabled"}>${conf?`Confirmer ? ${pr} ${COIN}`:`${deal?`<s>${price}</s> `:""}${pr} ${COIN}`}</button>`)
+      const btn=sl==="item"?(full?`<span class="tagok">${fz?`${fzl} / ${FZ_MAX} en réserve`:dblT?"× 2 actif aujourd'hui !":rrT?"3 relances déjà utilisées aujourd'hui":"tu as déjà tout ce que la boîte contient"}</span>`:`<button class="btn${afford?"":" ghost"}" data-buy="${id}" ${afford?"":"disabled"}>${!pr&&id==="reroll"?`🪣 Gratuit (puits) · ${wellLeft()} aujourd'hui`:conf?`Confirmer ? ${pr} ${COIN}`:`${deal?`<s>${price}</s> `:""}${pr} ${COIN}`}</button>`)
         :own?`<button class="btn ghost" data-wear="${id}">${on?"✓ "+USE[sl][1]:USE[sl][0]}</button>`
         :lk?`<span class="lock">${lk}</span>`:`<button class="btn${afford?"":" ghost"}" data-buy="${id}" ${afford?"":"disabled"}>${conf?`Confirmer ? ${pr} ${COIN}`:`${deal?`<s>${price}</s> `:""}${pr} ${COIN}`}</button>${afford?"":`<small class="miss">il manque ${pr-bal} ${COIN}</small>`}`;
       return `<div class="sitem${own?" own":""}${lk&&!own?" locked":""}${conf?" conf":""}${deal&&!own?" deal":""}">${deal&&!own?`<span class="newtag dealtag">−40 %</span>`:isNew&&!own?`<span class="newtag">새 · Nouveau</span>`:""}<button class="pvw" data-try="${["item","bg","title","theme"].includes(sl)?"":id}" aria-label="Essayer">${pv}</button><b class="ko">${ko}</b><span class="fr">${fr}${fz?` · sauve ta série si tu oublies un jour (${fzl} en réserve)`:""}</span>${btn}</div>`}).join("")}</div></section>`}).join("");
@@ -479,7 +480,7 @@ document.addEventListener("click",e=>{const t=e.target,s=cur();
   const tb=t.closest("[data-tabr]");if(tb){e.stopPropagation();s.tabr=tb.dataset.tabr;s.confirm=null;render();return}
   const tr=t.closest("[data-try]");if(tr){e.stopPropagation();s.try=tr.dataset.try||null;s.keepScroll=true;render();s.keepScroll=false;$("#main").scrollTo({top:0,behavior:"smooth"});return}
   const by=t.closest("[data-buy]");if(by){e.stopPropagation();const id=by.dataset.buy,it=ITEM[id],o=shop();
-    if(s.confirm!==id){s.confirm=id;s.keepScroll=true;render();s.keepScroll=false;return}
+    if(s.confirm!==id&&!(id==="reroll"&&priceOf(it)===0)){s.confirm=id;s.keepScroll=true;render();s.keepScroll=false;return}
     const pr=priceOf(it);if(balance()<pr||lockOf(it))return;
     let msg=`${it[2]} · ${it[3]} : à toi !`;
     if(id==="freeze"){if(fzLeft()>=FZ_MAX)return;o.fzb++;msg="🧊 Joker en réserve : il sauvera ta série si tu oublies un jour"}

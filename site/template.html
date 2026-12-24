@@ -937,6 +937,16 @@ nav.tabs button{min-width:0}
 html:has(.vwrap.v3full){overflow:hidden}
 #view:has(.vwrap.v3full){animation:none!important;transform:none!important}
 #view.vstill>*{animation:none!important}.v3card.still,.v3sheet.still{animation:none}
+/* villageois du jour (24 déc.) */
+.vilg{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.vilc{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.vilh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.vilh b{font-size:16px}.vilh small{flex-basis:100%;margin-left:44px;margin-top:-6px;font-size:12px;color:var(--muted)}
+.vilic{font-size:21px;width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:var(--jjok-soft)}
+.vilko{display:flex;gap:8px;align-items:flex-start;margin:2px 0 0;font-size:18px;line-height:1.35}.vilko .mini{flex:none}
+.vilc .count{margin:0;font-size:13px;line-height:1.4}.vilc .count i{opacity:.85}
+.vilkw{margin:0;padding:6px 10px;border-radius:10px;font-size:13px;line-height:1.35;background:var(--jjok-soft)}
+.vilc .btn{align-self:flex-start;margin-top:2px;padding:8px 14px;font-size:14px}.vilc .tagok{align-self:flex-start}
+.v3card .vilc{margin:6px 0;padding:10px 12px;background:#f3f5fa;box-shadow:none;color:#1d2330}.v3card .vilc .count i,.v3card .vilh small{display:none}.v3card .vilh small{color:#5b6372}.v3card .vilko{font-size:16px}.v3card .vilkw{background:#e8effc}.v3card .vilc .btn{width:auto}
 </style>
 </head>
 <body>
