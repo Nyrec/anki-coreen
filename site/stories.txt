@@ -569,3 +569,28 @@ g V-(으)ㄹ 때 | Quand : au passé, -았/었을 때. 경기가 끝났을 때 =
 g A/V-지만 | Mais : 가사는 모르지만 따라 해 볼게요 = « je ne connais pas les paroles, mais je vais essayer de suivre ».
 q 사람들은 머리에 뭘 썼어요? ~ Que portaient les gens sur la tête ? ~ What did people wear on their heads? | 주황색 봉지를 썼어요 ~ Des sacs orange ~ Orange bags | 빨간 모자를 썼어요 ~ Des casquettes rouges ~ Red caps | 아무것도 안 썼어요 ~ Rien ~ Nothing
 q 경기가 끝났을 때 루카 씨는 어땠어요? ~ Comment était Luka à la fin du match ? ~ How was Luka when the game ended? | 목소리가 거의 안 나왔어요 ~ Il n'avait presque plus de voix ~ He had almost lost his voice | 너무 졸렸어요 ~ Il avait très sommeil ~ He was very sleepy | 규칙을 다 알게 됐어요 ~ Il avait compris toutes les règles ~ He understood all the rules
+
+= busan5 | A2 | Un week-end à Busan | 부산에서 보내는 주말 | 5 | La dernière matinée à Dongnae | 동래에서 보낸 마지막 아침
+@ N | 일요일 아침, 루카는 서울에 돌아가기 전에 민호 씨를 다시 만났어요. | Dimanche matin, avant de rentrer à Séoul, Luka a revu Minho. | On Sunday morning, before going back to Seoul, Luka met Minho again.
+@ 민호 | 기차 시간까지 세 시간 있어요. 동래에 같이 가요. | Il reste trois heures avant le train. Allons ensemble à Dongnae. | There are three hours until the train. Let's go to Dongnae together.
+@ N | 두 사람은 지하철 수안역에서 내렸어요. 역 안에 작은 전시관이 있었어요. | Ils sont descendus à la station de métro Suan. Dans la station, il y avait une petite salle d'exposition. | They got off at Suan subway station. Inside the station there was a small exhibition hall.
+@ 민호 | 지하철을 만들 때 땅속에서 옛날 성의 흔적이 나왔어요. | Quand on a construit le métro, on a trouvé sous terre des traces de l'ancienne forteresse. | When they built the subway, traces of the old fortress were found underground.
+@ 민호 | 천오백구십이 년에 임진왜란이 바로 부산에서 시작됐어요. | En 1592, la guerre d'Imjin a commencé justement à Busan. | In 1592, the Imjin War began right here in Busan.
+@ 민호 | 일본군이 부산진성을 먼저 공격하고, 다음 날 동래성에 왔어요. | L'armée japonaise a d'abord attaqué la forteresse de Busanjin, puis elle est arrivée à Dongnae le lendemain. | The Japanese army first attacked Busanjin fortress, then reached Dongnae fortress the next day.
+@ 루카 | 그때 동래성을 지킨 사람은 누구였어요? | Qui défendait la forteresse de Dongnae à ce moment-là ? | Who defended Dongnae fortress at that time?
+@ 민호 | 동래 부사 송상현이에요. 일본군이 길을 빌려 달라고 했지만 거절했어요. | C'était Song Sang-hyeon, le préfet de Dongnae. L'armée japonaise lui a demandé de la laisser passer, mais il a refusé. | It was Song Sang-hyeon, the magistrate of Dongnae. The Japanese army asked him to let them pass, but he refused.
+@ 민호 | '싸워서 죽기는 쉬워도 길을 빌려 주기는 어렵다'라고 대답했대요. | On raconte qu'il a répondu : « Mourir en combattant est facile, livrer le passage est difficile. » | He reportedly answered: "Dying in battle is easy, but giving up the road is hard."
+@ 루카 | 결국 성은 함락됐지요? 정말 슬픈 이야기네요. | La forteresse a fini par tomber, n'est-ce pas ? C'est une histoire vraiment triste. | The fortress fell in the end, didn't it? What a sad story.
+@ N | 오후에 루카는 KTX 안에서 지수 씨에게 메시지를 보냈어요. | L'après-midi, dans le KTX, Luka a envoyé un message à Jisu. | In the afternoon, on the KTX, Luka sent Jisu a message.
+@ 루카 | 지수 씨, 부산 여행 정말 최고였어요. 다음에는 꼭 같이 가요! | Jisu, ce voyage à Busan était vraiment génial. La prochaine fois, allons-y ensemble ! | Jisu, the Busan trip was the best. Next time, let's go together for sure!
+v 흔적 | trace, vestige | trace, remains
+v 성 | forteresse, château fort | fortress, castle
+v 공격하다 | attaquer | to attack
+v 지키다 | défendre, protéger | to defend, to guard
+v 거절하다 | refuser | to refuse
+v 함락되다 | tomber (pour une place forte) | to fall (of a fortress)
+g V-기 전에 | « avant de V » : on ajoute -기 전에 au radical. 돌아가다 → 돌아가기 전에 = avant de rentrer.
+g V-아/어 달라고 하다 | Discours rapporté d'une demande faite pour soi-même : 길을 빌려 달라고 했어요 = ils ont demandé qu'on leur laisse le passage.
+g V-대요 | Contraction de -다고 해요 : « on dit que, paraît-il ». 대답했다고 해요 → 대답했대요 = il aurait répondu.
+q 임진왜란은 어디에서 시작됐어요? ~ Où la guerre d'Imjin a-t-elle commencé ? ~ Where did the Imjin War begin? | 부산에서 시작됐어요 ~ À Busan ~ In Busan | 서울에서 시작됐어요 ~ À Séoul ~ In Seoul | 대전에서 시작됐어요 ~ À Daejeon ~ In Daejeon
+q 송상현은 일본군의 부탁에 어떻게 했어요? ~ Comment Song Sang-hyeon a-t-il réagi à la demande de l'armée japonaise ? ~ How did Song Sang-hyeon respond to the Japanese army's request? | 거절했어요 ~ Il a refusé ~ He refused | 길을 빌려 줬어요 ~ Il les a laissés passer ~ He let them pass | 서울로 도망갔어요 ~ Il s'est enfui à Séoul ~ He fled to Seoul

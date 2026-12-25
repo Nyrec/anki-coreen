@@ -491,3 +491,34 @@
 - 난중일기는 유네스코 세계기록유산이에요. | Le Nanjung ilgi est inscrit au registre Mémoire du monde de l'UNESCO. | The Nanjung Ilgi is listed in UNESCO's Memory of the World Register.
 - 여러분은 이순신의 이야기 중에서 어떤 장면이 제일 인상 깊어요? | Et vous, quelle scène de l'histoire de Yi Sun-sin vous marque le plus ? | And you, which scene from Yi Sun-sin's story impresses you the most?
 - 오늘 방송은 여기까지예요. 다음 시간에 또 만나요! | L'émission d'aujourd'hui s'arrête là. À la prochaine ! | That's all for today's show. See you next time!
+
+= pod-jikji | B1 | moyen | injoon | Le Jikji, le plus ancien livre en caractères métalliques | 직지, 가장 오래된 금속 활자본
+- 안녕하세요, 여러분. 오늘은 아주 특별한 책 이야기를 해 볼게요. | Bonjour à tous. Aujourd'hui, je vais vous raconter l'histoire d'un livre très spécial. | Hello everyone. Today I'm going to tell you about a very special book.
+- 이 책의 이름은 '직지'예요. | Ce livre s'appelle le « Jikji ». | This book is called the "Jikji".
+- 직지는 금속 활자로 찍은 책 중에서 지금 남아 있는 가장 오래된 책이에요. | Le Jikji est le plus ancien livre conservé parmi ceux imprimés en caractères métalliques. | The Jikji is the oldest surviving book printed with metal type.
+- 금속 활자가 뭐냐고요? | Vous vous demandez ce que sont des caractères métalliques ? | You're wondering what metal type is?
+- 글자 하나하나를 금속으로 만든 작은 도장 같은 거예요. | C'est comme de petits tampons en métal, un par caractère. | They're like little metal stamps, one for each character.
+- 이 글자들을 판에 모아서 먹을 바르고, 종이를 올려서 찍어요. | On assemble ces caractères sur une plaque, on les enduit d'encre, on pose le papier et on imprime. | You gather the characters on a plate, ink them, lay paper on top and print.
+- 다 찍은 다음에는 글자를 다시 빼서 다른 책을 만들 때 또 쓸 수 있어요. | Une fois l'impression terminée, on peut retirer les caractères et les réutiliser pour un autre livre. | After printing, you can take the characters out and use them again for another book.
+- 그래서 활자의 '활'에는 '움직인다'는 뜻이 있어요. | C'est pourquoi le « hwal » de « hwalja » contient l'idée de « mobile ». | That's why the "hwal" in "hwalja" carries the meaning of "movable".
+- 나무판에 책 한 쪽을 통째로 새기는 것보다 훨씬 편리하죠. | C'est bien plus pratique que de graver une page entière dans une planche de bois. | It's much more convenient than carving a whole page into a wooden block.
+- 직지는 고려 시대인 천삼백칠십칠 년에 청주의 흥덕사라는 절에서 찍었어요. | Le Jikji a été imprimé en 1377, à l'époque Goryeo, dans un temple de Cheongju appelé Heungdeoksa. | The Jikji was printed in 1377, in the Goryeo period, at a temple in Cheongju called Heungdeoksa.
+- 구텐베르크의 성경보다 칠십 년 넘게 앞서요. | C'est plus de soixante-dix ans avant la Bible de Gutenberg. | That's more than seventy years before the Gutenberg Bible.
+- 책의 내용은 불교의 가르침이에요. 백운이라는 스님이 중요한 말씀을 모았어요. | Son contenu, ce sont des enseignements bouddhistes. Un moine appelé Baegun en a rassemblé les paroles importantes. | Its content is Buddhist teachings. A monk named Baegun collected the important sayings.
+- 원래 두 권이었는데, 지금은 두 번째 권인 하권만 남아 있어요. | À l'origine, il y avait deux volumes, mais aujourd'hui seul le second subsiste. | Originally there were two volumes, but today only the second one survives.
+- 그런데 이 책은 지금 한국에 없어요. 어디에 있을까요? | Mais ce livre ne se trouve pas en Corée aujourd'hui. Où peut-il bien être ? | But this book isn't in Korea today. Where could it be?
+- 바로 파리에 있는 프랑스 국립도서관에 있어요. | Il est à Paris, à la Bibliothèque nationale de France. | It's in Paris, at the National Library of France.
+- 십구 세기 말에 한국에서 일한 프랑스 외교관이 이 책을 사서 프랑스로 가져갔어요. | À la fin du XIXe siècle, un diplomate français en poste en Corée l'a acheté et l'a emporté en France. | At the end of the 19th century, a French diplomat working in Korea bought it and took it to France.
+- 그 후 한 수집가가 이 책을 샀고, 나중에 도서관에 기증했어요. | Ensuite, un collectionneur l'a acheté, puis l'a donné à la bibliothèque. | Later, a collector bought it and eventually donated it to the library.
+- 오랫동안 이 책이 얼마나 중요한지 아는 사람이 별로 없었어요. | Pendant longtemps, peu de gens savaient à quel point ce livre était important. | For a long time, few people knew how important this book was.
+- 그런데 그 도서관에서 일하던 박병선이라는 한국인 학자가 이 책을 연구했어요. | Puis une chercheuse coréenne qui travaillait dans cette bibliothèque, Park Byeong-seon, a étudié ce livre. | Then a Korean scholar working at that library, Park Byeong-seon, studied the book.
+- 그리고 천구백칠십이 년에 직지가 가장 오래된 금속 활자본이라는 사실을 세상에 알렸어요. | Et en 1972, elle a fait connaître au monde que le Jikji était le plus ancien livre imprimé en caractères métalliques. | And in 1972, she made known to the world that the Jikji was the oldest book printed with metal type.
+- 이천일 년에 직지는 유네스코 세계기록유산이 됐어요. | En 2001, le Jikji a été inscrit au registre Mémoire du monde de l'UNESCO. | In 2001, the Jikji was added to UNESCO's Memory of the World Register.
+- 이천이십삼 년에는 파리에서 오십 년 만에 다시 전시돼서 화제가 됐어요. | En 2023, il a de nouveau été exposé à Paris, pour la première fois en cinquante ans, et on en a beaucoup parlé. | In 2023, it was exhibited again in Paris for the first time in fifty years, and it made the news.
+- 사실 고려에는 직지보다 더 오래된 금속 활자 책도 있었다는 기록이 있어요. | En fait, des archives indiquent que Goryeo avait aussi des livres en caractères métalliques plus anciens que le Jikji. | In fact, records say Goryeo also had metal-type books older than the Jikji.
+- 하지만 그 책들은 지금 남아 있지 않아요. | Mais ces livres-là n'existent plus aujourd'hui. | But those books no longer survive.
+- 청주에 가면 고인쇄박물관이 있어요. 흥덕사가 있던 자리 바로 옆이에요. | À Cheongju, il y a le musée de l'imprimerie ancienne. Il se trouve juste à côté de l'ancien emplacement du Heungdeoksa. | In Cheongju there's the Early Printing Museum. It's right next to where Heungdeoksa used to stand.
+- 거기에서는 옛날 방법으로 활자를 만드는 과정도 볼 수 있어요. | Là-bas, on peut aussi voir comment on fabriquait les caractères à l'ancienne. | There you can also see how type was made the old way.
+- 저는 직지를 생각하면 기술은 결국 지식을 나누기 위한 거라는 생각이 들어요. | Quand je pense au Jikji, je me dis que la technique sert finalement à partager le savoir. | When I think of the Jikji, I feel that technology is ultimately about sharing knowledge.
+- 여러분은 어떤 발명이 세상을 제일 크게 바꿨다고 생각해요? | Et vous, quelle invention a le plus changé le monde, selon vous ? | And you, which invention do you think changed the world the most?
+- 오늘 방송은 여기까지예요. 다음 시간에 또 만나요! | L'émission d'aujourd'hui s'arrête là. À la prochaine ! | That's all for today's show. See you next time!
