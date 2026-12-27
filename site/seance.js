@@ -107,10 +107,10 @@ function storyTarget(){const t=today(),R=S.read||{},H=S.heard||{},
   const oS=oldest(STORIES,R),oP=oldest(PODCASTS.filter(x=>x.d!=="long"),H);
   if(t%2===0||!oP)return {v:"story",id:oS.id};return {v:"pod",id:oP.id}}
 // Étape b terminée : petit écran de fête, puis l'étape suivante s'ouvre toute seule.
-function afterBlock(b){const n=firstUndone();stack=[{v:"accueil"},{v:"step",from:b,next:n==null?3:n}];render()}
+function afterBlock(b){const n=firstUndone(),pod=cur().v==="pod";stack=[{v:"accueil"},{v:"step",from:b,next:n==null?3:n,pod}];render()}
 function vStep(s){const n=s.next,last=n===3,B=BLK[s.from];
   $("#view").innerHTML=`<div class="stepscr" style="--c:${B.col}">${kkachi("cheer",130)}
-  <h1>${["카드 끝!","잘 읽었어요!","잘 말했어요!"][s.from]}<small>${["Étape cartes terminée","Étape histoire terminée","Étape parler terminée"][s.from]}</small></h1>
+  <h1>${["카드 끝!",s.pod?"잘 들었어요!":"잘 읽었어요!","잘 말했어요!"][s.from]}<small>${["Étape cartes terminée",s.pod?"Étape écoute terminée":"Étape histoire terminée","Étape parler terminée"][s.from]}</small></h1>
   <div class="trail">${[0,1,2].map(i=>`<span class="${blkDone(i)?"on":""}${i===n?" nx":""}" style="--c:${BLK[i].col}">${BLK[i].ic}</span>`).join("<b>›</b>")}</div>
   ${last?`<p class="intro">La séance est presque bouclée…</p>`:`<p class="intro">다음 · À suivre : <b>${BLK[n].ic} ${BLK[n].ko} · ${BLK[n].fr}</b> (${preset()[n]} min)</p>`}
   <div class="actions"><button class="btn big" data-act="step-go">${last?"🎉 결과 보기 · Voir le résultat":"바로 시작 · Y aller"}</button><button class="btn ghost" data-act="cards-more">카드 더 · Encore des cartes</button><button class="btn ghost" data-act="step-stop">그만하기 · Arrêter ici</button></div></div>`;
@@ -384,7 +384,7 @@ function lastActiveGap(){let d=today()-1,n=0;while(n<60&&!activeDay(S.log[dstr(d
 function kkMood(){const L=logToday(),sk=streak(),fu=firstUndone(),gap=lastActiveGap();
   if(dayDone())return ["cheer",sk>1?`${sk}일 연속! 최고예요`:"오늘 최고예요!",sk>1?`${sk} jours d'affilée. Tu gères !`:"Séance faite. À demain !"];
   if(activeDay(L)||[0,1,2].some(b=>blkMs(b)>0))return ["idle","조금만 더 하면 돼요!",`Il reste ${BLK[fu].ic} ${BLK[fu].fr.toLowerCase()} et la journée est dorée.`];
-  if(gap>=2)return ["sleep","보고 싶었어요…",`${gap} jours sans coréen. ${S.cfg.dur} minutes et on repart.`];
+  if(gap>=2&&Object.keys(S.log).some(k=>activeDay(S.log[k])))return ["sleep","보고 싶었어요…",`${gap>=60?"Plus de 60":gap} jours sans coréen. ${S.cfg.dur} minutes et on repart.`];
   if(sk>=2)return ["idle",`${sk}일 불꽃을 지켜요!`,`Ta série de ${sk} jours s'éteint ce soir si tu ne fais rien.`];
   return ["idle","오늘도 같이 해요!",`${S.cfg.dur} minutes, trois étapes. On commence ?`]}
 const KK_TAP=[["화이팅!","Courage !"],["할 수 있어요!","Tu peux le faire !"],["천천히, 꾸준히!","Doucement, mais tous les jours !"],["한 문장만 더!","Encore une phrase !"],["좋아요!","J'adore !"],["까악!","Croâ ! (c'est « bonjour » chez les pies)"]];

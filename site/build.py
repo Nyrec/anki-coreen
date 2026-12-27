@@ -269,6 +269,10 @@ ci={c['id']:i for i,c in enumerate(cl)}
 for c in sorted(cards,key=lambda c:-ci[c['c']]):
     if c.get('p')!='gram' and spoken(c['k']): want('injoon',c['k'])
     if c.get('x'): want('injoon',c['x'],c['x'])
+# 27 déc. : les phrases et les mots du voyage de 까치 (voyage.js) ont aussi leur voix enregistrée
+_vj=open(os.path.join(HERE,'voyage.js'),encoding='utf-8').read();_vj=_vj[_vj.index('const VOY=['):_vj.index('const VOY_COIN')]
+for _ko in re.findall(r'\["([^"]*[가-힣][^"]*)","',_vj):
+    if spoken(_ko): want('injoon',_ko,_ko)
 for _q in json.load(open(os.path.join(HERE,'topik.json'),encoding='utf-8')):
     for _w,_t in _q.get('lines',[]): want('sunhi' if _w=='여' else 'injoon',_t,_t)
 if args.todo: json.dump(todo,open(args.todo,'w',encoding='utf-8'),ensure_ascii=False)

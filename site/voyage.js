@@ -63,9 +63,11 @@ const voyCoins=()=>VOY_COIN*Object.keys(voy().st).length;
 const BLDNEED={};VOY.forEach(s=>{if(s.bld)BLDNEED[s.bld]=s});
 const bldLocked=id=>{const st=BLDNEED[id];return !!st&&!hasStamp(st.id)&&!(S.vil&&S.vil.b&&S.vil.b[id]&&S.vil.b[id].lv)};
 
-function voyRow(st,i){const open=voyOpen(st),done=hasStamp(st.id),pts=voyPts();
+// quartier d'époque qui apparaît dans le village 3D avec le tampon
+const voyEra=st=>{try{return typeof v3dEras==="function"?v3dEras().find(e=>e.id===st.id)||null:null}catch(e){return null}};
+function voyRow(st,i){const open=voyOpen(st),done=hasStamp(st.id),pts=voyPts(),er=voyEra(st);
   return `<div class="vyrow${done?" done":open?" open":""}"><span class="vydot">${done?"✓":open?st.ic:"🔒"}</span>
-  <div class="vyinfo"><b class="ko">${st.ko}</b> · ${st.fr}<small>${st.era}</small>${st.bld?`<small>Débloque au village : ${BLD[st.bld][0]} · ${BLD[st.bld][1]}</small>`:""}</div>
+  <div class="vyinfo"><b class="ko">${st.ko}</b> · ${st.fr}<small>${st.era}</small>${st.bld||er?`<small>Débloque au village : ${[st.bld?`${BLD[st.bld][0]} · ${BLD[st.bld][1]}`:"",er?`le quartier d'époque ${er.ko} (vue 3D)`:""].filter(Boolean).join(" et ")}</small>`:""}</div>
   ${open?`<button class="mini${done?"":" on"}" data-voy="${st.id}">${done?"다시 보기 · Revoir":"가기 · Visiter"}</button>`:`<span class="count">encore ${st.need-pts} pas</span>`}</div>`}
 function vVoyage(s){
   if(s.id)return vVoyStop(s);
@@ -86,12 +88,21 @@ function vVoyStop(s){const st=VOY.find(x=>x.id===s.id);if(!st||!voyOpen(st)){s.i
     quiz=`<section class="vpanel vyquiz"><b>퀴즈 ${q.i+1}/3 · ${ask}</b>${ear}<div class="vyq">${q.opts[q.i].map(o=>`<button class="btn ghost${ty==="fr"?" ko":""}${q.pick!=null?(o===ans?" good":o===q.pick?" bad":""):""}" data-voyq="${qa(o)}" ${q.pick!=null?"disabled":""}>${o}</button>`).join("")}</div>
     ${q.pick!=null?`${q.pick!==ans?`<p class="count">Réponse : <b class="ko">${it[0]}</b> · ${it[1]}</p>`:""}<button class="btn" data-voyn="1">${q.i<2?"다음 · Suivant":"결과 · Voir le résultat"}</button>`:`<p class="count">Le texte et les mots sont cachés pendant le quiz.</p>`}
     <button class="mini" data-voyquit="1">✕ 그만 · Arrêter le quiz</button></section>`}
-  else if(q){const ok=q.ok>=2;quiz=`<section class="vpanel"><b>${ok?"🛂 도장 쾅! · Tampon obtenu":"아쉬워요 · Presque"}</b><p class="count">${q.ok}/3 bonnes réponses.${ok&&q.fresh?` +${VOY_COIN} ${COIN}${st.bld?` · ${BLD[st.bld][0]} débloqué au village`:""}`:ok?"":" Il en faut 2 sur 3 : relis les mots et réessaie."}</p><div class="actions">${ok?"":`<button class="btn" data-voyst="1">다시 · Réessayer</button>`}${ok&&st.bld?`<button class="btn ghost" data-act="village">🏯 마을 · Aller au village</button>`:""}<button class="btn ghost" data-voyback="1">← 여행 · Le voyage</button></div></section>`}
+  else if(q){const ok=q.ok>=2;quiz=`<section class="vpanel"><b>${ok?"🛂 도장 쾅! · Tampon obtenu":"아쉬워요 · Presque"}</b><p class="count">${q.ok}/3 bonnes réponses.${ok&&q.fresh?` +${VOY_COIN} ${COIN}${st.bld?` · ${BLD[st.bld][0]} débloqué au village`:""}${voyEra(st)?` · quartier ${voyEra(st).ko} visible dans le village 3D`:""}`:ok?"":" Il en faut 2 sur 3 : relis les mots et réessaie."}</p><div class="actions">${ok?"":`<button class="btn" data-voyst="1">다시 · Réessayer</button>`}${ok&&st.bld?`<button class="btn ghost" data-act="village">🏯 마을 · Aller au village</button>`:""}<button class="btn ghost" data-voyback="1">← 여행 · Le voyage</button></div></section>`}
   $("#view").innerHTML=`${backBtn()}<h1><span class="ko">${st.ic} ${st.ko}</span> · ${st.fr}<small>${st.era}</small></h1>
   ${inQuiz?quiz:`${quiz}<section class="vpanel vytext">${st.t.map(([k,f],i)=>`<p><button class="mini" data-say="${k.replace(/"/g,"&quot;")}" aria-label="Écouter">🔊</button> <span class="ko">${k}</span>${s.fr?`<small>${f}</small>`:""}</p>`).join("")}
-  <div class="actions"><button class="btn ghost" data-voytr="1">${s.fr?"번역 숨기기 · Cacher le français":"번역 보기 · Voir le français"}</button><button class="btn ghost" data-voyall="1">🔊 전체 듣기 · Tout écouter</button></div></section>
+  <div class="actions"><button class="btn ghost" data-voytr="1">${s.fr?"번역 숨기기 · Cacher le français":"번역 보기 · Voir le français"}</button><button class="btn ghost" data-voyall="1">${VOYP&&VOYP.id===st.id?"■ 멈추기 · Arrêter":"🔊 전체 듣기 · Tout écouter"}</button></div></section>
   <section class="vpanel"><b>단어 · 5 mots de l'étape</b>${st.w.map(w=>`<div class="setrow"><span><button class="mini" data-say="${w[0]}">🔊</button> <b class="ko">${w[0]}</b> · ${w[1]} <small class="count">(${w[2]})</small></span></div>`).join("")}</section>
   ${quiz?"":`<button class="btn big" data-voyst="1">${done?"🔁 퀴즈 다시 · Refaire le quiz":"🛂 퀴즈 · Quiz pour le tampon (3 questions)"}</button><p class="count">Le texte et les mots seront cachés pendant le quiz : lis-les bien avant.</p>`}`}`}
+// « Tout écouter » : les phrases à la suite. Avant, le bouton relançait l'affichage de la page, ce qui coupait aussitôt le son.
+let VOYP=null;
+function voyMark(i){document.querySelectorAll(".vytext p").forEach((p,k)=>p.classList.toggle("now",k===i))}
+function voyAllBtn(on){const b=document.querySelector("[data-voyall]");if(b)b.textContent=on?"■ 멈추기 · Arrêter":"🔊 전체 듣기 · Tout écouter"}
+function voyPlayAll(st){if(VOYP){VOYP=null;stopAudio();voyMark(-1);voyAllBtn(false);return}
+  const tok=VOYP={id:st.id};let i=0;voyAllBtn(true);
+  const nx=()=>{const c=cur();if(VOYP!==tok)return;if(i>=st.t.length||c.v!=="voyage"||c.id!==st.id||c.q&&c.q.i<c.q.items.length){VOYP=null;voyMark(-1);voyAllBtn(false);return}
+    voyMark(i);const el=document.querySelectorAll(".vytext p")[i];if(el&&el.scrollIntoView)try{el.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}
+    speak(st.t[i++][0],null,()=>setTimeout(nx,450))};nx()}
 function voyStart(s){const st=VOY.find(x=>x.id===s.id),mix=a=>[...a].sort(()=>Math.random()-.5),items=mix(st.w).slice(0,3),types=mix(["ko","fr",typeof canPlay!=="undefined"&&canPlay?"ear":"ko"]);
   s.q={items,types,i:0,ok:0,pick:null,seen:false,opts:items.map((it,k)=>{const c=types[k]==="fr"?0:1;return mix([it[c],...mix(st.w.filter(w=>w!==it)).slice(0,3).map(w=>w[c])])})};voyEar(s.q)}
 // question à l'oreille : on fait entendre le mot dès qu'elle s'affiche
@@ -101,12 +112,12 @@ document.addEventListener("click",e=>{const s=cur();if(s.v!=="voyage")return;con
   if(a){s.id=a.dataset.voy;s.q=null;sfx("next")}
   else if(t.closest("[data-voyback]")){s.id=null;s.q=null}
   else if(t.closest("[data-voytr]")){s.fr=!s.fr}
-  else if(t.closest("[data-voyall]")){const st=VOY.find(x=>x.id===s.id);if(st)speak(st.t.map(x=>x[0]).join(" "))}
+  else if(t.closest("[data-voyall]")){const st=VOY.find(x=>x.id===s.id);e.stopPropagation();if(st)voyPlayAll(st);return}
   else if(t.closest("[data-voyst]")){voyStart(s);window.scrollTo(0,0)}
   else if(t.closest("[data-voyquit]")){s.q=null}
   else if(t.closest("[data-voyseen]")){if(s.q)s.q.seen=true}
   else if(t.closest("[data-voyq]")){const q=s.q;if(!q||q.pick!=null)return;q.pick=t.closest("[data-voyq]").dataset.voyq;const good=q.pick===voyAns(q);if(good)q.ok++;sfx(good?"ok":"ko")}
   else if(t.closest("[data-voyn]")){const q=s.q;q.i++;q.pick=null;q.seen=false;voyEar(q);if(q.i>=q.items.length&&q.ok>=2){const v=voy();q.fresh=!v.st[s.id];if(q.fresh){v.st[s.id]=today();save();confetti(120);sfx("fanfare")}else sfx("step")}}
   else hit=0;
-  if(!hit)return;e.stopPropagation();s.keepScroll=true;render();s.keepScroll=false},true);
+  if(!hit)return;VOYP=null;e.stopPropagation();s.keepScroll=true;render();s.keepScroll=false},true);
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('[data-act="voyage"]');if(!a)return;e.stopPropagation();go({v:"voyage"})},true);

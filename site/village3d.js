@@ -13,7 +13,7 @@ const v3HD=()=>S.cfg&&S.cfg.v3q?S.cfg.v3q==="hd":innerWidth>=1000;
 const V3POS={hanok:[0,-7,0],seodang:[17,-11,-.35],jangdok:[-11,-2,.25],jeongja:[-19,9,.5],pond:[-7,13,0],pagoda:[-16,-15,.2],market:[15,8,-.55],gate:[0,25,0],
  library:[-1,-23,0],well:[-24,-1,-.3],hall:[16,55,0],inn:[-17,52,0],mill:[-45,24.4,0],farm:[-53,-11,-.3],cottage:[-8,-58,0],manor:[27,-51,-.3],forge:[56,14,-.3]};
 const BRAD={hanok:10,seodang:7,jangdok:5.5,jeongja:5.5,pond:7.5,pagoda:5.5,market:8.5,gate:7.5,library:6.5,well:3.5,hall:6.5,inn:7,mill:6,farm:8.5,cottage:7.5,manor:8,forge:6};
-const ERA3={ganghwa:[-43,-25,.9,"선사 시대","Préhistoire · dolmens et huttes"],gongju:[-21,-46,.4,"백제","Baekje · pagode et tombe royale"],gyeongju:[9,-50,-.2,"신라","Silla · observatoire et tumulus"],
+const ERA3={ganghwa:[-43,-25,.9,"청동기 시대","Âge du bronze · dolmens et huttes"],gongju:[-21,-46,.4,"백제","Baekje · pagode et tombe royale"],gyeongju:[9,-50,-.2,"신라","Silla · observatoire et tumulus"],
  seoul:[36,-36,-.8,"조선 궁궐","Joseon · le palais royal"],suwon:[51,-3,-1.5,"조선 후기 · 화성","Fin de Joseon · la forteresse de Suwon"],daejeon:[42,24,-2.3,"현대","Corée moderne · la tour Hanbit"],
  busan:[-26,37,.1,"임진왜란","Guerre d'Imjin · le bateau-tortue"],jeju:[-50,6,1.7,"탐라","Tamna · les dol hareubang"]};
 const SEA={

@@ -315,7 +315,7 @@ const ACH=[
 const achDone=a=>a.cur()>=a.goal;
 
 /* ---- gains ---- */
-const EARN=[["Niveau TOPIK atteint au test (1급 → 6급)","100 à 500"],["도서관 Bibliothèque : histoire lue ou émission écoutée","+3 à +10"],["마을회관 Maison commune : phrase dite à voix haute","+1 à +3"],["Saluer un villageois (une fois par jour chacun)",3],["Bonne réponse",1],["Phrase dite à voix haute",2],["Étape de la séance finie",5],["Séance complète",15],["Histoire lue ou émission écoutée",5],["Quête du jour","10 à 25"],["Succès débloqué",25],["Palier de série (3, 7, 14, 30… jours)","× 3 le nombre de jours"]];
+const EARN=[["Niveau TOPIK atteint au test (1급 → 6급)","100 à 500"],["도서관 Bibliothèque : histoire lue ou émission écoutée","3 à 10"],["마을회관 Maison commune : phrase dite à voix haute","1 à 3"],["Saluer un villageois (une fois par jour chacun)",3],["Bonne réponse",1],["Phrase dite à voix haute",2],["Étape de la séance finie",5],["Séance complète",15],["Histoire lue ou émission écoutée",5],["Quête du jour","10 à 25"],["Succès débloqué",25],["Palier de série (3, 7, 14, 30… jours)","× 3 le nombre de jours"],["Tampon du voyage (quiz réussi)",30],["Marché du village : récolte","15 à 50 par jour travaillé"],["Cadeau du jour de 까치","10 à 30"],["Collection complète (도감)","100 à 300"]];
 let ECACHE=null;function earned(){if(ECACHE&&Date.now()-ECACHE.t<700)return ECACHE.v;const v=earnedRaw();ECACHE={t:Date.now(),v};return v}
 function earnedRaw(){let n=0;const g=preset();
   const dbl=(S.shop&&S.shop.dbl)||{};
@@ -441,7 +441,7 @@ function vRoom(s){s.tabr=s.tabr||"shop";const o=shop(),L=level(),bal=balance(),W
     const d=dstr(today()),tm=dstr(today()+1);
     body=`<section><h2><span class="ko">오늘</span> · Aujourd'hui</h2>${questsFor(d).map(q=>{const v=Math.min(qVal(q,d),q.goal),ok=v>=q.goal;return `<div class="qrow${ok?" ok":""}"><span class="qi">${ok?"✓":q.ic}</span><span class="qt">${q.txt}<span class="pb"><i style="width:${100*v/q.goal}%"></i></span></span><span class="qr">${v}/${q.goal} · +${q.r} ${COIN}</span></div>`}).join("")}</section>
     <section><h2><span class="ko">내일</span> · Demain</h2>${questsFor(tm).map(q=>`<div class="qrow later"><span class="qi">${q.ic}</span><span class="qt">${q.txt}</span><span class="qr">+${q.r} ${COIN}</span></div>`).join("")}</section>
-    <section><h2><span class="ko">엽전 벌기</span> · Gagner des ${COIN}</h2><div class="panel"><table class="f">${EARN.map(([a,b])=>`<tr><td>${a}</td><td class="k">+${b}</td></tr>`).join("")}</table></div></section>`;
+    <section><h2><span class="ko">엽전 벌기</span> · Gagner des ${COIN}</h2><div class="panel"><table class="f">${EARN.map(([a,b])=>`<tr><td>${a}</td><td class="k">${String(b)[0]==="×"?"":"+"}${b}</td></tr>`).join("")}</table></div></section>`;
   }else{
     body=`<div class="achg">${ACH.map(a=>{const c=Math.min(a.cur(),a.goal),ok=c>=a.goal;return `<div class="ach${ok?" ok":""}"><span class="ai">${ok?a.ic:"🔒"}</span><b class="ko">${a.ko}</b><span>${a.fr}</span><span class="pb"><i style="width:${100*c/a.goal}%"></i></span><small>${ok?`+25 ${COIN}`:`${c} / ${a.goal}`}</small></div>`}).join("")}</div>`;
   }

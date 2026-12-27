@@ -816,7 +816,7 @@ body.th-royal{--jjok:#5b2a86;--jjok-soft:#efe5f7;--chija:#d4a72c;--a1:#b3122f}
 .shl .who{grid-row:span 2;font-size:12px;color:var(--muted);align-self:center;min-width:3em}.shl .ko{font-size:20px;font-weight:600;line-height:1.4}.shl .fr{font-size:16px}.shl small{color:var(--muted);font-size:13px}
 .shl.now{background:color-mix(in srgb,var(--red) 16%,transparent);transform:scale(1.015)}.shl.dim{opacity:.35}
 @media (prefers-reduced-motion:reduce){.shl{transition:none}.shl.now{transform:none}}
-.micerr{margin:10px auto 0;max-width:34em;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--ink);font-size:14px;line-height:1.5;text-align:left}
+.micerr{margin:10px auto 0;max-width:34em;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--ink);font-size:14px;line-height:1.5;text-align:left}.mictip{margin:10px auto 0;max-width:34em;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--a1) 12%,transparent);color:var(--ink);font-size:14px;line-height:1.5;text-align:left}.mictip.float{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;width:min(520px,calc(100vw - 24px));margin:0;display:flex;gap:10px;align-items:flex-start;background:var(--card);border:2px solid var(--a1);box-shadow:0 10px 30px rgba(0,0,0,.18)}.mictip.float span{flex:1}
 .blkpill.paused{opacity:.6}.blkpill.paused:after{content:"⏸ en pause · touche l'écran";font-size:11px;color:var(--muted)}
 .blkpill .pb{min-width:70px}
 @media (max-width:600px){.stepscr,.finale{padding-top:14px}.stepscr h1,.finale h1{font-size:26px}.stepscr h1 small,.finale h1 small{font-size:14px}
@@ -845,7 +845,7 @@ nav.tabs button{min-width:0}
 .vyinfo{flex:1;min-width:0;display:flex;flex-direction:column}.vyinfo small{color:var(--muted);font-size:12px}
 .vypass{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.vypass span{width:64px;height:64px;border-radius:50%;border:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;color:var(--muted)}
 .vypass span.on{border:2px solid var(--chija,#c8102e);color:var(--chija,#c8102e);transform:rotate(-8deg)}.vypass small{font-size:10px}
-.vytext p{margin:10px 0;font-size:17px;line-height:1.5}.vytext p .mini{margin-right:4px;vertical-align:middle}.vytext p small{display:block;color:var(--muted);font-size:13px;margin-left:44px}
+.vytext p{margin:10px 0;font-size:17px;line-height:1.5}.vytext p.now{background:color-mix(in srgb,var(--jjok) 10%,transparent);border-radius:10px;box-shadow:0 0 0 6px color-mix(in srgb,var(--jjok) 10%,transparent)}.vytext p .mini{margin-right:4px;vertical-align:middle}.vytext p small{display:block;color:var(--muted);font-size:13px;margin-left:44px}
 .vyq{display:grid;gap:8px;margin:10px 0}.vyq .good{background:#2e8b57!important;color:#fff!important}.vyq .bad{background:#c8102e!important;color:#fff!important}
 .vlist .setrow{gap:8px}.vlist .setrow small{display:block;color:var(--muted);font-size:12px}
 .world{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 12px}
@@ -1364,7 +1364,7 @@ function vHome(){capJourHome();
   <section class="kpis">
     <div class="kpi"><b>${sk}</b><span><i class="ko">연속 학습</i> jour${sk>1?"s":""} d'étude à la suite</span></div>
     <div class="kpi"><b>${ret==null?"–":ret+" %"}</b><span><i class="ko">정답률</i> taux de bonnes réponses (30 jours)</span></div>
-    <div class="kpi"><b>${st.mature}</b><span><i class="ko">익힌 카드</i> cartes apprises</span></div>
+    <div class="kpi"><b>${st.mature}</b><span><i class="ko">익힌 카드</i> cartes bien ancrées (≥ 21 j)</span></div>
     <div class="kpi"><b>${fmtTime(L[2])}</b><span><i class="ko">공부 시간</i> temps d'étude aujourd'hui</span></div>
     <div class="kpi"><b>${STORIES.filter(x=>isRead(x.id)).length} / ${STORIES.length}</b><span><i class="ko">읽은 이야기</i> histoires lues</span></div>
     <div class="kpi"><b>${PODCASTS.filter(x=>isHeard(x.id)).length} / ${PODCASTS.length}</b><span><i class="ko">들은 방송</i> émissions écoutées</span></div>
@@ -1373,7 +1373,7 @@ function vHome(){capJourHome();
   <form class="search" id="sf"><input id="q" type="search" placeholder="Chercher un mot en coréen, français ou anglais" autocomplete="off"><button class="btn" type="submit">검색 · Chercher</button></form>
   <section><h2><span class="ko">내 카드</span> · Mes cartes</h2><div class="panel">
     <div class="stack">${seg(st.mature,"var(--a1)")}${seg(st.young,"var(--jjok)")}${seg(st.learn,"var(--chija)")}${seg(st.nw,"var(--line)")}</div>
-    <div class="legend"><span><i style="background:var(--a1)"></i>익힌 카드 · Apprises ${st.mature}</span><span><i style="background:var(--jjok)"></i>복습 중 · En révision ${st.young}</span><span><i style="background:var(--chija)"></i>배우는 중 · En apprentissage ${st.learn}</span><span><i style="background:var(--line)"></i>새 카드 · Nouvelles ${st.nw}</span></div>
+    <div class="legend"><span><i style="background:var(--a1)"></i>익힌 카드 · Bien ancrées ${st.mature}</span><span><i style="background:var(--jjok)"></i>복습 중 · En révision ${st.young}</span><span><i style="background:var(--chija)"></i>배우는 중 · En apprentissage ${st.learn}</span><span><i style="background:var(--line)"></i>새 카드 · Nouvelles ${st.nw}</span></div>
   </div></section>
   <section><h2><span class="ko">학습 기록</span> · Historique d'étude (17 semaines)</h2><div class="panel">${heat()}<p class="count">${n30} révisions sur 30 jours, ${days30} jour${days30>1?"s":""} étudié${days30>1?"s":""}, ${fmtTime(ms30)} au total.</p></div></section>
   <section class="two-col"><div><h2><span class="ko">지난 복습</span> · Révisions passées (14 jours)</h2><div class="panel">${bars(hist,hl,"var(--jjok)")}</div></div><div><h2><span class="ko">복습 예정</span> · Révisions prévues (14 jours)</h2><div class="panel">${bars(fc,fl,"var(--a1)")}</div></div></section>
@@ -1393,7 +1393,7 @@ function vHome(){capJourHome();
     ${HAS_AUDIO&&OFFLINE?`<div class="setrow"><span>Garder tout l'audio sur cet appareil pour le hors-ligne</span><button class="mini" data-act="dl">Télécharger l'audio</button></div><p class="count" id="dlmsg">Sans ça, seul l'audio déjà écouté fonctionne hors ligne.</p>`:""}
     <div class="setrow"><span>Copier ma progression vers un autre appareil</span><span class="stepper"><button class="mini" data-act="export">Copier le code</button><button class="mini" data-act="import">Coller un code</button></span></div>
     <div id="xfer"></div>
-    <p class="count">La progression est enregistrée sur cet appareil. Pour la retrouver ailleurs, copie le code ici et colle-le sur l'autre appareil.</p>
+    <p class="count">${typeof SY!=="undefined"&&SY?"La progression est synchronisée entre tes appareils (동기화, plus haut sur l'accueil). Ce code sert seulement de copie de secours.":`La progression est enregistrée sur cet appareil. Pour la retrouver ailleurs, copie le code ici et colle-le sur l'autre appareil${OFFLINE?" (ou active la synchronisation, plus haut sur l'accueil)":""}.`}</p>
     ${typeof appRows==="function"?appRows():""}
     <div class="setrow"><span>버전 · Version du ${BUILD}</span>${OFFLINE?`<button class="mini" data-act="update">업데이트 · Mettre à jour</button>`:""}</div>
     <p class="count" id="off">${offMsg}</p>
@@ -1406,7 +1406,7 @@ function courseRow(c){const s=stats(CARDS.filter(x=>x.c===c.id));return `<button
 /* ---------- thèmes, cours ---------- */
 function vThemes(){$("#view").innerHTML=`<h1>주제 · Thèmes<small>Tout ton vocabulaire, rangé par niveau et par thème</small></h1>
   <section><h2><span class="ko">수준별</span> · Par niveau</h2>${LV.map(([k,name,lab,col])=>{const s=stats(CARDS.filter(c=>lvKey(c)===k)),seen=s.total-s.nw;
-    return `<button class="level" style="--c:${col}" data-level="${k}"><strong>${lab} · ${name}</strong><span>${seen} vues sur ${s.total}, dont ${s.mature} matures${s.due?` · ${s.due} à revoir`:""}</span><div class="bar"><i style="width:${s.total?100*seen/s.total:0}%"></i></div></button>`}).join("")}</section>`+THEMES.map(g=>`<section><h2>${g.g}</h2><div class="grid">${g.items.map(tileHTML).join("")}</div></section>`).join("")}
+    return `<button class="level" style="--c:${col}" data-level="${k}"><strong>${lab} · ${name}</strong><span>${seen} vues sur ${s.total}, dont ${s.mature} bien ancrée${s.mature>1?"s":""}${s.due?` · ${s.due} à revoir`:""}</span><div class="bar"><i style="width:${s.total?100*seen/s.total:0}%"></i></div></button>`}).join("")}</section>`+THEMES.map(g=>`<section><h2>${g.g}</h2><div class="grid">${g.items.map(tileHTML).join("")}</div></section>`).join("")}
 function vCours(){
   const H=COURSES.filter(c=>c.id[0]==="C"),J=COURSES.filter(c=>c.id[0]==="J"),D=COURSES.filter(c=>c.id==="jour");
   $("#view").innerHTML=`<h1>수업 · Cours<small>Chaque cours, avec sa grammaire puis son vocabulaire</small></h1>
@@ -1455,7 +1455,7 @@ function vDeck(s){
   ${lv.size>1?`<div class="chips">${chip("전체 · Tout",!s.fl,'data-fl=""')}${LV.filter(l=>lv.has(l[0])).map(l=>chip(l[2],s.fl===l[0],`data-fl="${l[0]}"`)).join("")}</div>`:""}
   ${ps.size>1?`<div class="chips">${chip("전체 · Tout",!s.fp,'data-fp=""')}${Object.keys(POSN).filter(p=>ps.has(p)).map(p=>chip(POSN[p],s.fp===p,`data-fp="${p}"`)).join("")}</div>`:""}
   <div class="chips">${chip("Masquer les cartes déjà apprises",!!s.fu,'data-fu="1"')}${dst.nw?`<button class="chip" data-act="bulk">${s.bulk?`Confirmer : ${dst.nw} cartes passent en « déjà connues »`:"Je connais déjà toute cette liste"}</button>`:""}</div>
-  <p class="count">${cs.length} carte${cs.length>1?"s":""} : ${dst.due} à revoir, ${dst.nw} nouvelles, ${dst.mature} matures. Touche un mot pour voir l'exemple et la note.</p>
+  <p class="count">${cs.length} carte${cs.length>1?"s":""} : ${dst.due} à revoir, ${dst.nw} nouvelle${dst.nw>1?"s":""}, ${dst.mature} bien ancrée${dst.mature>1?"s":""}. Touche un mot pour voir l'exemple et la note.</p>
   <div class="rows">${cs.length?cs.slice(0,s.limit).map(c=>`<details class="w${known.has(c.k)?" known":""}" data-k="${esc(c.k)}"><summary><span class="k">${esc(c.k)}</span><span class="e">${biH(c)}</span></summary></details>`).join(""):'<div class="empty">Aucune carte ne correspond à ces filtres.</div>'}</div>
   ${cs.length>s.limit?`<button class="btn ghost" data-act="more">Afficher la suite (${cs.length-s.limit} restantes)</button>`:""}`;
   if(s.kind==="search"){const i=$("#q");i.onfocus=()=>{try{i.select()}catch(e){}};
@@ -1649,7 +1649,7 @@ function vPod(s){
   <div class="actions"><button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">천천히 · Lent</button><button class="chip" aria-pressed="${!!s.text}" data-act="podtext">글 보기 · Voir le texte</button><button class="chip" aria-pressed="${!!s.all}" data-act="alltr">번역 · Traductions</button></div>
   <div class="actions"><button class="btn${hd?" ghost":""}" data-act="heard" data-on="${hd?1:0}">${hd?"✓ 들었어요 · J'ai écouté":"다 들었어요 · J'ai tout écouté"}</button>${hd&&next?`<button class="btn" data-pod="${next.id}">다음 방송 · Émission suivante ▶</button>`:""}</div>
   ${s.text?`<p class="count">Touche un mot pour le retrouver dans tes cartes.</p><div class="rows story">${p.lines.map((l,i)=>`<div class="line"><p class="s">${l[0].split(" ").map(w=>`<span>${esc(w)}</span>`).join(" ")}</p>${s.all||s.open[i]?`<p class="tr"><b>${esc(l[1])}</b>${l[2]?esc(l[2]):""}</p>`:`<div class="meta"><button class="mini" data-tr="${i}">번역 · Traduction</button></div>`}</div>`).join("")}</div>`:`<p class="intro">Écoute d'abord sans le texte. Affiche-le ensuite pour vérifier ce que tu as compris.</p>`}
-  <div class="actions"><button class="btn ghost" data-node="p:${esc(p.id)}">뇌 · Réseau</button><button class="btn${hd?" ghost":""}" data-act="heard" data-on="${hd?1:0}">${hd?"✓ 들었어요 · J'ai écouté":"다 들었어요 · J'ai tout écouté"}</button>${next?`<button class="btn${hd?"":" ghost"}" data-pod="${next.id}">다음 방송 · Émission suivante : ${esc(next.ko)} ▶</button>`:""}</div>`;
+  <div class="actions"><button class="btn ghost" data-node="p:${esc(p.id)}">뇌 · Réseau</button>${s.text?`<button class="btn${hd?" ghost":""}" data-act="heard" data-on="${hd?1:0}">${hd?"✓ 들었어요 · J'ai écouté":"다 들었어요 · J'ai tout écouté"}</button>`:""}${next&&(s.text||!hd)?`<button class="btn${hd?"":" ghost"}" data-pod="${next.id}">다음 방송 · Émission suivante : ${esc(next.ko)} ▶</button>`:""}</div>`;
   const au=$("#podau");if(au){au.playbackRate=S.cfg.slow?.8:1;au.onerror=()=>{const e=$("#poderr");if(e)e.textContent="L'audio de cet épisode n'est pas encore enregistré. Réessaie plus tard."};au.onended=()=>{S.heard=S.heard||{};S.heard[p.id]=today();save();if(cur()===s){s.keepScroll=true;render();s.keepScroll=false}};
     try{if("mediaSession" in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:p.ko,artist:"한국어 노트",album:p.t})}catch(e){}}
 }
