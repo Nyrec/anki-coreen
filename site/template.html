@@ -152,6 +152,8 @@ table.f td .x{display:block;font-family:var(--ko);font-size:14px;color:var(--jjo
 .line .tr b{font-weight:400;color:var(--ink);display:block}
 .sheet{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--jjok);padding:14px 16px 18px;max-height:46%;overflow-y:auto;box-shadow:0 -8px 24px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:8px;z-index:5}
 .sheet .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sheet.wcard{bottom:auto;right:auto;width:min(420px,calc(100vw - 20px));max-height:42vh;border:2px solid var(--jjok);border-radius:16px;padding:12px 14px 12px;z-index:35;box-shadow:0 14px 34px rgba(0,0,0,.25);animation:wcin .16s ease-out}
+@keyframes wcin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}.sheet.wcard.up{animation-name:wcup}@keyframes wcup{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .sheet .k{font-family:var(--ko);font-size:22px;font-weight:700}
 .empty{color:var(--muted);padding:14px}
 .panel[hidden],[hidden]{display:none!important}
@@ -1625,7 +1627,7 @@ function vStory(s){
   <div class="chat">${st.lines.map((raw,i)=>{const l=lineOf(raw),v=SPK[l[0]]||"injoon",nar=l[0]==="N",me=l[0]==="루카",tr=s.all||s.open[i];
    return `<div class="line ${nar?"nar":me?"me":"them"} v-${v}">${nar?"":`<i class="av v-${v}">${esc(l[0][0])}</i>`}<div class="bub">${nar?"":`<span class="spk v-${v}">${esc(l[0])}</span>`}<p class="s${s.hide&&!s.open[i]?" hidden":""}">${l[1].split(" ").map(w=>`<span>${esc(w)}</span>`).join(" ")}</p>
    ${tr?`<p class="tr"><b>${esc(l[2])}</b>${esc(l[3])}</p>`:""}<div class="meta"><button class="mini" data-line="${i}">▶ 듣기</button><button class="mini" data-tr="${i}">${tr?"숨기기 · Masquer":(s.hide?"글 보기 · Texte":"번역 · Traduction")}</button>${recButtons(st.id,i)}</div></div></div>`}).join("")}</div>
-  <div class="player"><button class="btn" data-act="playall">${playing&&playing.id===st.id?"■ 멈추기 · Arrêter":"▶ 전체 듣기 · Tout écouter"}</button><button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">천천히 · Lent</button><button class="chip" aria-pressed="${!!s.all}" data-act="alltr">번역 · Traductions</button><button class="chip" aria-pressed="${!!s.hide}" data-act="hide">글 숨기기 · Sans texte</button>${canSpeak&&koVoices().length?`<button class="chip" data-act="sv">목소리 · ${storyDev()?"Mac / appareil":"Microsoft"}</button>`:""}</div>
+  <div class="player"><button class="btn" data-act="playall">${playing&&playing.id===st.id?"■ 멈추기 · Arrêter":"▶ 전체 듣기 · Tout écouter"}</button><button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">천천히 · Lent</button><button class="chip" aria-pressed="${!!s.all}" data-act="alltr">번역 · Traductions</button><button class="chip" aria-pressed="${!!s.hide}" data-act="hide">글 숨기기 · Sans texte</button>${canSpeak&&koVoices().length?`<button class="chip" data-act="sv">목소리 · ${storyDev()?"Mac / appareil":"Microsoft"}</button>`:""}<button class="chip" aria-pressed="${!!rd}" data-act="read" data-on="${rd?1:0}">${rd?"✓ 읽었어요 · Lu":"다 읽었어요 · J'ai tout lu"}</button></div>
   ${st.voc&&st.voc.length?`<section><h2><span class="ko">단어</span> · Vocabulaire</h2><div class="vocg">${st.voc.map(v=>`<button class="voc" data-say="${esc(v[0])}"><b class="ko">${esc(v[0])}</b><span>${esc(v[1])}</span>${v[2]?`<span class="en">${esc(v[2])}</span>`:""}</button>`).join("")}</div></section>`:""}
   ${st.gram&&st.gram.length?`<section><h2><span class="ko">문법</span> · Grammaire</h2><div class="tablebox"><table class="f">${st.gram.map(v=>`<tr><td class="k">${esc(v[0])}</td><td>${esc(v[1])}</td></tr>`).join("")}</table></div></section>`:""}
   ${st.q&&st.q.length?`<section><h2><span class="ko">이해 문제</span> · Compréhension</h2><p class="count">Réponds en coréen ; la traduction apparaît après ta réponse (ou avec « 번역 · Traductions »).</p>${st.q.map((q,qi)=>{const [qk,qf,qe]=kf(q[0]),done=s.ans[qi]!=null,show=done||s.all;
@@ -1645,6 +1647,7 @@ function vPod(s){
   $("#view").innerHTML=`${backBtn()}<h1>${esc(p.ko)}<small>${esc(p.t)} · <span class="lvl ${p.l}">${p.l}</span> · ≈ ${podDur(p)} min</small></h1>
   ${HAS_AUDIO?`<audio id="podau" controls preload="metadata" src="${afile(p.v,"pod2:"+p.id)}" style="width:100%"></audio><p class="count" id="poderr"></p>`:`<div class="actions"><button class="btn" data-act="podtts">듣기 · Écouter</button></div>`}
   <div class="actions"><button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">천천히 · Lent</button><button class="chip" aria-pressed="${!!s.text}" data-act="podtext">글 보기 · Voir le texte</button><button class="chip" aria-pressed="${!!s.all}" data-act="alltr">번역 · Traductions</button></div>
+  <div class="actions"><button class="btn${hd?" ghost":""}" data-act="heard" data-on="${hd?1:0}">${hd?"✓ 들었어요 · J'ai écouté":"다 들었어요 · J'ai tout écouté"}</button>${hd&&next?`<button class="btn" data-pod="${next.id}">다음 방송 · Émission suivante ▶</button>`:""}</div>
   ${s.text?`<p class="count">Touche un mot pour le retrouver dans tes cartes.</p><div class="rows story">${p.lines.map((l,i)=>`<div class="line"><p class="s">${l[0].split(" ").map(w=>`<span>${esc(w)}</span>`).join(" ")}</p>${s.all||s.open[i]?`<p class="tr"><b>${esc(l[1])}</b>${l[2]?esc(l[2]):""}</p>`:`<div class="meta"><button class="mini" data-tr="${i}">번역 · Traduction</button></div>`}</div>`).join("")}</div>`:`<p class="intro">Écoute d'abord sans le texte. Affiche-le ensuite pour vérifier ce que tu as compris.</p>`}
   <div class="actions"><button class="btn ghost" data-node="p:${esc(p.id)}">뇌 · Réseau</button><button class="btn${hd?" ghost":""}" data-act="heard" data-on="${hd?1:0}">${hd?"✓ 들었어요 · J'ai écouté":"다 들었어요 · J'ai tout écouté"}</button>${next?`<button class="btn${hd?"":" ghost"}" data-pod="${next.id}">다음 방송 · Émission suivante : ${esc(next.ko)} ▶</button>`:""}</div>`;
   const au=$("#podau");if(au){au.playbackRate=S.cfg.slow?.8:1;au.onerror=()=>{const e=$("#poderr");if(e)e.textContent="L'audio de cet épisode n'est pas encore enregistré. Réessaie plus tard."};au.onended=()=>{S.heard=S.heard||{};S.heard[p.id]=today();save();if(cur()===s){s.keepScroll=true;render();s.keepScroll=false}};
@@ -1664,22 +1667,28 @@ function wordGloss(w){const r=lookup(w);if(r.length)return [r[0].k,biT(r[0])];co
   let best=null,bl=0;for(const v of storyVoc()){const k=v[0].replace(/\(.*?\)/g,"").split("/")[0].trim(),st=k.replace(/하다$/,"").replace(/다$/,"");if(st.length>bl&&c.startsWith(st)){best=v;bl=st.length}}return best?[best[0],best[1]+(best[2]?" · "+best[2]:"")]:null}
 let tipEl=null;
 function hideTip(){if(tipEl){tipEl.remove();tipEl=null}}
-document.addEventListener("mouseover",e=>{const sp=e.target.closest&&e.target.closest(".line .s span");if(!sp||sp.closest(".hidden")){hideTip();return}
+document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const sp=e.target.closest&&e.target.closest(".line .s span");if(!sp||sp.closest(".hidden")){hideTip();return}
   if(tipEl&&tipEl.dataset.w===sp.textContent)return;hideTip();const g=wordGloss(sp.textContent),r=sp.getBoundingClientRect();
   tipEl=document.createElement("div");tipEl.className="wtip";tipEl.dataset.w=sp.textContent;
   tipEl.innerHTML=g?`<b>${esc(g[0])}</b>${esc(g[1])}`:`<b>${esc(sp.textContent.replace(/[^가-힣]/g,""))}</b><i>pas encore dans tes cartes</i>`;
   tipEl.style.left=Math.max(130,Math.min(innerWidth-130,r.left+r.width/2))+"px";tipEl.style.top=(r.top-8)+"px";document.body.appendChild(tipEl)});
-document.addEventListener("scroll",hideTip,true);
+function placeSheet(){const el=$(".sheet.wcard");if(!el)return;const sp=el._sp;if(!sp||!sp.isConnected){closeSheet();return}
+  const r=sp.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight,nav=$("nav.tabs"),nb=nav&&innerWidth<760?nav.getBoundingClientRect().top:innerHeight;
+  if(r.bottom<0||r.top>nb){el.style.visibility="hidden";return}el.style.visibility="";
+  let top=r.bottom+10;if(top+h>nb-8)top=Math.max(8,r.top-10-h);el.style.top=Math.round(top)+"px";el.style.left=Math.round(Math.max(10,Math.min(innerWidth-w-10,r.left+r.width/2-w/2)))+"px";el.classList.toggle("up",top<r.top)}
+document.addEventListener("scroll",()=>{hideTip();placeSheet()},true);addEventListener("resize",placeSheet);
 function closeSheet(){const s=$(".sheet");if(s)s.remove();document.querySelectorAll(".line .s span.on").forEach(x=>x.classList.remove("on"))}
-function showSheet(w,res){
+function showSheet(w,res,sp){
   closeSheet();
   const html=res.length?res.map(c=>`<div><div class="hd"><span class="k">${esc(c.k)}</span><span class="lvl ${c.l}">${c.l}</span></div><div>${esc(c.e)}${c.f?` · <i>${esc(c.f)}</i>`:""}</div>${c.n?`<div class="count">${esc(c.n)}</div>`:""}</div>`).join(""):`<div class="hd"><span class="k">${esc(w)}</span></div><div class="count">Ce mot n'est pas encore dans tes cartes Anki.</div>`;
-  document.body.insertAdjacentHTML("beforeend",`<div class="sheet">${html}<button class="mini" style="align-self:flex-end" data-act="close">Fermer</button></div>`);
+  document.body.insertAdjacentHTML("beforeend",`<div class="sheet${sp?" wcard":""}" role="dialog">${html}<button class="mini" style="align-self:flex-end" data-act="close">닫기 · Fermer</button></div>`);
+  if(sp){$(".sheet")._sp=sp;placeSheet()}
 }
 
 /* ---------- clics ---------- */
 document.addEventListener("click",e=>{
   const t=e.target,s=cur();const keep0=()=>{s.scroll=$("#main").scrollTop};
+  if(t.closest&&!t.closest(".sheet")&&!t.closest(".line .s span")&&$(".sheet.wcard"))closeSheet();
   const gr=t.closest("[data-grade]");if(gr&&s.v==="study"){const k=s.queue.shift(),dk=dstr(today()),g=+gr.dataset.grade,st0=stage(k);s.last={k,card:S.c[k]?S.c[k].slice():null,log:S.log[dk]?S.log[dk].slice():null,dk};const again=answer(k,g,Date.now()-(s.t0||Date.now()));
     // Rappel libre raté : la carte repasse une fois par le QCM. Carte sans QCM possible : elle avance quand même d'une étape.
     if(S.c[k]){if(g===1&&st0>=2)S.c[k][5]=1;else if(g===3&&st0<2)S.c[k][5]=st0+1;save()}
@@ -1690,7 +1699,7 @@ document.addEventListener("click",e=>{
   const say=t.closest("[data-say]");if(say){if(isSaying()&&s.v!=="story"){if(typeof spStop==="function")spStop();else stopAudio();return}stopStory();if(s.v==="story")sayStory(say.dataset.say,"injoon");else speak(say.dataset.say);return}
   const ln=t.closest("[data-line]");if(ln&&s.v==="story"){stopStory();const l=lineOf(STORIES.find(x=>x.id===s.id).lines[+ln.dataset.line]);sayStory(l[1],SPK[l[0]]||"injoon");return}
   const qb=t.closest("[data-q]");if(qb&&s.v==="story"){s.ans[+qb.dataset.q]=+qb.dataset.o;s.keepScroll=true;render();s.keepScroll=false;return}
-  if(t.closest(".line .s span")){const sp=t.closest(".line .s span");let res=lookup(sp.textContent);if(!res.length){const g=wordGloss(sp.textContent);if(g)res=[{k:g[0],e:g[1],l:""}]}showSheet(sp.textContent,res);sp.classList.add("on");hideTip();return}
+  if(t.closest(".line .s span")){const sp=t.closest(".line .s span");let res=lookup(sp.textContent);if(!res.length){const g=wordGloss(sp.textContent);if(g)res=[{k:g[0],e:g[1],l:""}]}showSheet(sp.textContent,res,sp);sp.classList.add("on");hideTip();return}
   const a=t.closest("[data-act]");
   if(a){const act=a.dataset.act;
     if(act==="close"){closeSheet();return}
