@@ -168,23 +168,37 @@ let REC=null;const RECS={};
 // (une seule autorisation par visite, iOS redemande sinon à chaque fois), et on explique la vraie cause si ça échoue.
 let MIC=null,MICTO=null;
 function micRelease(){clearTimeout(MICTO);if(MIC){MIC.getTracks().forEach(t=>t.stop());MIC=null;sessRec(false)}}
-// 27 déc. : gardé 15 min après le dernier enregistrement (au lieu de 2), pour ne pas redemander l'autorisation entre deux exercices
-function micKeep(){clearTimeout(MICTO);MICTO=setTimeout(micRelease,15*60000)}
-// Une seule fois par appareil, après la 1re autorisation : comment faire pour que le navigateur ne redemande plus du tout.
-function micTip(btn){try{if(localStorage.getItem("hgn-mictip"))return;localStorage.setItem("hgn-mictip","1")}catch(e){return}
-  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),brave=!!navigator.brave;
-  const m=ios?"Micro autorisé. Pour que l'iPhone ne te le redemande plus : dans Safari, bouton « aA » de la barre d'adresse › Réglages du site web › Micro › Autoriser (ou Réglages › Apps › Safari › Micro › Autoriser). Le site garde ensuite le micro ouvert pendant tes exercices.":brave?"Micro autorisé : Brave s'en souviendra pour ce site. Si la question revient, cadenas à gauche de l'adresse › Micro › Toujours autoriser.":"Micro autorisé : ton navigateur s'en souvient pour ce site. Si la question revient, cadenas à gauche de l'adresse › Micro › Autoriser.";
-  // bandeau posé sur la page (pas dans la vue, que l'enregistrement redessine), qu'on ferme d'un geste
-  const old=document.getElementById("mictip");if(old)old.remove();const box=document.createElement("div");box.id="mictip";box.className="mictip float";box.innerHTML=`<span></span><button class="mini" data-act="mictip-ok">OK</button>`;box.firstChild.textContent="🎙 "+m;document.body.appendChild(box);
-  box.lastChild.onclick=e=>{e.stopPropagation();box.remove()};setTimeout(()=>{if(box.isConnected)box.remove()},30000)}
+// 27 déc. : gardé 30 min après le dernier enregistrement, pour ne pas redemander l'autorisation entre deux exercices
+function micKeep(){clearTimeout(MICTO);MICTO=setTimeout(micRelease,30*60000)}
+// 27 déc. : « je ne veux plus avoir besoin d'autoriser le micro quand j'ai déjà autorisé sur l'ordi ou l'appareil ».
+// Le site ne peut pas forcer le navigateur à retenir l'autorisation : c'est le choix fait dans sa fenêtre de demande
+// (« Autoriser cette fois-ci » = à refaire à chaque visite) ou dans ses réglages. On lit donc l'état (API Permissions) :
+// s'il va redemander, on dit au moment même quoi choisir pour que ce soit la dernière fois, selon le navigateur.
+async function micPerm(){try{return (await navigator.permissions.query({name:"microphone"})).state}catch(e){return "?"}}
+function micEnv(){const ua=navigator.userAgent,ios=/iP(hone|ad|od)/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  return {ios,brave:!!navigator.brave,ff:/Firefox\//.test(ua),edge:/Edg\//.test(ua),safari:!ios&&/Safari\//.test(ua)&&!/Chrome|Chromium|Edg\//.test(ua),android:/Android/.test(ua),app:!!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)}}
+function micHowto(now){const e=micEnv();
+  if(e.ios)return "Sur iPhone, pour ne plus avoir la question : dans Safari, bouton « aA » de la barre d'adresse › Réglages du site web › Micro › Autoriser (ou, pour tous les sites : Réglages › Apps › Safari › Micro › Autoriser)."+(e.app?" Si l'appli de l'écran d'accueil redemande malgré tout à chaque lancement, c'est une limite d'iOS que le site ne peut pas contourner : ouvre alors le site dans Safari pour l'oral.":"");
+  if(e.safari)return "Safari (Mac) redemande à chaque visite tant que le site n'est pas autorisé : menu Safari › Réglages… › Sites web › Micro › nyrec.github.io › Autoriser.";
+  if(e.ff)return (now?"Dans la fenêtre de Firefox qui s'ouvre, coche « Se souvenir de cette décision » avant d'autoriser.":"Firefox : coche « Se souvenir de cette décision » quand il demande le micro, ou cadenas à gauche de l'adresse › Micro › Autoriser.")+" Il ne te le redemandera plus.";
+  const who=e.brave?"Brave":e.edge?"Edge":"Chrome";
+  return (now?`Dans la fenêtre de ${who} qui s'ouvre, choisis « Autoriser à chaque visite », pas « Autoriser cette fois-ci » : ${who} ne te le redemandera plus sur cet appareil.`:`${who} : choisis « Autoriser à chaque visite » (pas « cette fois-ci ») quand il demande le micro. Déjà répondu ? Icône à gauche de l'adresse › Micro › Autoriser.`)+(!now&&/Mac/.test(navigator.platform)&&!e.ios?` Si le micro ne marche pas du tout, ${who} doit aussi être coché dans Réglages Système › Confidentialité et sécurité › Micro.`:"")}
+// bandeau posé sur la page (pas dans la vue, que l'enregistrement redessine), qu'on ferme d'un geste
+function micBanner(m){const old=document.getElementById("mictip");if(old)old.remove();const box=document.createElement("div");box.id="mictip";box.className="mictip float";box.innerHTML=`<span></span><button class="mini" data-act="mictip-ok">OK</button>`;box.firstChild.textContent="🎙 "+m;document.body.appendChild(box);
+  box.lastChild.onclick=e=>{e.stopPropagation();box.remove()};setTimeout(()=>{if(box.isConnected)box.remove()},40000)}
+const micSeen=()=>{try{return !!localStorage.getItem("hgn-micok")}catch(e){return false}};
+// Avant que le navigateur demande : seulement s'il va vraiment demander (état « prompt »), ou la 1re fois si on ne peut pas savoir
+function micBefore(){const seen=micSeen();micPerm().then(st=>{if(st==="prompt")micBanner((seen?"Ton navigateur n'a pas retenu ton autorisation (la dernière fois, c'était sans doute « cette fois-ci »). ":"")+micHowto(true));else if(st==="?"&&!seen)micBanner(micHowto(true))})}
+// Réglages : état du micro sur cet appareil
+function micStatusFill(){const el=document.getElementById("micst");if(!el)return;micPerm().then(st=>{if(!el.isConnected)return;
+  el.textContent=st==="granted"?"✓ autorisé, plus de question":st==="denied"?"⛔ bloqué":st==="prompt"?"sera demandé":"selon le navigateur";el.className="micst "+st})}
 // iPhone : si un son du site joue (clic, voix, WebAudio) au moment d'ouvrir le micro, iOS peut répondre « occupé ».
 // 1er essai normal ; sinon on coupe tous les sons du site, on ferme le WebAudio, et on réessaie avec {audio:true}.
 let MICERR1="";
 // 10 déc. : cause réelle sur iPhone (« AudioSession category is not compatible with audio capture ») : le site met la
 // session audio d'iOS en « ambient » pour ses petits sons ; il faut la passer en « play-and-record » avant d'ouvrir le micro.
 function sessRec(on){try{if(navigator.audioSession)navigator.audioSession.type=on?"play-and-record":"ambient"}catch(e){}}
-let MICNEW=false;
-async function micGet(){MICNEW=false;if(MIC&&MIC.getTracks().some(t=>t.readyState==="live"))return MIC;MICNEW=true;
+async function micGet(){if(MIC&&MIC.getTracks().some(t=>t.readyState==="live"))return MIC;
   sessRec(true);
   try{MIC=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});return MIC}
   catch(e1){if(e1&&e1.name==="NotAllowedError")throw e1;MICERR1=(e1&&e1.name)||"?";
@@ -212,8 +226,9 @@ function micMsg(btn,m){const host=btn.closest(".actions")||btn.parentNode;let bo
 async function recToggle(i,btn,max){
   if(REC){try{REC.mr.stop()}catch(e){}return}
   const s=cur();try{stopStory()}catch(e){}
+  if(!MIC)micBefore();
   let st;try{st=await micGet()}catch(e){sessRec(false);btn.textContent="🎙 Micro bloqué · voir ci-dessous";micMsg(btn,micHelp(e));return}
-  if(MICNEW)micTip(btn);
+  try{localStorage.setItem("hgn-micok","1")}catch(e){}
   try{let mt="";for(const t of ["audio/mp4","audio/webm;codecs=opus","audio/webm"])if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t)){mt=t;break}
     const mr=mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st),ch=[];
     mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
@@ -222,7 +237,7 @@ async function recToggle(i,btn,max){
   }catch(e){REC=null;micRelease();btn.textContent="🎙 Enregistrement impossible";micMsg(btn,micHelp(e))}
 }
 // page cachée plus de 2 min (écran verrouillé, autre appli) : on rend le micro ; un coup d'œil ailleurs ne le ferme plus
-let MICHID=null;document.addEventListener("visibilitychange",()=>{clearTimeout(MICHID);if(document.hidden&&!REC)MICHID=setTimeout(micRelease,120000)});
+let MICHID=null;document.addEventListener("visibilitychange",()=>{clearTimeout(MICHID);if(document.hidden&&!REC)MICHID=setTimeout(micRelease,5*60000)});
 // 12 déc. : « ma voix » est suivie, pour que changer de phrase la coupe aussi.
 let MINE=null;
 function stopMine(){if(MINE){try{MINE.onended=null;MINE.pause()}catch(e){}MINE=null}}
@@ -232,6 +247,8 @@ function recButtons(id,i){if(!canRec)return "";const u=RECS[id+":"+i];
 
 /* ---------- clics ---------- */
 document.addEventListener("click",e=>{const t=e.target,s=cur();
+  if(t.closest('[data-act="mic-howto"]')){e.stopPropagation();const p=document.getElementById("michow");if(p){p.hidden=!p.hidden;p.textContent=micHowto(false)}return}
+  if(t.closest('[data-act="mic-test"]')){e.stopPropagation();const b=t.closest('[data-act="mic-test"]');if(!MIC)micBefore();micGet().then(()=>{try{localStorage.setItem("hgn-micok","1")}catch(x){}micKeep();b.textContent="✓ Micro prêt";micStatusFill()}).catch(err=>{sessRec(false);b.textContent="Micro bloqué";const p=document.getElementById("michow");if(p){p.hidden=false;p.textContent=micHelp(err)}});return}
   const pv=t.closest("[data-pv]");if(pv){e.stopPropagation();const v=pv.dataset.pv;if(v==="histoires"){tab("histoires");return}go({v});return}
   const jo=t.closest("[data-jopen]");if(jo){e.stopPropagation();s.open=s.open===jo.dataset.jopen?"":jo.dataset.jopen;s.keepScroll=true;render();s.keepScroll=false;return}
   const hj=t.closest("[data-hj]");if(hj){e.stopPropagation();const i=+hj.dataset.hj;s.open=s.open===i?null:i;s.keepScroll=true;render();s.keepScroll=false;return}
