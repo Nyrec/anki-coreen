@@ -269,6 +269,10 @@ ci={c['id']:i for i,c in enumerate(cl)}
 for c in sorted(cards,key=lambda c:-ci[c['c']]):
     if c.get('p')!='gram' and spoken(c['k']): want('injoon',c['k'])
     if c.get('x'): want('injoon',c['x'],c['x'])
+# 28 déc. : chaque phrase des émissions a aussi sa voix seule (shadowing tiré des émissions écoutées)
+for _pd in PODS:
+    for _l in _pd['lines']:
+        if 4<=len(_l[0])<=48: want(_pd['v'],_l[0],_l[0])
 # 27 déc. : les phrases et les mots du voyage de 까치 (voyage.js) ont aussi leur voix enregistrée
 _vj=open(os.path.join(HERE,'voyage.js'),encoding='utf-8').read();_vj=_vj[_vj.index('const VOY=['):_vj.index('const VOY_COIN')]
 for _ko in re.findall(r'\["([^"]*[가-힣][^"]*)","',_vj):

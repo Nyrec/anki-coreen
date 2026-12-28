@@ -97,8 +97,17 @@ function goBlock(b){const home={v:"accueil"};
 // 11 déc. : quand tout est lu/écouté, on ne reprend plus toujours le même : on propose ce qui a été lu
 // (ou écouté) il y a le plus longtemps. Les nouveautés (ajoutées 3 fois par semaine en fin de fichier) passent avant.
 function oldest(list,seen){let best=null,bd=1e9;for(const x of list){const d=seen[x.id]||0;if(d<bd){bd=d;best=x}}return best}
+// 28 déc. : « j'ai souvent les mêmes histoires ». On lisait les séries dans l'ordre du fichier, 5 épisodes de la même série
+// d'affilée (les mêmes personnages pendant 10 jours). Maintenant on alterne : jamais la série lue la dernière fois s'il y a
+// autre chose ; d'abord une série déjà commencée (la moins récente, pour ne pas perdre le fil), sinon une nouvelle.
+// L'ordre des épisodes dans chaque série est gardé.
+function nextUnreadStory(){const R=S.read||{},G=new Map();for(const x of STORIES){const g=x.serie||x.id;if(!G.has(g))G.set(g,[]);G.get(g).push(x)}
+  const last=Object.keys(R).filter(k=>STORIES.some(x=>x.id===k)).sort((a,b)=>R[b]-R[a])[0],lx=STORIES.find(x=>x.id===last),lastG=lx?(lx.serie||lx.id):null;
+  const cand=[];for(const [g,eps] of G){const nx=eps.find(e=>!isRead(e.id));if(!nx)continue;cand.push({g,nx,lr:Math.max(0,...eps.map(e=>R[e.id]||0)),on:eps.some(e=>isRead(e.id))})}
+  if(!cand.length)return null;const pool=cand.filter(c=>c.g!==lastG).length?cand.filter(c=>c.g!==lastG):cand;
+  const started=pool.filter(c=>c.on).sort((a,b)=>a.lr-b.lr)[0];return (started||pool[0]).nx}
 function storyTarget(){const t=today(),R=S.read||{},H=S.heard||{},
-    nextS=STORIES.find(x=>!isRead(x.id)),
+    nextS=nextUnreadStory(),
     nextP=PODCASTS.find(x=>!isHeard(x.id)&&(x.d==="court"||x.d==="moyen"))||PODCASTS.find(x=>!isHeard(x.id));
   // Un jour sur deux une histoire (lire en écoutant), l'autre une émission (seulement les oreilles).
   if(nextS&&(t%2===0||!nextP))return {v:"story",id:nextS.id};
@@ -231,17 +240,26 @@ function spPool(){const rec=spRecent(),used=new Set(),st=spStory(),day=today();
       const sib=shuffle(CARDS.filter(c=>c.c===c0.c&&c!==c0&&c.x&&(c.z||c.y)&&c.p!=="gram"&&!used.has(c.k)&&c.x.length<=30&&(S.c[c.k]||c.c===c0.c))).slice(0,c0.x.length>22?1:2);
       if(!sib.length)continue;const ps=[c0].concat(sib);ps.forEach(c=>used.add(c.k));
       return {t:"chain",parts:ps.map(c=>({ko:c.x,fr:c.z||c.y,en:c.y,kw:c.k}))}}return pickProd()};
-  // 18 déc. : le shadowing ne reprend plus toujours la même histoire. On choisit, parmi toutes les histoires lues (ou la plus récente),
-  // le passage de 4 répliques utilisé il y a le plus longtemps ; il est noté dans S.shd quand l'exercice est fini.
-  const pickShadow=()=>{S.shd=S.shd||{};const chunks=[];
-    const src=STORIES.filter(x=>isRead(x.id)||x===st);
-    for(const sx of src){const ls=sx.lines.map(lineOf).filter(l=>l[0]!=="N"&&l[1].length>=4&&l[1].length<=48);if(ls.length<2)continue;
-      for(let o=0;o<ls.length;o+=4){const part=ls.slice(o,o+4);if(part.length<2)continue;chunks.push({key:sx.id+":"+o,sx,part,last:S.shd[sx.id+":"+o]||0})}}
-    if(!chunks.length)return pickProd();
-    const m=Math.min(...chunks.map(c=>c.last)),best=shuffle(chunks.filter(c=>c.last===m))[0];
-    return {t:"shadow",ph:0,li:0,key:best.key,src:best.sx.ko,lines:best.part.map(l=>({ko:l[1],fr:l[2]||l[3],en:l[3],role:SPK[l[0]]||"injoon",who:l[0]}))}};
-  const pickAsk=()=>{const qs=(st.q||[]).map(q=>{const [qk,qf,qe]=kf(q[0]),[ak,af,ae]=kf(q[1]);return [qk,qf,ak,af,qe,ae]});
-      const bank=(day%2&&qs.length?qs:[]).concat([SP_ASK[day%SP_ASK.length]]);const q=bank[0];return {t:"ask",q:q[0],qfr:q[1],ex:q[2],exfr:q[3],qen:q[4]||"",exen:q[5]||"",src:qs.includes(q)?st.ko:""}};
+  // 28 déc. : « lors de l'oral, j'ai souvent les mêmes histoires ». Deux causes : le passage n'était noté utilisé qu'au bout
+  // des 3 passages (rarement atteint : un seul noté en 8 jours), et on tirait au hasard parmi les 3 séries lues.
+  // Maintenant : sources = histoires lues + émissions écoutées ; on prend la source utilisée il y a le plus longtemps
+  // (jamais celle d'hier), puis son passage le plus ancien ; le passage est noté dès qu'il s'affiche (voir vSpeak).
+  const pickShadow=()=>{S.shd=S.shd||{};const srcs=[];
+    for(const sx of STORIES.filter(x=>isRead(x.id)||x===st)){const ls=sx.lines.map(lineOf).filter(l=>l[0]!=="N"&&l[1].length>=4&&l[1].length<=48);
+      if(ls.length>=2)srcs.push({id:sx.id,title:sx.ko,n:4,ls:ls.map(l=>({ko:l[1],fr:l[2]||l[3],en:l[3],role:SPK[l[0]]||"injoon",who:l[0]}))})}
+    // émissions : un seul narrateur et des phrases plus longues → passages de 3 phrases courtes
+    for(const px of PODCASTS.filter(x=>isHeard(x.id))){const ls=px.lines.filter(l=>l[0].length>=4&&l[0].length<=34);
+      if(ls.length>=2)srcs.push({id:px.id,title:"🎧 "+px.ko,n:3,ls:ls.map(l=>({ko:l[0],fr:l[1],en:l[2],role:px.v||"injoon",who:""}))})}
+    if(!srcs.length)return pickProd();
+    const lastOf=x=>{let m=0;const p=x.id+":";for(const k in S.shd)if(k.startsWith(p)&&S.shd[k]>m)m=S.shd[k];return m};
+    const sc=srcs.map(x=>({x,last:lastOf(x)})),mn=Math.min(...sc.map(o=>o.last)),pick=shuffle(sc.filter(o=>o.last===mn))[0].x;
+    const chunks=[];for(let o=0;o<pick.ls.length;o+=pick.n){const part=pick.ls.slice(o,o+pick.n);if(part.length>=2)chunks.push({key:pick.id+":"+o,part,last:S.shd[pick.id+":"+o]||0})}
+    const cm=Math.min(...chunks.map(c=>c.last)),best=shuffle(chunks.filter(c=>c.last===cm))[0];
+    return {t:"shadow",ph:0,li:0,key:best.key,src:pick.title,lines:best.part}};
+  const pickAsk=()=>{S.spq=S.spq||{};const rd=STORIES.filter(x=>isRead(x.id)&&x.q&&x.q.length);let sq=st;
+      if(rd.length){const mq=Math.min(...rd.map(x=>S.spq[x.id]||0));sq=shuffle(rd.filter(x=>(S.spq[x.id]||0)===mq))[0]}
+      const qs=shuffle(sq.q||[]).map(q=>{const [qk,qf,qe]=kf(q[0]),[ak,af,ae]=kf(q[1]);return [qk,qf,ak,af,qe,ae]});
+      const bank=(day%2&&qs.length?qs:[]).concat([SP_ASK[day%SP_ASK.length]]);const q=bank[0];return {t:"ask",q:q[0],qfr:q[1],ex:q[2],exfr:q[3],qen:q[4]||"",exen:q[5]||"",src:qs.includes(q)?sq.ko:"",sid:qs.includes(q)?sq.id:""}};
   const mk={prod:pickProd,chain:pickChain,shadow:pickShadow,ask:pickAsk};
   return spPlan().map(t=>mk[t]()).filter(Boolean)}
 const spW=it=>SP_W[it.t]||1;
@@ -265,6 +283,7 @@ function vSpeak(s){s.id="sp";if(!s.items){s.items=spPool();s.i=0;s.show=false}
     if(FLOW&&blkDone(2)){afterBlock(2);return}
     $("#view").innerHTML=`${backBtn()}<h1 class="fin">잘 말했어요! · Bien parlé !<small>${s.items.length} exercices faits à voix haute.</small></h1><div class="actions"><button class="btn" data-act="sp-again">Encore une série</button><button class="btn ghost" data-act="back">Revenir</button></div>`;confetti(40);return}
   const it=s.items[s.i],u=RECS["sp:"+s.i],n=s.items.length;
+  if(!it.noted&&(it.key||it.sid)){it.noted=1;const d0=today();if(it.key){S.shd=S.shd||{};S.shd[it.key]=d0}if(it.sid){S.spq=S.spq||{};S.spq[it.sid]=d0}save()}
   const head=`${backBtn()}<h1>말하기 · Parler<small>Exercice ${s.i+1} / ${n}</small></h1><div class="spbar">${s.items.map((x,i)=>`<i class="${i<s.i?"on":i===s.i?"cur":""}${x.t==="shadow"?" sh":""}"></i>`).join("")}</div>`;
   const recB=(max,lab)=>canRec?`<button class="btn ghost" data-rec="${s.i}" data-max="${max||15000}">🎙 ${lab||"녹음 · M'enregistrer"}</button>${u?`<button class="btn ghost" data-act="sp-mine">▶ 내 목소리 · Ma voix</button>`:""}`:"";
   const cmpB=u&&canRec?`<button class="btn ghost" data-act="sp-cmp">⇄ 비교 · Comparer</button>`:"";
@@ -286,7 +305,7 @@ function vSpeak(s){s.id="sp";if(!s.items){s.items=spPool();s.i=0;s.show=false}
      ${shown?`<hr><div class="count">예시 · Exemple de réponse</div><div class="ko big3">${esc(it.ex)}</div><div class="hint">${esc(it.exfr)}${EN(it.exfr,it.exen)}</div>`:`<p class="count">Réponds en 2 ou 3 phrases (30 s à 1 min). Pas besoin d'être parfait : parle, avec les mots que tu as.</p>`}</div>
      <div class="actions spact"><button class="btn" data-act="sp-play">🔊 ${shown?"Écouter l'exemple":"Réécouter la question"}</button>${recB(60000,"녹음 · Enregistrer ma réponse (60 s)")}${shown?"":`<button class="btn ghost" data-act="sp-show">예시 보기 · Voir un exemple</button>`}</div>${shown?nextB():skipB}`}
   else if(it.t==="shadow"){const [pk,pf]=SH_PH[it.ph];
-    const lines=it.lines.map((l,k)=>`<div class="shl${it.ph===0&&k===it.li?" now":""}${it.ph===0&&k>it.li?" dim":""}"><span class="who">${esc(l.who)}</span><span class="${it.ph<2?"ko":"fr"}">${esc(it.ph<2?l.ko:l.fr)}</span>${it.ph<2?`<small>${esc(l.fr)}${l.en?" · "+esc(l.en):""}</small>`:`<small>${esc(l.en||"")}</small>`}</div>`).join("");
+    const lines=it.lines.map((l,k)=>`<div class="shl${l.who?"":" solo"}${it.ph===0&&k===it.li?" now":""}${it.ph===0&&k>it.li?" dim":""}">${l.who?`<span class="who">${esc(l.who)}</span>`:""}<span class="${it.ph<2?"ko":"fr"}">${esc(it.ph<2?l.ko:l.fr)}</span>${it.ph<2?`<small>${esc(l.fr)}${l.en?" · "+esc(l.en):""}</small>`:`<small>${esc(l.en||"")}</small>`}</div>`).join("");
     const ctr=it.ph===0?`<button class="btn" data-act="sh-line">🔊 Réécouter</button>${slowB}<button class="btn big" data-act="sh-nextline">${it.li+1<it.lines.length?"J'ai répété · Réplique suivante":"J'ai répété · Passage ②"}</button>`
       :`<button class="btn" data-act="sh-run">▶ ${it.runs?"Encore une fois":"Lancer"}</button>${slowB}${it.ph===2?recB(45000,"녹음 · M'enregistrer en même temps")+cmpB:""}${it.runs?`<button class="btn big" data-act="sh-ph">${it.ph===1?"Passage ③ · Sans le texte":"끝 · Passage terminé"}</button>`:""}`;
     body=`<div class="flash spk shadow"><span class="tag">쉐도잉 · Shadowing · ${esc(it.src)} · ${pk}</span>
