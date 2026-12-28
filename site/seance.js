@@ -2,7 +2,10 @@
    Une seule séance courte (10, 15 ou 20 min) en trois étapes qui s'enchaînent toutes seules :
    카드 cartes → 읽기·듣기 histoire ou émission → 말하기 parler. Chaque étape finie est fêtée, puis la suivante s'ouvre.
    Temps du jour dans S.log[date] : [2] cartes, [5] histoire/écoute, [6] parler (ms), [7] phrases dites, [8] = 1 séance complète. */
-const PRESETS={10:[5,2,3,4],15:[7,3,5,5],20:[8,5,7,7]}; // 10 déc. : plus de 말하기 (shadowing) // minutes : cartes, histoire, parler ; nouvelles cartes par jour
+// minutes : cartes, histoire/écoute, parler ; nouvelles cartes par jour. 10 déc. : plus de 말하기 (shadowing).
+// 28 déc. : Maxence veut « plus d'écoute dans la séance », dans ses 20 min → 20 min = 7 / 7 / 6 (avant 8 / 5 / 7) :
+// FSRS réajusté le même jour, il y a moins de révisions ; 1 min prise aux cartes, 1 min au parler.
+const PRESETS={10:[5,2,3,4],15:[7,3,5,5],20:[7,7,6,7]};
 const preset=()=>PRESETS[S.cfg.dur]||PRESETS[15];
 if(!S.cfg.dur){S.cfg.dur=20;S.cfg.nw=PRESETS[20][3];save()}
 // 10 déc. : Maxence passe à 20 min par jour par défaut (une seule fois ; il peut revenir à 15 dans 설정).
