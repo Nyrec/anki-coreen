@@ -594,3 +594,31 @@ g V-아/어 달라고 하다 | Discours rapporté d'une demande faite pour soi-m
 g V-대요 | Contraction de -다고 해요 : « on dit que, paraît-il ». 대답했다고 해요 → 대답했대요 = il aurait répondu.
 q 임진왜란은 어디에서 시작됐어요? ~ Où la guerre d'Imjin a-t-elle commencé ? ~ Where did the Imjin War begin? | 부산에서 시작됐어요 ~ À Busan ~ In Busan | 서울에서 시작됐어요 ~ À Séoul ~ In Seoul | 대전에서 시작됐어요 ~ À Daejeon ~ In Daejeon
 q 송상현은 일본군의 부탁에 어떻게 했어요? ~ Comment Song Sang-hyeon a-t-il réagi à la demande de l'armée japonaise ? ~ How did Song Sang-hyeon respond to the Japanese army's request? | 거절했어요 ~ Il a refusé ~ He refused | 길을 빌려 줬어요 ~ Il les a laissés passer ~ He let them pass | 서울로 도망갔어요 ~ Il s'est enfui à Séoul ~ He fled to Seoul
+
+= gyeongju1 | B1 | Gyeongju, l'ancienne capitale de Silla | 천년 고도 경주 | 1 | Sous la tour aux étoiles | 첨성대 앞에서
+@ 루카 | 민호 씨하고 주말에 경주에 왔어요. 신라의 수도였던 도시예요. | Je suis venu à Gyeongju ce week-end avec Minho. C'est la ville qui était autrefois la capitale de Silla. | I came to Gyeongju with Minho this weekend. It's the city that used to be Silla's capital.
+@ 민호 | 신라는 거의 천 년 동안 경주를 수도로 썼어요. | Silla a gardé Gyeongju comme capitale pendant près de mille ans. | Silla used Gyeongju as its capital for almost a thousand years.
+@ 루카 | 저기 돌로 만든 탑 같은 건 뭐예요? | Et là-bas, ce qui ressemble à une tour en pierre, c'est quoi ? | What's that stone thing over there that looks like a tower?
+@ 민호 | 첨성대예요. 별을 보던 곳으로 알려져 있어요. | C'est le Cheomseongdae. On le connaît comme un lieu d'où l'on observait les étoiles. | It's Cheomseongdae. It's known as a place where people watched the stars.
+@ 민호 | 칠 세기 선덕 여왕 때 만들었다고 해요. | On dit qu'il a été construit au VIIe siècle, sous la reine Seondeok. | It's said to have been built in the 7th century, under Queen Seondeok.
+@ 루카 | 여왕이요? 그 시대에 여자 왕이 있었어요? | Une reine ? Il y avait des femmes sur le trône à cette époque ? | A queen? There were women on the throne back then?
+@ 민호 | 네, 선덕 여왕은 한국 역사에서 첫 번째 여왕이에요. | Oui, la reine Seondeok est la première reine régnante de l'histoire coréenne. | Yes, Queen Seondeok was the first reigning queen in Korean history.
+@ 민호 | 첨성대는 동아시아에 남아 있는 천문대 중에서 가장 오래됐대요. | Il paraît que le Cheomseongdae est le plus ancien observatoire conservé d'Asie de l'Est. | They say Cheomseongdae is the oldest surviving observatory in East Asia.
+@ 루카 | 생각보다 작네요. 높이가 얼마나 돼요? | Il est plus petit que je ne pensais. Il fait quelle hauteur ? | It's smaller than I thought. How tall is it?
+@ 민호 | 구 미터쯤 돼요. 돌을 이십칠 단으로 쌓았어요. | Environ neuf mètres. Les pierres sont empilées en vingt-sept rangées. | About nine meters. The stones are stacked in twenty-seven layers.
+@ 루카 | 중간에 있는 네모난 창문은 뭐예요? | Et la fenêtre carrée au milieu, c'est quoi ? | What's the square window in the middle?
+@ 민호 | 사다리로 거기까지 올라가서 안으로 들어갔을 거래요. | On pense qu'on montait jusque-là avec une échelle pour entrer à l'intérieur. | People think they climbed up there on a ladder to get inside.
+@ 민호 | 그런데 정말 천문대였는지는 학자들 사이에서 의견이 달라요. | Mais les spécialistes ne sont pas d'accord pour dire si c'était vraiment un observatoire. | But scholars disagree on whether it really was an observatory.
+@ 루카 | 오늘 밤에 다시 와요. 저도 여기서 별을 보고 싶어요! | Revenons ce soir. Moi aussi, je veux regarder les étoiles d'ici ! | Let's come back tonight. I want to watch the stars from here too!
+v 수도 | capitale | capital (city)
+v 천문대 | observatoire | observatory
+v 여왕 | reine | queen
+v 높이 | hauteur | height
+v 쌓다 | empiler, entasser | to stack, to pile up
+v 사다리 | échelle | ladder
+v 의견이 다르다 | ne pas être du même avis | to disagree
+g V-던 N | Action habituelle du passé qui qualifie un nom : 보다 → 별을 보던 곳 = le lieu où l'on observait les étoiles.
+g N(으)로 알려져 있다 | « être connu comme N » : 알리다 → 알려지다 (être connu). 별을 보던 곳으로 알려져 있어요.
+g V-았/었는지 | Question indirecte « si… » : 천문대였는지는 의견이 달라요 = on n'est pas d'accord sur le fait de savoir si c'était un observatoire.
+q 첨성대는 언제 만들었어요? ~ Quand le Cheomseongdae a-t-il été construit ? ~ When was Cheomseongdae built? | 칠 세기에 만들었어요 ~ Au VIIe siècle ~ In the 7th century | 십오 세기에 만들었어요 ~ Au XVe siècle ~ In the 15th century | 십구 세기에 만들었어요 ~ Au XIXe siècle ~ In the 19th century
+q 루카는 오늘 밤에 뭘 하고 싶어 해요? ~ Que veut faire Luka ce soir ? ~ What does Luka want to do tonight? | 별을 보고 싶어 해요 ~ Regarder les étoiles ~ Watch the stars | 기차를 타고 싶어 해요 ~ Prendre le train ~ Take the train | 탑을 만들고 싶어 해요 ~ Construire une tour ~ Build a tower
