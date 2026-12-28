@@ -1078,9 +1078,17 @@ const fR=(el,st)=>Math.pow(1+FFACT*el/st,FDECAY);
 // Ajustement à ta mémoire : on garde chaque révision « à distance » (écart en jours, stabilité prévue, réussite),
 // et dès 300 révisions on cherche le facteur qui rend les prévisions de FSRS les plus justes pour toi (S.cfg.fm).
 const fmul=()=>S.cfg.fm||1;
-function fsrsFit(){const L=S.rl||[];if(L.length<300)return;let best=1,bl=-Infinity;
+// 28 déc. : l'ajustement ne regarde plus que les 400 dernières révisions « à distance » (FIT_WIN). Avant, tout l'historique
+// comptait : les débuts (novembre, beaucoup d'oublis) faisaient croire à FSRS que la mémoire était 2 fois plus faible que
+// la moyenne (facteur 0,5) alors que 96 % des révisions récentes étaient réussies → intervalles 4 fois trop courts, retard.
+// Quand le facteur change de plus de 10 %, les cartes en révision sont reprogrammées (repoussées seulement, jamais avancées).
+const FIT_WIN=400;
+function fsrsFit(){const A=S.rl||[];if(A.length<300)return;const L=A.slice(-FIT_WIN);let best=1,bl=-Infinity;
   for(let m=0.4;m<=2.51;m+=0.05){let ll=0;for(const [el,st,ok] of L){const r=Math.min(.999,Math.max(.001,fR(el,st*m)));ll+=ok?Math.log(r):Math.log(1-r)}if(ll>bl){bl=ll;best=m}}
-  S.cfg.fm=Math.round(best*100)/100;S.cfg.fmN=L.length}
+  const old=S.cfg.fm||1;S.cfg.fm=Math.round(best*100)/100;S.cfg.fmN=A.length;S.cfg.fmW=FIT_WIN;S.cfg.fmK=0;
+  if(Math.abs(S.cfg.fm-old)/old>0.1)S.cfg.fmMv=fsrsResched()}
+function fsrsResched(){let n=0;for(const k in S.c){const s=S.c[k];if(!(s[1]>0))continue;const f=fState(s);if(!f)continue;const nd=f[2]+fIvl(f[0]);
+  if(nd>s[0]){if(!(s[6]>0)){s[6]=f[0];s[7]=f[1];s[8]=f[2]}s[0]=nd;s[1]=nd-f[2];n++}}return n}
 function fState(s){ // [stabilité, difficulté, dernier jour] ou null si la carte n'a jamais été notée
   if(!s)return null;if(s[6]>0)return [s[6],s[7],s[8]];
   if(s[1]>0)return [s[1],fclampD(5+(2.5-(s[2]||2.5))*5),s[0]-s[1]];
@@ -1100,7 +1108,7 @@ function nextIvl(s,g){return g===1?0:fIvl(fsrsNext(s,g,today()).st)}
 function fmtIvl(d){return d===0?"< 10 min":d<30?d+" j":d<365?(Math.round(d/3)/10+" mois").replace(".",","):(Math.round(d/36.5)/10+" an").replace(".",",")}
 function answer(k,g,ms){
   const t=today(),wasNew=!S.c[k];let s=S.c[k];const f0=fState(s);
-  if(f0&&t-f0[2]>0){S.rl=(S.rl||[]);S.rl.push([t-f0[2],+f0[0].toFixed(2),g>1?1:0]);if(S.rl.length>3000)S.rl=S.rl.slice(-3000);if(S.rl.length>=300&&S.rl.length-(S.cfg.fmN||0)>=50)fsrsFit()}
+  if(f0&&t-f0[2]>0){S.rl=(S.rl||[]);S.rl.push([t-f0[2],+f0[0].toFixed(2),g>1?1:0]);if(S.rl.length>3000)S.rl=S.rl.slice(-3000);S.cfg.fmK=(S.cfg.fmK||0)+1;if(S.rl.length>=300&&S.cfg.fmK>=50)fsrsFit()}
   const nx=fsrsNext(s,g,t);let d=g===1?0:fIvl(nx.st);
   if(d>7)d+=Math.round((Math.random()-.5)*d*.1);
   if(!s)s=S.c[k]=[t,0,2.5,0,0];
@@ -1116,9 +1124,18 @@ function answer(k,g,ms){
 const JOUR_WEEK=2,JOUR_PER=30;
 function jourWeek(){const t=today();let n=0;for(let d=t-6;d<=t;d++){const L=S.log[dstr(d)];if(L)n+=L[4]||0}return n}
 // Révisions de mots du jour en trop : reportées au lendemain (le planning FSRS compte l'écart réel, rien n'est perdu).
-function capJourDue(base){const t=today(),jd=[];for(const k in S.c){const c=CARDIDX[k];if(c&&c.c==="jour"&&S.c[k][0]<=t)jd.push(k)}
-  const allow=Math.max(1,Math.floor(base/(JOUR_PER-1)));if(jd.length<=allow)return allow-jd.length;
-  shuffle(jd).slice(allow).forEach(k=>{const s=S.c[k];if(!(s[6]>0)&&s[1]>0){const f=fState(s);s[6]=f[0];s[7]=f[1];s[8]=f[2]}s[0]=t+1});save();return 0}
+// 28 déc. : la règle « 1 mot du jour pour 30 cartes » repoussait chaque jour les autres au lendemain : 78 mots du jour
+// s'étaient accumulés sans jamais être revus (le « retard »). Les mots de cours passent toujours avant, mais la place
+// qui reste sous le plafond de révisions du jour (50) est maintenant remplie par les mots du jour, les plus à risque d'abord.
+// Un mot du jour déjà reporté (prévu demain alors qu'il était dû) peut revenir aujourd'hui s'il reste de la place.
+function capJourDue(base){const t=today(),jd=[];let cd=0;for(const k in S.c){const c=CARDIDX[k],s=S.c[k];if(!c)continue;
+    if(c.c!=="jour"){if(s[0]<=t)cd++;continue}
+    if(s[0]<=t)jd.push(k);else if(s[0]===t+1&&s[1]>0&&s[8]!==t){const f=fState(s);if(f&&f[2]+fIvl(f[0])<=t)jd.push(k)}}
+  const allow=Math.max(1,Math.floor(base/(JOUR_PER-1)),Math.min(revLeft(),1e6)-cd);
+  const rk={};for(const k of jd){const f=fState(S.c[k]);rk[k]=f?(t-f[2])/Math.max(.1,f[0]):revRisk(k)} // temps écoulé / stabilité : les plus oubliés d'abord
+  jd.sort((a,b)=>rk[b]-rk[a]);let ch=0;jd.slice(0,allow).forEach(k=>{if(S.c[k][0]>t){S.c[k][0]=t;ch=1}});
+  if(jd.length<=allow){if(ch)save();return allow-jd.length}
+  jd.slice(allow).forEach(k=>{const s=S.c[k];if(!(s[6]>0)&&s[1]>0){const f=fState(s);s[6]=f[0];s[7]=f[1];s[8]=f[2]}s[0]=t+1});save();return 0}
 function capJourHome(){const t=today();let n=0;for(const k in S.c){const c=CARDIDX[k];if(c&&c.c!=="jour"&&S.c[k][0]<=t)n++}capJourDue(n+newQuota())}
 // Mode rattrapage : quand plus de 40 révisions attendent (après un jour sauté…), les nouvelles cartes sont en pause
 // jusqu'à ce que le retard redescende. On peut toujours en demander à la main (« Apprendre 10 nouvelles cartes de plus »).
@@ -1133,6 +1150,7 @@ const catchingUp=()=>false; // 21 déc. : plus de pause des nouvelles cartes (le
 // 21 déc. : un seul réglage décide des nouvelles cartes, toujours le même nombre chaque jour
 // (plus de pause « rattrapage » ni de cartes en plus : le plafond de révisions gère la charge).
 const newQuota=()=>Math.max(0,S.cfg.nw-logToday()[3]);
+try{if(S.cfg.fmW!==FIT_WIN&&(S.rl||[]).length>=300){fsrsFit();save()}}catch(e){}
 function buildSession(cards,extra,recent){
   const quota=newQuota()+(extra||0);
   let fr=cards.filter(isNew);
@@ -1384,7 +1402,7 @@ function vHome(){capJourHome();
     <p class="count">Aujourd'hui : ${logToday()[10]||0} révision${(logToday()[10]||0)>1?"s":""} faite${(logToday()[10]||0)>1?"s":""}${maxRev()?` sur ${maxRev()} au plus`:""}. Au-delà, les cartes restent pour demain ; les plus à risque d'être oubliées passent en premier.</p>
     <div class="setrow"><span>새 단어 · Nouvelles cartes par jour (toujours ce nombre)</span><span class="stepper"><button class="mini" data-act="nw-">−</button><b>${S.cfg.nw}</b><button class="mini" data-act="nw+">+</button></span></div>
     <div class="setrow"><span>기억 목표 · Rétention visée (FSRS)</span><span class="stepper">${[0.85,0.9,0.95].map(r=>`<button class="chip" aria-pressed="${(S.cfg.ret||0.9)===r}" data-ret="${r}">${Math.round(r*100)} %</button>`).join("")}</span></div>
-    <p class="count">90 % est le bon équilibre. 85 % : moins de révisions, un peu plus d'oublis. 95 % : beaucoup plus de révisions. ${S.cfg.fm?`FSRS est ajusté à ta mémoire (${S.cfg.fmN} révisions) : tu retiens ${S.cfg.fm>=1.05?"mieux que":S.cfg.fm<=0.95?"un peu moins bien que":"comme"} la moyenne, intervalles × ${String(S.cfg.fm).replace(".",",")}.`:`FSRS s'ajustera à ta mémoire après 300 révisions (${(S.rl||[]).length} pour l'instant).`}</p>
+    <p class="count">90 % est le bon équilibre. 85 % : moins de révisions, un peu plus d'oublis. 95 % : beaucoup plus de révisions. ${S.cfg.fm?`FSRS est ajusté à ta mémoire (tes ${Math.min(S.cfg.fmN,FIT_WIN)} dernières révisions) : tu retiens ${S.cfg.fm>=1.05?"mieux que":S.cfg.fm<=0.95?"un peu moins bien que":"comme"} la moyenne, intervalles × ${String(S.cfg.fm).replace(".",",")}.`:`FSRS s'ajustera à ta mémoire après 300 révisions (${(S.rl||[]).length} pour l'instant).`}</p>
     <div class="setrow"><span>복습 중 소리 · Son pendant la révision</span><button class="mini snd ${sndMode()}" data-act="snd">${SND[sndMode()]}</button></div>
     <div class="setrow"><span>효과음 · Effets sonores (clics, bonnes réponses, fêtes)</span><span class="stepper"><button class="chip" aria-pressed="${sfxOn()}" data-act="sfx">${sfxOn()?"켜짐 · Activés":"꺼짐 · Coupés"}</button>${sfxOn()?[[.5,"🔈"],[1,"🔉"],[1.8,"🔊"]].map(([v,ic])=>`<button class="chip" aria-pressed="${(S.cfg.sfxv||1)===v}" data-act="sfxv" data-v="${v}" aria-label="Volume">${ic}</button>`).join(""):""}</span></div>
     <p class="count">Indépendants de la voix des cartes. Sur iPhone, le bouton silencieux coupe aussi ces sons.</p>
