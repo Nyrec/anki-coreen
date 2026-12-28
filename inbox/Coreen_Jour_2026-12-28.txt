@@ -1,0 +1,5 @@
+#separator:tab
+#html:true
+#deck:Coréen::Du jour
+#tags column:5
+뻐근하다	stiff, sore, achy (muscles, neck, shoulders)<br><i>courbaturé, raide, endolori (muscles, nuque, épaules)</i>	하루 종일 컴퓨터 앞에 앉아 있어서 어깨가 뻐근해요.<br>I sat in front of the computer all day, so my shoulders are stiff.<br><i>J'ai passé la journée assis devant l'ordinateur, j'ai les épaules toutes raides.</i>	[ppeogeunhada] The body part takes 이/가: 목이/어깨가/허리가 뻐근하다. Describes dull stiffness after sitting, sleeping badly or exercising; sharper pain is 아프다 / 쑤시다. Related: 몸살이 나다 (aching all over from exhaustion).	quotidien::2026-12-28 형용사 niveau::B1
