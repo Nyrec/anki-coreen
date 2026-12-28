@@ -881,6 +881,14 @@ nav.tabs button{min-width:0}
   .hside .kpis{grid-template-columns:1fr 1fr!important}
   .study,.wrap:has(.study){max-width:780px}
 }
+.prbox{margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--line)}.prbox .actions{margin:8px 0 0}
+.prlive{text-align:center;color:var(--muted);font-size:14px;margin:4px 0}.prlive .ko{display:block;color:var(--ink);font-size:19px;margin-top:6px;min-height:1.4em}
+.prres{text-align:center}.prsc{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:4px 10px;margin:2px 0 6px}.prsc b{font-size:26px}.prsc small{flex-basis:100%;color:var(--muted)}
+.prres.top .prsc b{color:#2e8b57}.prres.mid .prsc b{color:#c98a12}.prres.low .prsc b{color:#c0392b}
+.prsyl{font-size:22px;line-height:1.6;margin:4px 0}.prsyl .ok{color:#2e8b57}.prsyl .bad{color:#c0392b;text-decoration:underline wavy;text-underline-offset:4px}.prsyl .miss{color:var(--muted);opacity:.55;text-decoration:line-through}
+.prtip{text-align:left;font-size:14px;line-height:1.45;background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:12px;padding:9px 12px;margin:8px 0 0}.prtip .mini{margin-left:4px}
+.prday{text-align:center}
+.exsrc{text-align:center;margin:6px 0 0}.exown{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line,#ddd);text-align:center}.exown .ko{font-size:17px;margin:4px 0 2px}
 .unk{margin:8px 0 0;font-size:13.5px;color:var(--muted);text-align:center}.unk.ok{color:#2e8b57}.unk b{color:var(--ink)}
 .v3d{position:relative;height:min(64vh,520px);background:linear-gradient(#a9d4f2,#e9f4fb)}
 .v3d canvas{display:block;width:100%!important;height:100%!important;cursor:grab}.v3d canvas:active{cursor:grabbing}
@@ -1003,7 +1011,9 @@ const stemsOf=k=>{const kk=String(k).replace(/\s*\([^()]*\)\s*$/,"").replace(/[(
   return [...new Set(o.filter(x=>x&&(x.length>=2||!/\s/.test(kk))))]};
 let KN=null,KNn=-1,ALLST=null;
 function stemIdx(keys){const m=new Map();for(const k of keys)for(const st of stemsOf(k)){const a=m.get(st[0]);if(a)a.push(st);else m.set(st[0],[st])}return m}
-function knownIdx(){const ks=Object.keys(S.c);if(KN&&KNn===ks.length)return KN;KN=stemIdx(ks.filter(k=>S.c[k][3]>0));KNn=ks.length;return KN}
+// Mots « connus » : cartes déjà commencées + mots de niveau A1 (28 déc. : Maxence est A2 ; sans ça, 사람, 많다, 괜찮다…
+// comptaient comme nouveaux parce qu'il ne les a jamais révisés sur le site).
+function knownIdx(){const st=Object.keys(S.c).filter(k=>S.c[k][3]>0);if(KN&&KNn===st.length)return KN;KN=stemIdx(st.concat(CARDS.filter(c=>c.l==="A1"&&!S.c[c.k]).map(c=>c.k)));KNn=st.length;return KN}
 const cleanTok=w=>w.replace(/[.,!?…"“”'‘’()\[\]:;~·-]/g,"");
 function tokMatch(idx,tok){const bare=tok.replace(PART,"");if(FUNCW.has(tok)||FUNCW.has(bare))return true;
   for(const st of idx.get(tok[0])||[]){if(tok===st||bare===st)return true;if(st.length>=2&&tok.startsWith(st))return true;if(st.length===1&&tok.length<=3&&tok.startsWith(st))return true}return false}
@@ -1011,10 +1021,62 @@ function unknownWords(c){if(!c||!c.x)return [];const idx=knownIdx(),self=stemsOf
   return [...new Set(c.x.split(/\s+/).map(cleanTok).filter(w=>w&&/[가-힣]/.test(w)&&!self.some(st=>w.includes(st))&&!tokMatch(idx,w)))]}
 function meaningOf(tok){if(!ALLST){ALLST=new Map();for(const c of CARDS)for(const st of stemsOf(c.k))if(st.length>=2&&!ALLST.has(st))ALLST.set(st,c)}
   for(let n=tok.length;n>=2;n--){const c=ALLST.get(tok.slice(0,n));if(c)return c}return null}
-function unkHint(c,full){if(!c.x)return "";const u=unknownWords(c);
+function unkHint(c,full){if(!c.x)return "";return unkHintL(unknownWords(c),full)}
+function unkHintL(u,full){
   if(!u.length)return `<p class="unk ok">✓ 다른 단어는 다 알아요 · Tu connais déjà tous les autres mots de la phrase.</p>`;
   return `<p class="unk">${u.length} autre${u.length>1?"s":""} mot${u.length>1?"s":""} nouveau${u.length>1?"x":""} : ${u.map(w=>{const m=full&&meaningOf(w);return `<b class="ko">${esc(w)}</b>${m?` (${esc(m.f||m.e||"")})`:""}`}).join(", ")}</p>`}
 const unkN=c=>c.x?unknownWords(c).length:9;
+/* ---------- 28 déc. : phrase d'exemple « i+1 » pour découvrir un mot ----------
+   On devine le sens d'un mot nouveau quand on comprend tout le reste de la phrase (Krashen : i+1 ; Hu et Nation 2000 :
+   il faut connaître ~98 % des mots d'un texte pour comprendre et deviner le reste). On cherche donc le mot dans toutes les
+   phrases du site (exemples des cartes, répliques des histoires, émissions) et on garde celle qui a le moins de mots que
+   Maxence n'a pas encore vus. L'exemple de la carte reste prioritaire à égalité (son sens est sûr). Garde-fous contre les
+   homonymes (배, 눈, 사과…) : le mot doit commencer le mot de la phrase sans qu'un autre mot connu plus long colle mieux,
+   et la traduction de la phrase doit contenir le sens de la carte. Sinon : l'exemple de la carte, comme avant. */
+let EXS=null,HEADI=null,NAMES=null;const EXC=new Map();
+function exPool(){if(EXS)return EXS;EXS=[];const seen=new Set();
+  const add=(x,fr,en,v,src,lab)=>{x=String(x||"").trim();if(!x||seen.has(x)||x.length>48||/[\/↔~:·=]/.test(x)||(x.match(/[가-힣]/g)||[]).length<4)return;
+    const toks=x.split(/\s+/).map(cleanTok).filter(w=>/[가-힣]/.test(w));if(toks.length<2)return;seen.add(x);EXS.push({x,fr:fr||"",en:en||"",v,src,lab,toks})};
+  for(const c of CARDS)if(c.x&&c.p!=="gram")add(c.x,c.z,c.y,"","card",courseLabel(c.c));
+  for(const st of STORIES)for(const l0 of st.lines||[]){const l=lineOf(l0);add(l[1],l[2],l[3],SPK[l[0]]||"injoon","story",st.ko)}
+  for(const p of PODCASTS)for(const l of p.lines||[])add(l[0],l[1],l[2],p.v||"injoon","pod",p.ko);
+  return EXS}
+function nameSet(){if(NAMES)return NAMES;NAMES=new Set();for(const st of STORIES)for(const l0 of st.lines||[]){const n=lineOf(l0)[0];if(n&&n!=="N"&&/^[가-힣]{2,}$/.test(n))NAMES.add(n)}return NAMES}
+function longestHead(tok){if(!HEADI){HEADI=new Map();for(const h of HEADS){const a=HEADI.get(h.stem[0]);if(a)a.push(h.stem);else HEADI.set(h.stem[0],[h.stem])}for(const a of HEADI.values())a.sort((x,y)=>y.length-x.length)}
+  for(const st of HEADI.get(tok[0])||[])if(tok.startsWith(st))return st;return ""}
+// Formes cherchées, pour chaque mot de l'entrée (« 설거지를 하다 » : 설거지 puis 하다) : le mot, sans particule, son radical,
+// la forme contractée (마시 → 마셔) et le passé (가 → 갔, 와 → 왔, 해 → 했).
+function partForms(w){const F=new Set(stemsOf(w)),b=w.replace(PART,"");if(b&&b!==w)F.add(b);
+  if(/다$/.test(w))for(const f of [...F]){const ch=f.charCodeAt(f.length-1)-0xAC00;if(f!==w&&ch>=0&&ch<=11171&&ch%28===0)F.add(f.slice(0,-1)+String.fromCharCode(0xAC00+ch+20))}
+  return F}
+function tgtForms(c){const kk=String(c.k).replace(/\s*\([^()]*\)\s*$/,"").trim();if(c.p==="gram"||!/^[가-힣]+( [가-힣]+){0,3}$/.test(kk))return null;return kk.split(" ").map(partForms)}
+function tokIs(tok,F,first){const bare=tok.replace(PART,"");
+  for(const st of F){if(!(tok===st||bare===st||(tok.startsWith(st)&&(st.length>=2||tok.length<=4))))continue;
+    if(first){const lh=longestHead(tok);if(lh&&lh.length>st.length&&!F.has(lh))continue}return true}return false}
+// Indices des mots de la phrase qui forment l'entrée (dans l'ordre, au plus un mot intercalé), ou null.
+function tgtAt(toks,P){for(let i=0;i<toks.length;i++){if(!tokIs(toks[i],P[0],true))continue;const at=[i];let j=i;
+    for(let p=1;p<P.length;p++){let hit=-1;for(let g=1;g<=2&&j+g<toks.length;g++)if(tokIs(toks[j+g],P[p],false)){hit=j+g;break}if(hit<0)break;at.push(hit);j=hit}
+    if(at.length===P.length)return at}return null}
+function exUnk(e,at){const idx=knownIdx(),N=nameSet(),u=[];
+  e.toks.forEach((w,i)=>{if(at.includes(i)||tokMatch(idx,w)||/^[0-9]/.test(w))return;for(const n of N)if(w.startsWith(n))return;u.push(w)});return [...new Set(u)]}
+const deac=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const SSTOP=new Set("les des une aux par pour sur dans avec sans plus tres etre avoir faire chose quelque quelqu qch qqch qqn the and for with from into something someone sth smb one".split(" "));
+const senseKeys=t=>deac(t).replace(/\([^)]*\)/g," ").split(/[^a-z]+/).filter(w=>w.length>=3&&!SSTOP.has(w)).map(w=>w.length>=6?w.slice(0,-2):w.length===5?w.slice(0,4):w);
+function senseOK(c,e){const K=[...senseKeys(c.f),...senseKeys(c.e)];if(!K.length)return false;const W=deac(e.fr+" "+e.en).split(/[^a-z]+/).filter(Boolean);
+  return K.some(k=>W.some(w=>k.length<4?(w===k||w===k+"s"):w.startsWith(k)))}
+function exOf(c){if(!c)return null;knownIdx();const key=c.k+"|"+KNn;if(EXC.has(key))return EXC.get(key);
+  const own=c.x?{x:c.x,fr:c.z||"",en:c.y||"",v:"",src:"own",unk:unknownWords(c),at:null}:null;let best=null,bs=1e9;const P=tgtForms(c);
+  if(P&&(!own||own.unk.length)){const sts=[...P[0]];
+    for(const e of exPool()){if(e.x===c.x||!sts.some(st=>e.x.includes(st)))continue;const at=tgtAt(e.toks,P);if(!at)continue;
+      const u=exUnk(e,at),sc=u.length*10+Math.abs(e.toks.length-5);if(sc>=bs||(own&&u.length>=own.unk.length)||(!own&&u.length>2))continue;
+      if(!senseOK(c,e))continue;best={...e,unk:u,at};bs=sc}}
+  const r=best||own;EXC.set(key,r);return r}
+function hlTok(x,at){let n=-1;return x.split(/(\s+)/).map(p=>{if(/\s/.test(p)||!/[가-힣]/.test(p))return esc(p);n++;return at.includes(n)?`<mark class="hl">${esc(p)}</mark>`:esc(p)}).join("")}
+const exHL=(ex,c)=>ex.src==="own"?hlWord(ex.x,c.k):hlTok(ex.x,ex.at);
+const exTr=ex=>ex.fr&&ex.en?`${esc(ex.fr)}<span class="en">${esc(ex.en)}</span>`:esc(ex.fr||ex.en);
+const exSrc=ex=>ex.src==="story"?`<p class="count exsrc">📖 Phrase tirée de l'histoire « ${esc(ex.lab)} »</p>`:ex.src==="pod"?`<p class="count exsrc">🎧 Phrase tirée de l'émission « ${esc(ex.lab)} »</p>`:ex.src==="card"?`<p class="count exsrc">🃏 Phrase tirée d'une autre carte (${esc(ex.lab)})</p>`:"";
+const exSay=ex=>`data-say="${esc(ex.x)}"${ex.v?` data-v="${ex.v}"`:""}`;
+function sayEx(ex,onend){if(ex.v)sayStory(ex.x,ex.v,onend);else speak(ex.x,null,onend)}
 function hlWord(x,k){const kk=String(k).replace(/\s*\([^()]*\)\s*$/,"").replace(/[()~]/g,"").trim();for(const w of [kk,kk.replace(/다$/,""),kk.replace(/하다$/,"")]){if(w.length>=1&&x.includes(w)){const i=x.indexOf(w);return esc(x.slice(0,i))+"<mark class=\"hl\">"+esc(w)+"</mark>"+esc(x.slice(i+w.length))}}return esc(x)}
 const biS=c=>{const z=c.z||"",y=c.y||"";return z&&y?`${esc(z)}<span class="en">${esc(y)}</span>`:esc(z||y)};
 const biH=c=>c.f&&c.e&&/[a-z]/i.test(c.e)?`${esc(c.f)}<span class="en">${esc(c.e)}</span>`:esc(c.f||c.e||"");
@@ -1197,7 +1259,9 @@ function mergeS(a,b){
   const o=Object.assign({},a,{c:{},log:{},read:{},heard:{}});
   for(const k of new Set([...Object.keys(a.c||{}),...Object.keys(b.c||{})])){const x=(a.c||{})[k],y=(b.c||{})[k];o.c[k]=!x?y:!y?x:(y[3]>x[3]||(y[3]===x[3]&&y[0]>x[0])?y:x)}
   for(const d of new Set([...Object.keys(a.log||{}),...Object.keys(b.log||{})])){const x=(a.log||{})[d]||[0,0,0,0],y=(b.log||{})[d]||[0,0,0,0];o.log[d]=[0,1,2,3,4,5,6,7,8,9,10].map(i=>Math.max(x[i]||0,y[i]||0))}
-  Object.assign(o.read,b.read||{},a.read||{});for(const f of ["notes","jr","my"]){o[f]={};for(const k of new Set([...Object.keys(a[f]||{}),...Object.keys(b[f]||{})])){const x=(a[f]||{})[k],y=(b[f]||{})[k];o[f][k]=!x?y:!y?x:((y.u||0)>(x.u||0)?y:x)}}o.dict=a.dict&&b.dict?(a.dict.n>=b.dict.n?a.dict:b.dict):(a.dict||b.dict);Object.assign(o.heard,b.heard||{},a.heard||{});o.exam=(a.exam||[]).length>=(b.exam||[]).length?a.exam:b.exam;o.rl=(a.rl||[]).length>=(b.rl||[]).length?a.rl:b.rl;o.mig=a.mig||b.mig;if(a.topik||b.topik)o.topik=typeof mergeTopik==="function"?mergeTopik(a.topik,b.topik):(a.topik||b.topik);if(a.voy||b.voy)o.voy={st:Object.assign({},(b.voy||{}).st||{},(a.voy||{}).st||{})};for(const f of ["shd","spu","spq"])if(a[f]||b[f]){o[f]={};for(const k of new Set([...Object.keys(a[f]||{}),...Object.keys(b[f]||{})]))o[f][k]=Math.max((a[f]||{})[k]||0,(b[f]||{})[k]||0)}if(a.vil||b.vil)o.vil=typeof mergeVil==="function"?mergeVil(a.vil,b.vil):(a.vil||b.vil);if(a.shop||b.shop)o.shop=typeof mergeShop==="function"?mergeShop(a.shop,b.shop):(a.shop||b.shop);return o;
+  Object.assign(o.read,b.read||{},a.read||{});for(const f of ["notes","jr","my"]){o[f]={};for(const k of new Set([...Object.keys(a[f]||{}),...Object.keys(b[f]||{})])){const x=(a[f]||{})[k],y=(b[f]||{})[k];o[f][k]=!x?y:!y?x:((y.u||0)>(x.u||0)?y:x)}}o.dict=a.dict&&b.dict?(a.dict.n>=b.dict.n?a.dict:b.dict):(a.dict||b.dict);Object.assign(o.heard,b.heard||{},a.heard||{});o.exam=(a.exam||[]).length>=(b.exam||[]).length?a.exam:b.exam;o.rl=(a.rl||[]).length>=(b.rl||[]).length?a.rl:b.rl;o.mig=a.mig||b.mig;if(a.topik||b.topik)o.topik=typeof mergeTopik==="function"?mergeTopik(a.topik,b.topik):(a.topik||b.topik);if(a.voy||b.voy)o.voy={st:Object.assign({},(b.voy||{}).st||{},(a.voy||{}).st||{})};if(a.pron||b.pron){const x=a.pron||{},y=b.pron||{};o.pron={d:{},e:{},u:{}};for(const k of new Set([...Object.keys(x.d||{}),...Object.keys(y.d||{})])){const p=(x.d||{})[k]||[0,0],q=(y.d||{})[k]||[0,0];o.pron.d[k]=q[1]>p[1]?q:p}
+    for(const f of ["e","u"])for(const k of new Set([...Object.keys(x[f]||{}),...Object.keys(y[f]||{})]))o.pron[f][k]=Math.max((x[f]||{})[k]||0,(y[f]||{})[k]||0)}
+  for(const f of ["shd","spu","spq"])if(a[f]||b[f]){o[f]={};for(const k of new Set([...Object.keys(a[f]||{}),...Object.keys(b[f]||{})]))o[f][k]=Math.max((a[f]||{})[k]||0,(b[f]||{})[k]||0)}if(a.vil||b.vil)o.vil=typeof mergeVil==="function"?mergeVil(a.vil,b.vil):(a.vil||b.vil);if(a.shop||b.shop)o.shop=typeof mergeShop==="function"?mergeShop(a.shop,b.shop):(a.shop||b.shop);return o;
 }
 // Synchronisation quasi instantanée : envoi 3 s après un changement, vérification toutes les 8 s. La lecture ajoute ?t= pour passer outre le cache de l API GitHub (sinon jusqu à 1 min de retard).
 // La vérification utilise l'ETag : une réponse « rien de neuf » (304) ne compte pas dans le quota GitHub.
@@ -1409,6 +1473,7 @@ function vHome(){capJourHome();
     <div class="setrow"><span>Son des clics sur les boutons</span><span class="stepper">${Object.entries(TAPS).map(([k,v])=>`<button class="chip" aria-pressed="${S.cfg.sfxtap!==false&&(S.cfg.tapst||"soft")===k}" data-act="sfxtap" data-st="${k}">${v[0]} · ${v[1]}</button>`).join("")}<button class="chip" aria-pressed="${S.cfg.sfxtap===false}" data-act="sfxtap" data-st="off">끄기 · Coupé</button></span></div>
     <div class="setrow"><span>Voix au ralenti</span><button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">Lent</button></div>
     ${typeof canRec!=="undefined"&&canRec?`<div class="setrow"><span>🎙 Micro (oral) · <b id="micst" class="micst">…</b></span><span class="stepper"><button class="mini" data-act="mic-test">Tester</button><button class="mini" data-act="mic-howto">Ne plus avoir la question</button></span></div><p class="count" id="michow" hidden></p>`:""}
+    ${typeof prStatus==="function"?`<div class="setrow"><span>🎯 Vérification de prononciation · ${prStatus()}</span></div>`:""}
     ${HAS_AUDIO&&OFFLINE?`<div class="setrow"><span>Garder tout l'audio sur cet appareil pour le hors-ligne</span><button class="mini" data-act="dl">Télécharger l'audio</button></div><p class="count" id="dlmsg">Sans ça, seul l'audio déjà écouté fonctionne hors ligne.</p>`:""}
     <div class="setrow"><span>Copier ma progression vers un autre appareil</span><span class="stepper"><button class="mini" data-act="export">Copier le code</button><button class="mini" data-act="import">Coller un code</button></span></div>
     <div id="xfer"></div>
@@ -1525,16 +1590,17 @@ function vStudy(s){
   if(stg<0){
     s.mq=null;if(!s.t0||s.tk!==c.k){s.t0=Date.now();s.tk=c.k}
     // 17 déc. : découverte « comme un enfant » en 2 temps : ① le son + le mot dans sa phrase, sans traduction (on devine) ; ② le sens.
-    if(s.dk!==c.k){s.dk=c.k;s.dsee=!c.x}
+    const ex=exOf(c);
+    if(s.dk!==c.k){s.dk=c.k;s.dsee=!ex}
     if(!s.dsee){
-      $("#view").innerHTML=`${head}<div class="flash"><span class="tag lvband ${c.l}">① 듣기 · Écoute · ${courseLabel(c.c)} · ${c.l}</span><div class="big ko${c.k.length>9?" small":""}">${esc(c.k)}</div><hr><div class="ko big3 hlx">${hlWord(c.x,c.k)}</div>${unkHint(c,false)}<p class="count">Écoute le mot, puis la phrase. Répète à voix haute. Devine le sens avec la phrase avant de regarder.</p></div>
-      ${canPlay?`<div class="actions center">${sp(c)?`<button class="mini" data-say="${esc(sp(c))}">단어 듣기 · Écouter le mot</button>`:""}<button class="mini" data-say="${esc(c.x)}">문장 듣기 · Écouter la phrase</button></div>`:""}
+      $("#view").innerHTML=`${head}<div class="flash"><span class="tag lvband ${c.l}">① 듣기 · Écoute · ${courseLabel(c.c)} · ${c.l}</span><div class="big ko${c.k.length>9?" small":""}">${esc(c.k)}</div><hr><div class="ko big3 hlx">${exHL(ex,c)}</div>${unkHintL(ex.unk,true)}${exSrc(ex)}<p class="count">Écoute le mot, puis la phrase. Répète à voix haute. Devine le sens avec la phrase avant de regarder.</p></div>
+      ${canPlay?`<div class="actions center">${sp(c)?`<button class="mini" data-say="${esc(sp(c))}">단어 듣기 · Écouter le mot</button>`:""}<button class="mini" ${exSay(ex)}>문장 듣기 · Écouter la phrase</button></div>`:""}
       <button class="btn big" data-act="disc-show">뜻 보기 · Voir le sens</button>
       <p class="count keys">Espace : voir le sens. R : réécouter.</p></div>`;
-      if(canPlay&&sndMode()!=="off"&&s.spoken!==c.k+"|i"){s.spoken=c.k+"|i";const w=sp(c);if(w)speak(w,null,()=>setTimeout(()=>{if(cur()===s&&s.queue[0]===c.k&&!s.dsee)speak(c.x)},500));else speak(c.x)}
+      if(canPlay&&sndMode()!=="off"&&s.spoken!==c.k+"|i"){s.spoken=c.k+"|i";const w=sp(c);if(w)speak(w,null,()=>setTimeout(()=>{if(cur()===s&&s.queue[0]===c.k&&!s.dsee)sayEx(ex)},500));else sayEx(ex)}
       return}
-    $("#view").innerHTML=`${head}<div class="flash"><span class="tag lvband ${c.l}">② 뜻 · Le sens · ${courseLabel(c.c)} · ${c.l}</span><div class="big ko${c.k.length>9?" small":""}">${esc(c.k)}</div><div class="ans">${biH(c)}</div>${c.n?`<div class="hint">${esc(c.n)}</div>`:""}${c.x?`<hr><div class="ko big3 hlx">${hlWord(c.x,c.k)}</div><div class="hint">${biS(c)}</div>${unkHint(c,true)}`:""}</div>
-    ${listen(true,true)}
+    $("#view").innerHTML=`${head}<div class="flash"><span class="tag lvband ${c.l}">② 뜻 · Le sens · ${courseLabel(c.c)} · ${c.l}</span><div class="big ko${c.k.length>9?" small":""}">${esc(c.k)}</div><div class="ans">${biH(c)}</div>${c.n?`<div class="hint">${esc(c.n)}</div>`:""}${ex?`<hr><div class="ko big3 hlx">${exHL(ex,c)}</div><div class="hint">${exTr(ex)}</div>${unkHintL(ex.unk,true)}${exSrc(ex)}`:""}${ex&&ex.src!=="own"&&c.x?`<div class="exown"><span class="count">Exemple de la carte</span><div class="ko">${hlWord(c.x,c.k)}</div><div class="hint">${biS(c)}</div></div>`:""}</div>
+    ${canPlay?`<div class="actions center">${sp(c)?`<button class="mini" data-say="${esc(sp(c))}">단어 듣기 · Écouter le mot</button>`:""}${ex?`<button class="mini" ${exSay(ex)}>문장 듣기 · Écouter la phrase</button>`:""}${ex&&ex.src!=="own"&&c.x?`<button class="mini" data-say="${esc(c.x)}">카드 예문 · Exemple de la carte</button>`:""}</div>`:""}
     <button class="btn big" data-act="intro-ok">알겠어요 · Compris, suivant</button>
     <p class="count keys">Lis la carte, écoute et répète le mot à voix haute. Il revient tout de suite en QCM, puis demain. Au clavier : Espace.</p></div>`;
     return}
@@ -1716,7 +1782,7 @@ document.addEventListener("click",e=>{
     if(typeof fx==="function")fx(g===3);s.last.again=again;if(again)s.queue.splice(Math.min(s.queue.length,3+Math.floor(Math.random()*4)),0,k);else s.done++;s.rev=false;s.tw=null;s.cz=null;render();return}
   const rt=t.closest("[data-ret]");if(rt){S.cfg.ret=+rt.dataset.ret;save();s.keepScroll=true;render();s.keepScroll=false;return}
   const mo=t.closest("[data-mq]");if(mo&&s.v==="study"&&s.mq&&s.mq.pick==null&&!mo.disabled){s.mq.pick=+mo.dataset.mq;s.keepScroll=true;render();s.keepScroll=false;const nx=document.querySelector('[data-act="mcq-next"]');if(nx)try{nx.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}return}
-  const say=t.closest("[data-say]");if(say){if(isSaying()&&s.v!=="story"){if(typeof spStop==="function")spStop();else stopAudio();return}stopStory();if(s.v==="story")sayStory(say.dataset.say,"injoon");else speak(say.dataset.say);return}
+  const say=t.closest("[data-say]");if(say){if(isSaying()&&s.v!=="story"){if(typeof spStop==="function")spStop();else stopAudio();return}stopStory();if(s.v==="story")sayStory(say.dataset.say,"injoon");else if(say.dataset.v)sayStory(say.dataset.say,say.dataset.v);else speak(say.dataset.say);return}
   const ln=t.closest("[data-line]");if(ln&&s.v==="story"){stopStory();const l=lineOf(STORIES.find(x=>x.id===s.id).lines[+ln.dataset.line]);sayStory(l[1],SPK[l[0]]||"injoon");return}
   const qb=t.closest("[data-q]");if(qb&&s.v==="story"){s.ans[+qb.dataset.q]=+qb.dataset.o;s.keepScroll=true;render();s.keepScroll=false;return}
   if(t.closest(".line .s span")){const sp=t.closest(".line .s span");let res=lookup(sp.textContent);if(!res.length){const g=wordGloss(sp.textContent);if(g)res=[{k:g[0],e:g[1],l:""}]}showSheet(sp.textContent,res,sp);sp.classList.add("on");hideTip();return}
@@ -1822,6 +1888,7 @@ document.addEventListener("touchend",e=>{if(tsx==null)return;const dx=e.changedT
 /*APPLI*/
 /*PRATIQUE*/
 /*SFXDATA*/
+/*PRON*/
 /*SEANCE*/
 /*BOUTIQUE*/
 /*TOPIK*/

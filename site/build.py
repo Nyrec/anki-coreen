@@ -277,6 +277,9 @@ for _pd in PODS:
 _vj=open(os.path.join(HERE,'voyage.js'),encoding='utf-8').read();_vj=_vj[_vj.index('const VOY=['):_vj.index('const VOY_COIN')]
 for _ko in re.findall(r'\["([^"]*[가-힣][^"]*)","',_vj):
     if spoken(_ko): want('injoon',_ko,_ko)
+# 28 déc. : les paires de sons des conseils de prononciation (prononciation.js, PR_TIP) : « 가, 카, 까 »…
+_pj=open(os.path.join(HERE,'prononciation.js'),encoding='utf-8').read();_pj=_pj[_pj.index('const PR_TIP='):_pj.index('function prScore')]
+for _ko in re.findall(r',"([가-힣]+(?:, [가-힣]+)+)"\]',_pj): want('injoon',_ko,_ko)
 for _q in json.load(open(os.path.join(HERE,'topik.json'),encoding='utf-8')):
     for _w,_t in _q.get('lines',[]): want('sunhi' if _w=='여' else 'injoon',_t,_t)
 if args.todo: json.dump(todo,open(args.todo,'w',encoding='utf-8'),ensure_ascii=False)
@@ -298,6 +301,7 @@ t=t.replace('/*VOYAGE*/',open(os.path.join(HERE,'voyage.js'),encoding='utf-8').r
 t=t.replace('/*VILLAGE3D*/',open(os.path.join(HERE,'village3d.js'),encoding='utf-8').read().replace('</','<\\/'))
 t=t.replace('/*VILLAGE*/',open(os.path.join(HERE,'village.js'),encoding='utf-8').read().replace('</','<\\/'))
 t=t.replace('/*BOUTIQUE*/',open(os.path.join(HERE,'boutique.js'),encoding='utf-8').read().replace('</','<\\/'))
+t=t.replace('/*PRON*/',open(os.path.join(HERE,'prononciation.js'),encoding='utf-8').read().replace('</','<\\/'))
 t=t.replace('/*SEANCE*/',open(os.path.join(HERE,'seance.js'),encoding='utf-8').read().replace('</','<\\/'))
 t=t.replace('/*APPLI*/',open(os.path.join(HERE,'appli.js'),encoding='utf-8').read().replace('</','<\\/'))
 t=t.replace('/*BRAIN*/',open(os.path.join(HERE,'brain.js'),encoding='utf-8').read().replace('</','<\\/'))
