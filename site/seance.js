@@ -10,6 +10,9 @@ const preset=()=>PRESETS[S.cfg.dur]||PRESETS[15];
 if(!S.cfg.dur){S.cfg.dur=20;S.cfg.nw=PRESETS[20][3];save()}
 // 10 déc. : Maxence passe à 20 min par jour par défaut (une seule fois ; il peut revenir à 15 dans 설정).
 if(!S.cfg.v10){S.cfg.v10=1;S.cfg.dur=20;S.cfg.nw=PRESETS[20][3];save()}
+// 29 déc. : Maxence était passé à 17 nouvelles cartes par jour ; simulation sur 6 semaines : ≈ 80 révisions par jour, retard qui
+// revient avec 7 min de cartes. Il choisit 10 par jour (≈ 25 révisions par jour). Une seule fois ; il peut encore le changer dans 설정.
+if(!S.cfg.nw29){S.cfg.nw29=1;if((S.cfg.nw||0)>10)S.cfg.nw=10;save()}
 if(!S.cfg.tap21){S.cfg.tap21=1;S.cfg.tapst="soft";save()} // 21 déc. : passage au clic feutré, plus doux
 // 9 déc. : les voix de l'appareil (Brave sur Mac) étaient robotiques → histoires lues par défaut avec les fichiers InJoon / SunHi.
 if(!S.cfg.v9){delete S.cfg.sv;S.cfg.v9=1;save()}
