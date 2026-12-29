@@ -62,7 +62,9 @@ document.addEventListener("visibilitychange",()=>{if(!TR)return;
 let AUDPOS="";
 function audGuard(){const s=cur();if(!["quiz","exam","dictee"].includes(s.v)){AUDPOS="";return}
   const k=s.v+"|"+(s.i==null?"":s.i)+"|"+(s.ix==null?"":s.ix);if(AUDPOS&&AUDPOS!==k&&AUDPOS.split("|")[0]===s.v)stopAudio();AUDPOS=k}
-function seanceBefore(){trackFlush();audGuard();if(BANNER){clearInterval(BANNER.iv);BANNER=null}const o=$("#nxban");if(o)o.remove()}
+function seanceBefore(){trackFlush();audGuard();
+  // 29 déc. : ne plus retirer le bandeau « étape terminée » à chaque toucher (il revenait 1 s plus tard avec le son) ; seulement si on quitte l'étape.
+  if(BANNER&&BANNER.b!==blkOfView(cur().v)){clearInterval(BANNER.iv);BANNER=null;const o=$("#nxban");if(o)o.remove()}}
 function seanceAfter(s){
   // village : une mise à jour sur place (choix d'un bâtiment, minuteur des chantiers) ne refait pas l'animation d'entrée de toute la page
   $("#view").classList.toggle("vstill",!!s.keepScroll&&s.v==="village");
@@ -162,9 +164,10 @@ function tick(){const s=cur(),b=blkOfView(s.v);pill();
     const n=firstUndone(),to=n==null?"🎉 Résultat":BLK[n].ic+" "+BLK[n].ko;
     const el=document.createElement("div");el.id="nxban";el.className="nxban";document.body.appendChild(el);
     el.innerHTML=`<b>✓ ${BLK[b].ko} · étape terminée !</b><span>Ensuite : ${to}, quand tu veux.</span><button class="mini" data-act="ban-stay">Rester ici</button><button class="mini" data-act="ban-stop">그만 · Arrêter</button><button class="mini on" data-act="ban-go">Y aller</button>`;
-    BANNER={iv:0,b};chime(0)}
+    BANNER={iv:0,b};if(BANSEEN[b]!==dstr(today())){BANSEEN[b]=dstr(today());chime(0)}}
   celebrate()}
 const STAYB={}; // étape où il a choisi « Rester ici » → plus de bandeau pour elle aujourd'hui
+const BANSEEN={}; // étape déjà annoncée aujourd'hui → si le bandeau revient (après être sorti puis revenu), sans le son
 setInterval(tick,1000);
 
 /* ---- fêtes ---- */
