@@ -119,7 +119,13 @@ function storyTarget(){const t=today(),R=S.read||{},H=S.heard||{},
   const oS=oldest(STORIES,R),oP=oldest(PODCASTS.filter(x=>x.d!=="long"),H);
   if(t%2===0||!oP)return {v:"story",id:oS.id};return {v:"pod",id:oP.id}}
 // Étape b terminée : petit écran de fête, puis l'étape suivante s'ouvre toute seule.
-function afterBlock(b){const n=firstUndone(),pod=cur().v==="pod";stack=[{v:"accueil"},{v:"step",from:b,next:n==null?3:n,pod}];render()}
+// 29 déc. : le 28, Maxence avait fait les 3 étapes mais la séance n'était pas comptée (il n'avait pas ouvert « Voir le résultat ») :
+// pas de +15 pièces ni de mission. Maintenant elle compte dès la dernière étape finie ; la fête reste pour l'écran de résultat.
+let FINP=null;
+function fullDay(L){const p=preset();return !!L&&(L[2]||0)>=p[0]*6e4&&(L[5]||0)>=p[1]*6e4&&((L[6]||0)>=p[2]*6e4||(L[7]||0)>=spGoal())}
+function markFull(d,L){if(!L||L[8])return false;L[8]=1;S.log[d]=L;return true}
+setTimeout(()=>{try{let ch=false;for(const d of [today()-1,today()]){const k=dstr(d),L=S.log[k];if(L&&!L[8]&&fullDay(L))ch=markFull(k,L)||ch}if(ch)save()}catch(e){}},0);
+function afterBlock(b){const n=firstUndone(),pod=cur().v==="pod";if(n==null){const L=logToday();if(markFull(dstr(today()),L)){FINP=today();save()}}stack=[{v:"accueil"},{v:"step",from:b,next:n==null?3:n,pod}];render()}
 function vStep(s){const n=s.next,last=n===3,B=BLK[s.from];
   $("#view").innerHTML=`<div class="stepscr" style="--c:${B.col}">${kkachi("cheer",130)}
   <h1>${["카드 끝!",s.pod?"잘 들었어요!":"잘 읽었어요!","잘 말했어요!"][s.from]}<small>${["Étape cartes terminée",s.pod?"Étape écoute terminée":"Étape histoire terminée","Étape parler terminée"][s.from]}</small></h1>
@@ -128,7 +134,7 @@ function vStep(s){const n=s.next,last=n===3,B=BLK[s.from];
   <div class="actions"><button class="btn big" data-act="step-go">${last?"🎉 결과 보기 · Voir le résultat":"바로 시작 · Y aller"}</button><button class="btn ghost" data-act="cards-more">카드 더 · Encore des cartes</button><button class="btn ghost" data-act="step-stop">그만하기 · Arrêter ici</button></div></div>`;
   confetti(40);chime(0)}
 function vFinale(s){
-  const L=logToday(),first=!L[8];if(first){L[8]=1;S.log[dstr(today())]=L;save()}
+  const L=logToday(),first=!L[8]||FINP===today();FINP=null;if(!L[8]){L[8]=1;S.log[dstr(today())]=L;save()}
   FLOW=null;const sk=streak(),best=bestStreak(),mile=MILES.includes(sk)?sk:0;
   const tot=[0,1,2].reduce((x,b)=>x+Math.min(blkMs(b),blkGoal(b)*2),0);
   const t=today(),dow=(new Date(t*DAY).getUTCDay()+6)%7,wk="월화수목금토일".split("").map((d,i)=>{const n=t-dow+i,l=S.log[dstr(n)];return `<span class="wd${activeDay(l)?" on":""}${l&&l[8]?" gold":""}${i===dow?" now":""}${n>t?" fut":""}"><i></i>${d}</span>`}).join("");
@@ -210,9 +216,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,a.btn,.co
    · ask    : une question en coréen, réponse libre à voix haute (enregistrement jusqu'à 60 s), puis un exemple de réponse.
    Poids (S.log[date][7]) : prod 1, chain 2, shadow 3, ask 2. L'étape est finie au temps ou quand le programme du jour est fait. */
 const SP_W={prod:1,chain:2,shadow:3,ask:2,pron:1};
-const SP_PLAN={10:["prod","shadow","prod"],15:["prod","chain","shadow","ask","prod"],20:["prod","chain","shadow","prod","chain","ask"]};
+// 29 déc. : en 6 min, Maxence fait 4 ou 5 exercices ; « ask » (répondre librement à une question), en dernier, n'était jamais
+// atteint (S.spq vide). Il passe en 3e position, avant les répétitions de prod / chain.
+const SP_PLAN={10:["prod","shadow","prod"],15:["prod","shadow","ask","chain","prod"],20:["prod","shadow","ask","chain","prod","chain"]};
 // 28 déc. : + 1 exercice « 🎯 Prononciation » (2 phrases) quand le navigateur sait reconnaître le coréen.
-const spPlan=()=>{const p=(SP_PLAN[S.cfg.dur]||SP_PLAN[20]).slice();if(canCheck&&(S.cfg.dur||20)>=15)p.splice(2,0,"pron");return p};
+const spPlan=()=>{const p=(SP_PLAN[S.cfg.dur]||SP_PLAN[20]).slice();if(canCheck&&(S.cfg.dur||20)>=15)p.splice(1,0,"pron");return p};
 const spGoal=()=>spPlan().reduce((n,t)=>n+SP_W[t],0);
 const SP_ASK=[
  ["주말에 뭐 했어요?","Qu'as-tu fait ce week-end ?","주말에 친구하고 리옹에서 산책했어요. 날씨가 좀 추웠지만 재미있었어요.","Ce week-end, je me suis promené à Lyon avec un ami. Il faisait un peu froid, mais c'était sympa.","What did you do this weekend?","This weekend I went for a walk in Lyon with a friend. It was a bit cold, but it was fun."],
@@ -231,8 +239,10 @@ const SP_ASK=[
  ["요즘 제일 재미있는 게 뭐예요?","Qu'est-ce qui t'amuse le plus en ce moment ?","요즘은 한국어 공부가 제일 재미있어요. 조금씩 알아듣는 게 많아져서 뿌듯해요.","En ce moment, c'est le coréen. Je comprends de plus en plus de choses, je suis fier.","What's the most fun thing for you these days?","These days, it's studying Korean. I understand more and more, and I'm proud of it."],
  ["여행 가고 싶은 곳이 있어요?","Y a-t-il un endroit où tu veux voyager ?","부산에 다시 가고 싶어요. 바다도 보고 해산물도 먹고 싶어요.","J'aimerais retourner à Busan. Voir la mer et manger des fruits de mer.","Is there a place you'd like to travel to?","I'd like to go back to Busan. I want to see the sea and eat seafood."],
  ["가족을 소개해 주세요.","Présente ta famille.","부모님은 낭트 근처에 사세요. 아버지는 한국에서 태어나셨어요.","Mes parents habitent près de Nantes. Mon père est né en Corée.","Introduce your family.","My parents live near Nantes. My father was born in Korea."]];
+// Une vraie phrase : au moins 2 mots et une fin de phrase (pas « 냉동식품 » tout seul, ni « 가방 » des cartes de hangeul).
+const isSent=x=>{x=String(x||"").trim();return x.split(/\s+/).filter(w=>/[가-힣]/.test(w)).length>=2&&!/[\/↔=→\[]/.test(x)&&(/[.?!…]["'”’)]*$/.test(x)||/(요|다|까|죠|네|자|라|지|어|아|해|야|니|군|래|게|걸|데|고)["'”’)]*$/.test(x))};
 function spRecent(){const t=today(),r=[];
-  for(const k in S.c){const c=CARDIDX[k],s=S.c[k];if(!c||!c.x||c.p==="gram"||!(c.z||c.y))continue;r.push([c,t-(s[8]||(s[0]-s[1])),s[1]])}
+  for(const k in S.c){const c=CARDIDX[k],s=S.c[k];if(!c||!c.x||c.p==="gram"||!(c.z||c.y)||!isSent(c.x))continue;r.push([c,t-(s[8]||(s[0]-s[1])),s[1]])}
   return r.sort((a,b)=>a[1]-b[1]||b[2]-a[2]).map(x=>x[0])}
 function spStory(){const ids=Object.keys(S.read||{}).sort((a,b)=>S.read[b]-S.read[a]);
   return STORIES.find(x=>x.id===ids[0])||STORIES.find(x=>!isRead(x.id))||STORIES[0]}
@@ -241,7 +251,7 @@ function spPool(){const rec=spRecent(),used=new Set(),st=spStory(),day=today();
   const fresh=()=>{const u=S.spu||{};return shuffle(rec).sort((a,b)=>(u[a.k]||0)-(u[b.k]||0))};
   const pickProd=()=>{const c=fresh().find(c=>!used.has(c.k));if(!c)return null;used.add(c.k);return {t:"prod",ko:c.x,fr:c.z||c.y,en:c.y,kw:c.k,kwf:c.f||c.e,kwe:c.e}};
   const pickChain=()=>{for(const c0 of fresh().slice(0,40)){if(used.has(c0.k))continue;
-      const sib=shuffle(CARDS.filter(c=>c.c===c0.c&&c!==c0&&c.x&&(c.z||c.y)&&c.p!=="gram"&&!used.has(c.k)&&c.x.length<=30&&(S.c[c.k]||c.c===c0.c))).slice(0,c0.x.length>22?1:2);
+      const sib=shuffle(CARDS.filter(c=>c.c===c0.c&&c!==c0&&c.x&&(c.z||c.y)&&c.p!=="gram"&&!used.has(c.k)&&c.x.length<=30&&isSent(c.x)&&(S.c[c.k]||c.c===c0.c))).slice(0,c0.x.length>22?1:2);
       if(!sib.length)continue;const ps=[c0].concat(sib);ps.forEach(c=>used.add(c.k));
       return {t:"chain",parts:ps.map(c=>({ko:c.x,fr:c.z||c.y,en:c.y,kw:c.k}))}}return pickProd()};
   // 28 déc. : « lors de l'oral, j'ai souvent les mêmes histoires ». Deux causes : le passage n'était noté utilisé qu'au bout

@@ -105,18 +105,25 @@ function prFinish(P){if(P!==PR)return;clearTimeout(P.to);P.r=null;const h=(P.hea
   else P.st=P.err&&P.err!=="no-speech"&&P.err!=="aborted"?"err":"none";
   prPaint()}
 function prListen(id){const exp=PRX[id];if(!SRC||exp==null)return;
-  if(PR&&PR.r){if(PR.id===id){try{PR.r.stop()}catch(e){}return}prStop()}
+  if(PR&&PR.r){if(PR.id===id){PR.done=1;try{PR.r.stop()}catch(e){}return}prStop()}
   const old=PR&&PR.id===id?PR:null;
   try{spStop()}catch(e){}try{stopAudio()}catch(e){}
   if(typeof MIC!=="undefined"&&!MIC&&typeof micBefore==="function")micBefore();
   const P=PR={id,exp,st:"listen",heard:"",tmp:"",tries:old?old.tries:0,best:old?old.best:0,err:""};
-  const r=new SRC();P.r=r;r.lang="ko-KR";r.interimResults=true;r.continuous=true;r.maxAlternatives=1;
-  const syl=(exp.match(/[가-힣]/g)||[]).length,hard=Math.min(25000,4500+syl*380);let last=Date.now();
-  const tick=()=>{if(P!==PR||!P.r)return;const now=Date.now();if((P.heard||P.tmp)&&now-last>1700||!P.heard&&!P.tmp&&now-P.t0>8000||now-P.t0>hard){try{r.stop()}catch(e){}return}P.to=setTimeout(tick,250)};
-  r.onresult=e=>{if(P!==PR)return;let fin="",tmp="";for(let i=0;i<e.results.length;i++){const x=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=x;else tmp+=x}P.heard=fin.trim();P.tmp=tmp.trim();last=Date.now();prPaint()};
-  r.onerror=e=>{if(P===PR)P.err=e.error||"x"};
-  r.onend=()=>prFinish(P);
-  try{r.start();P.t0=Date.now();P.to=setTimeout(tick,400)}catch(e){P.r=null;P.st="err";P.err="start"}
+  // 29 déc. : le 28, 5 phrases vérifiées, 73 % de moyenne, dont une chaîne de 3 phrases : la vérification s'arrêtait après 1,7 s
+  // de silence, donc pendant les pauses entre les phrases. Silence toléré : 2 s, 3 s pour plusieurs phrases ; si le navigateur
+  // s'arrête tout seul alors qu'il manque une bonne partie de la phrase, on relance l'écoute et on ajoute la suite (3 fois au plus).
+  const syl=(exp.match(/[가-힣]/g)||[]).length,multi=(exp.match(/[.?!]\s+\S/g)||[]).length>0,quiet=multi?3000:2000,hard=Math.min(30000,5000+syl*420);
+  const hsyl=()=>((P.heard+" "+P.tmp).match(/[가-힣0-9]/g)||[]).length;let last=Date.now(),restarts=0;P.acc="";
+  const tick=()=>{if(P!==PR||!P.r)return;const now=Date.now();if((P.heard||P.tmp)&&now-last>quiet||!P.heard&&!P.tmp&&now-P.t0>8000||now-P.t0>hard){P.done=1;try{P.r.stop()}catch(e){}return}P.to=setTimeout(tick,250)};
+  const run=()=>{const r=new SRC();P.r=r;r.lang="ko-KR";r.interimResults=true;r.continuous=true;r.maxAlternatives=1;
+    r.onresult=e=>{if(P!==PR)return;let fin="",tmp="";for(let i=0;i<e.results.length;i++){const x=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=x;else tmp+=x}P.heard=(P.acc+" "+fin).trim();P.tmp=tmp.trim();last=Date.now();prPaint()};
+    r.onerror=e=>{if(P===PR)P.err=e.error||"x"};
+    r.onend=()=>{if(P!==PR)return;const now=Date.now();
+      if(!P.done&&restarts<3&&P.heard&&(!P.err||P.err==="no-speech")&&now-P.t0<hard&&now-last<quiet&&hsyl()<syl*.7){restarts++;P.err="";P.heard=(P.heard+" "+P.tmp).trim();P.acc=P.heard;P.tmp="";try{run();return}catch(e){}}
+      prFinish(P)};
+    r.start()};
+  try{run();P.t0=Date.now();P.to=setTimeout(tick,400)}catch(e){P.r=null;P.st="err";P.err="start"}
   prPaint()}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pr]");if(!b)return;e.stopPropagation();prListen(b.dataset.pr)},true);
 
