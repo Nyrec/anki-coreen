@@ -540,3 +540,35 @@
 - 참, 청소년은 밤 열 시 이후에는 피시방에 있을 수 없어요. | Ah, au fait, les mineurs n'ont pas le droit de rester au PC bang après dix heures du soir. | Oh, by the way, minors aren't allowed to stay in PC bangs after ten at night.
 - 여러분은 피시방에 가 본 적이 있어요? 어떤 게임을 해 보고 싶어요? | Et vous, êtes-vous déjà allé dans un PC bang ? À quel jeu aimeriez-vous jouer ? | Have you ever been to a PC bang? What game would you like to try?
 - 오늘 방송은 여기까지예요. 다음에 또 만나요! | L'émission d'aujourd'hui s'arrête là. À la prochaine ! | That's all for today's show. See you next time!
+
+= pod-dangun | B1 | moyen | injoon | Dangun et la naissance de Gojoseon | 단군 신화와 고조선
+- 안녕하세요, 여러분. 오늘은 아주 오래된 이야기를 하나 들려 드릴게요. | Bonjour à tous. Aujourd'hui, je vais vous raconter une très vieille histoire. | Hello everyone. Today I'm going to tell you a very old story.
+- 바로 단군 신화예요. | C'est le mythe de Dangun. | It's the myth of Dangun.
+- 단군 신화는 한국의 첫 번째 나라, 고조선이 어떻게 시작됐는지 말해 주는 이야기예요. | Le mythe de Dangun raconte comment a commencé Gojoseon, le premier royaume coréen. | The myth of Dangun tells how Gojoseon, the first Korean kingdom, began.
+- 이 이야기는 십삼 세기에 쓴 책, 삼국유사에 나와요. | Cette histoire figure dans le Samguk yusa, un livre écrit au XIIIe siècle. | This story appears in the Samguk Yusa, a book written in the 13th century.
+- 삼국유사는 일연이라는 스님이 썼어요. | Le Samguk yusa a été écrit par un moine appelé Iryeon. | The Samguk Yusa was written by a monk named Iryeon.
+- 자, 그럼 이야기를 시작해 볼까요? | Bon, on commence l'histoire ? | So, shall we begin the story?
+- 아주 먼 옛날, 하늘에는 환인이라는 신이 살았어요. | Il y a très, très longtemps, un dieu appelé Hwanin vivait dans le ciel. | Long, long ago, a god named Hwanin lived in the sky.
+- 환인의 아들 환웅은 사람들이 사는 세상에 내려가고 싶어 했어요. | Hwanung, le fils de Hwanin, voulait descendre dans le monde des hommes. | Hwanin's son, Hwanung, wanted to go down to the world where people lived.
+- 그래서 환웅은 무리 삼천 명과 함께 태백산으로 내려왔어요. | Hwanung est donc descendu sur le mont Taebaek avec une troupe de trois mille personnes. | So Hwanung came down to Mount Taebaek with a band of three thousand followers.
+- 바람, 비, 구름을 다스리는 신들도 같이 왔어요. | Les dieux qui commandaient au vent, à la pluie et aux nuages sont venus avec lui. | The gods who ruled the wind, the rain and the clouds came with him too.
+- 그때 곰 한 마리와 호랑이 한 마리가 환웅을 찾아왔어요. | C'est alors qu'un ours et un tigre sont venus trouver Hwanung. | Then a bear and a tiger came to see Hwanung.
+- 둘은 사람이 되고 싶다고 부탁했어요. | Tous les deux lui ont demandé à devenir humains. | The two of them asked to become human.
+- 환웅은 쑥과 마늘을 주면서 말했어요. | Hwanung leur a donné de l'armoise et de l'ail, et leur a dit : | Hwanung gave them mugwort and garlic and said:
+- 이것만 먹고 백 일 동안 햇빛을 보지 마라. | Ne mangez que cela, et ne voyez pas la lumière du soleil pendant cent jours. | Eat only this, and don't see sunlight for a hundred days.
+- 곰과 호랑이는 어두운 동굴에 들어갔어요. | L'ours et le tigre sont entrés dans une grotte obscure. | The bear and the tiger went into a dark cave.
+- 그런데 호랑이는 참지 못하고 동굴에서 나가 버렸어요. | Mais le tigre n'a pas tenu et a fini par sortir de la grotte. | But the tiger couldn't bear it and ran out of the cave.
+- 곰은 끝까지 참았어요. | L'ours, lui, a tenu bon jusqu'au bout. | The bear held out until the end.
+- 그리고 이십일 일 만에 여자가 되었어요. | Et au bout de vingt et un jours, il est devenu une femme. | And after twenty-one days, it became a woman.
+- 사람들은 이 여자를 웅녀라고 불러요. 곰 여자라는 뜻이에요. | On appelle cette femme Ungnyeo, ce qui veut dire « la femme-ourse ». | People call this woman Ungnyeo, which means "bear woman".
+- 웅녀는 환웅과 결혼해서 아들을 낳았어요. | Ungnyeo a épousé Hwanung et a donné naissance à un fils. | Ungnyeo married Hwanung and gave birth to a son.
+- 그 아들이 바로 단군왕검이에요. | Ce fils, c'est Dangun Wanggeom. | That son was Dangun Wanggeom.
+- 단군왕검은 나라를 세웠는데, 그 나라가 고조선이에요. | Dangun Wanggeom a fondé un royaume, et ce royaume, c'est Gojoseon. | Dangun Wanggeom founded a kingdom, and that kingdom was Gojoseon.
+- 전통적으로는 기원전 이천삼백삼십삼 년에 세웠다고 해요. | Selon la tradition, il l'aurait fondé en 2333 avant notre ère. | According to tradition, he founded it in 2333 BC.
+- 물론 이건 신화예요. 정확한 날짜는 아무도 몰라요. | Bien sûr, c'est un mythe. Personne ne connaît la date exacte. | Of course, this is a myth. Nobody knows the exact date.
+- 하지만 고조선은 실제로 있었던 나라예요. | Mais Gojoseon est un royaume qui a vraiment existé. | But Gojoseon was a kingdom that really existed.
+- 고조선은 기원전 백팔 년에 중국 한나라에 무너졌어요. | Gojoseon est tombé face à la dynastie chinoise des Han en 108 avant notre ère. | Gojoseon fell to China's Han dynasty in 108 BC.
+- 그리고 시월 삼 일은 개천절이에요. 하늘이 열린 날이라는 뜻이에요. | Et le 3 octobre, c'est Gaecheonjeol, ce qui veut dire « le jour où le ciel s'est ouvert ». | And October 3rd is Gaecheonjeol, which means "the day the sky opened".
+- 한국 사람들은 이날 고조선의 건국을 기념해요. 공휴일이라서 학교도 회사도 쉬어요. | Ce jour-là, les Coréens célèbrent la fondation de Gojoseon. C'est un jour férié, donc les écoles et les entreprises sont fermées. | On this day Koreans celebrate the founding of Gojoseon. It's a public holiday, so schools and companies are closed.
+- 여러분이 곰이었다면 백 일 동안 쑥과 마늘만 먹을 수 있었을까요? | Et vous, si vous étiez l'ours, auriez-vous pu ne manger que de l'armoise et de l'ail pendant cent jours ? | If you were the bear, could you have eaten only mugwort and garlic for a hundred days?
+- 오늘 방송은 여기까지예요. 다음에 또 만나요! | L'émission d'aujourd'hui s'arrête là. À la prochaine ! | That's all for today's show. See you next time!

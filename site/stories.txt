@@ -622,3 +622,31 @@ g N(으)로 알려져 있다 | « être connu comme N » : 알리다 → 알려�
 g V-았/었는지 | Question indirecte « si… » : 천문대였는지는 의견이 달라요 = on n'est pas d'accord sur le fait de savoir si c'était un observatoire.
 q 첨성대는 언제 만들었어요? ~ Quand le Cheomseongdae a-t-il été construit ? ~ When was Cheomseongdae built? | 칠 세기에 만들었어요 ~ Au VIIe siècle ~ In the 7th century | 십오 세기에 만들었어요 ~ Au XVe siècle ~ In the 15th century | 십구 세기에 만들었어요 ~ Au XIXe siècle ~ In the 19th century
 q 루카는 오늘 밤에 뭘 하고 싶어 해요? ~ Que veut faire Luka ce soir ? ~ What does Luka want to do tonight? | 별을 보고 싶어 해요 ~ Regarder les étoiles ~ Watch the stars | 기차를 타고 싶어 해요 ~ Prendre le train ~ Take the train | 탑을 만들고 싶어 해요 ~ Construire une tour ~ Build a tower
+
+= gyeongju2 | B1 | Gyeongju, l'ancienne capitale de Silla | 천년 고도 경주 | 2 | Les collines des rois | 대릉원의 무덤들
+@ N | 다음 날 아침, 루카 씨와 민호 씨는 대릉원에 갔어요. | Le lendemain matin, Luka et Minho sont allés à Daereungwon. | The next morning, Luka and Minho went to Daereungwon.
+@ 루카 | 와, 공원 안에 초록색 언덕이 정말 많네요. | Waouh, il y a vraiment beaucoup de collines vertes dans ce parc. | Wow, there are really a lot of green hills in this park.
+@ 민호 | 그냥 언덕이 아니에요. 신라 왕과 귀족의 무덤이에요. | Ce ne sont pas de simples collines. Ce sont des tombes de rois et de nobles de Silla. | They're not just hills. They're tombs of Silla kings and nobles.
+@ 루카 | 이렇게 큰 무덤 안에 들어갈 수 있어요? | On peut entrer dans une tombe aussi grande ? | Can you go inside such a big tomb?
+@ 민호 | 천마총 하나만 안을 볼 수 있게 열어 놨어요. | Seul le Cheonmachong a été ouvert pour qu'on puisse en voir l'intérieur. | Only Cheonmachong has been opened so people can see inside.
+@ 민호 | 천구백칠십삼 년에 발굴했는데 유물이 만 점 넘게 나왔어요. | On l'a fouillé en 1973 et on y a trouvé plus de dix mille objets. | It was excavated in 1973, and more than ten thousand artifacts were found.
+@ 루카 | 그런데 이름이 왜 천마총이에요? | Mais pourquoi s'appelle-t-il Cheonmachong ? | But why is it called Cheonmachong?
+@ 민호 | 하늘을 나는 말 그림이 나왔거든요. 천마는 하늘의 말이에요. | C'est qu'on y a trouvé la peinture d'un cheval volant. « Cheonma », c'est le cheval céleste. | Because a painting of a flying horse was found there. "Cheonma" is the heavenly horse.
+@ 민호 | 자작나무 껍질에 그린 그림인데 말 안장에 다는 장식이었어요. | C'est une peinture sur écorce de bouleau, un ornement qu'on accrochait à la selle du cheval. | It's a painting on birch bark, an ornament hung on a horse's saddle.
+@ 루카 | 무덤 안의 물건들이 어떻게 그대로 남아 있었어요? | Comment les objets de la tombe sont-ils restés intacts ? | How did the objects in the tomb stay intact?
+@ 민호 | 나무로 만든 방 위에 돌을 높이 쌓고 흙으로 덮었어요. | On a empilé beaucoup de pierres sur une chambre en bois, puis on a tout recouvert de terre. | They piled stones high over a wooden chamber and covered it with earth.
+@ 민호 | 그래서 도굴꾼이 들어가기 어려웠대요. 금관도 남아 있었고요. | C'est pour ça que les pilleurs avaient du mal à y entrer. La couronne d'or était même encore là. | That's why tomb robbers found it hard to get in. Even the gold crown was still there.
+@ 루카 | 진짜 금관이요? 안에 들어가면 볼 수 있어요? | Une vraie couronne d'or ? On peut la voir si on entre ? | A real gold crown? Can we see it if we go in?
+@ 민호 | 안에 있는 건 복제품이에요. 진짜는 박물관에 있어요. | Celle qui est à l'intérieur est une réplique. La vraie est au musée. | The one inside is a replica. The real one is in the museum.
+v 무덤 | tombe | tomb
+v 발굴하다 | fouiller, mettre au jour | to excavate
+v 유물 | objet ancien, vestige | artifact, relic
+v 껍질 | écorce, peau | bark, peel
+v 도굴꾼 | pilleur de tombes | tomb robber
+v 금관 | couronne d'or | gold crown
+v 복제품 | réplique, copie | replica
+g V-아/어 놓다 | Faire une action et en laisser le résultat : 열다 → 열어 놓다 (ouvrir et laisser ouvert). À l'oral, 놓았어요 devient souvent 놨어요.
+g V-기 어렵다 | « être difficile de V » : 들어가다 → 들어가기 어려웠어요 = il était difficile d'entrer.
+g V-거든요 | Donne une explication que l'autre ne connaît pas : 그림이 나왔거든요 = c'est qu'on y a trouvé une peinture.
+q 천마총은 언제 발굴했어요? ~ Quand le Cheonmachong a-t-il été fouillé ? ~ When was Cheonmachong excavated? | 천구백칠십삼 년에 발굴했어요 ~ En 1973 ~ In 1973 | 천구백오십삼 년에 발굴했어요 ~ En 1953 ~ In 1953 | 이천삼 년에 발굴했어요 ~ En 2003 ~ In 2003
+q 진짜 금관은 지금 어디에 있어요? ~ Où se trouve la vraie couronne d'or aujourd'hui ? ~ Where is the real gold crown now? | 박물관에 있어요 ~ Au musée ~ In the museum | 천마총 안에 있어요 ~ Dans le Cheonmachong ~ Inside Cheonmachong | 민호 씨 집에 있어요 ~ Chez Minho ~ At Minho's house
