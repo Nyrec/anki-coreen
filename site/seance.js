@@ -307,7 +307,7 @@ function vSpeak(s){s.id="sp";if(!s.items){s.items=spPool();s.i=0;s.show=false}
   const head=`${backBtn()}<h1>말하기 · Parler<small>Exercice ${s.i+1} / ${n}</small></h1><div class="spbar">${s.items.map((x,i)=>`<i class="${i<s.i?"on":i===s.i?"cur":""}${x.t==="shadow"?" sh":""}"></i>`).join("")}</div>`;
   const recB=(max,lab)=>canRec?`<button class="btn ghost" data-rec="${s.i}" data-max="${max||15000}">🎙 ${lab||"녹음 · M'enregistrer"}</button>${u?`<button class="btn ghost" data-act="sp-mine">▶ 내 목소리 · Ma voix</button>`:""}`:"";
   const cmpB=u&&canRec?`<button class="btn ghost" data-act="sp-cmp">⇄ 비교 · Comparer</button>`:"";
-  const slowB=`<button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">천천히 · Lent</button>`;
+  const slowB=`<button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">천천히 · Lent</button>${volCtl()}`;
   const nextB=(lab,soft)=>`<button class="btn${soft?"":" big"}${soft?" ghost":""}" data-act="sp-next">${lab||(s.i+1<n?"다음 · Exercice suivant":"끝 · Terminer")}</button>`; // 17 déc. : toujours là, même sans avoir vu l'exemple
   const skipB=nextB(null,1);
   let body="";

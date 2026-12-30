@@ -888,6 +888,7 @@ nav.tabs button{min-width:0}
 .prsyl{font-size:22px;line-height:1.6;margin:4px 0}.prsyl .ok{color:#2e8b57}.prsyl .bad{color:#c0392b;text-decoration:underline wavy;text-underline-offset:4px}.prsyl .miss{color:var(--muted);opacity:.55;text-decoration:line-through}
 .prtip{text-align:left;font-size:14px;line-height:1.45;background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:12px;padding:9px 12px;margin:8px 0 0}.prtip .mini{margin-left:4px}
 .prday{text-align:center}
+.volc{display:inline-flex;align-items:center;gap:4px;vertical-align:middle}.volc .chip{min-width:36px;justify-content:center;padding-left:0;padding-right:0}.volv{font-size:13px;min-width:64px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
 .exsrc{text-align:center;margin:6px 0 0}.exown{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line,#ddd);text-align:center}.exown .ko{font-size:17px;margin:4px 0 2px}
 .unk{margin:8px 0 0;font-size:13.5px;color:var(--muted);text-align:center}.unk.ok{color:#2e8b57}.unk b{color:var(--ink)}
 .v3d{position:relative;height:min(64vh,520px);background:linear-gradient(#a9d4f2,#e9f4fb)}
@@ -1324,12 +1325,32 @@ let AUDTOK=0;
 function stopAudio(){AUDTOK++;try{if(typeof stopMine==="function")stopMine()}catch(e){}try{if(player){player.onended=null;player.onerror=null;player.pause();player=null}if(canSpeak)speechSynthesis.cancel()}catch(e){}}
 // 17 déc. : un son est en cours ? (pour que toucher « écouter » une 2e fois l'arrête)
 function isSaying(){try{return !!(player&&!player.paused&&!player.ended)||(canSpeak&&speechSynthesis.speaking)||(typeof SEQON!=="undefined"&&SEQON)}catch(e){return false}}
+// 30 déc. : volume des voix réglable dans le site (Maxence : « je ne peux pas régler le son » des voix, au moins sur téléphone).
+// Sur iPhone, une page ne peut pas changer le volume d'un son directement, et entre deux phrases courtes les boutons du
+// téléphone règlent la sonnerie. Le son passe donc par Web Audio : gain de 25 % à 300 %, avec un limiteur pour ne pas saturer.
+// Voix de l'appareil (synthèse) : 100 % au plus. À 100 %, rien ne change par rapport à avant (pas de Web Audio).
+const VSTEPS=[.25,.5,.75,1,1.25,1.5,2,2.5,3];
+const vVol=()=>{const v=+S.cfg.vv;return v>0?v:1};
+function vRoute(a,keep){const v=vVol();if(!a||a._vg||v===1)return;
+  try{const c=ac();if(!c)throw 0;const src=c.createMediaElementSource(a),g=c.createGain();g.gain.value=v;
+    const k=c.createDynamicsCompressor();k.threshold.value=-6;k.knee.value=4;k.ratio.value=12;k.attack.value=.003;k.release.value=.25;
+    src.connect(g).connect(k).connect(c.destination);a._vg=g;a.addEventListener("play",()=>{try{ac()}catch(e){}});
+    if(!keep)a.addEventListener("ended",()=>{try{src.disconnect();g.disconnect();k.disconnect()}catch(e){}},{once:true})}
+  catch(e){try{a.volume=Math.min(1,v)}catch(_){}}}
+function vApply(){const v=vVol();for(const el of [player,document.getElementById("podau"),typeof MINE!=="undefined"?MINE:null])if(el){if(el._vg)el._vg.gain.value=v;else vRoute(el,el.id==="podau")}
+  document.querySelectorAll(".volv").forEach(x=>x.textContent=`🔊 ${Math.round(v*100)} %`)}
+const volCtl=()=>`<span class="volc"><button class="chip" data-act="vv-" aria-label="Voix moins fortes">−</button><span class="volv">🔊 ${Math.round(vVol()*100)} %</span><button class="chip" data-act="vv+" aria-label="Voix plus fortes">+</button></span>`;
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-act="vv-"],[data-act="vv+"]');if(!b)return;e.stopPropagation();
+  const v=vVol();let i=VSTEPS.findIndex(x=>x>=v-.001);if(i<0)i=VSTEPS.length-1;i=Math.max(0,Math.min(VSTEPS.length-1,i+(b.dataset.act==="vv+"?1:-1)));
+  S.cfg.vv=VSTEPS[i];save();vApply();try{sfx("tap")}catch(_){}},true);
+// Web Audio doit être relancé pendant un toucher (iPhone) : sinon un son routé resterait muet.
+document.addEventListener("pointerdown",()=>{if(vVol()!==1)try{ac()}catch(e){}},true);
 function speak(t,voice,onend){
   stopAudio();let done=false;const rate=S.cfg.slow?.8:1;
   const tts=()=>{if(done)return;done=true;if(!canSpeak){if(onend)onend();return}
-    try{const u=new SpeechSynthesisUtterance(anorm(t).replace(/\(.*?\)|[\/~]/g," "));u.lang="ko-KR";if(KV)u.voice=KV;u.rate=.9*rate;if(onend){u.onend=onend;u.onerror=onend}speechSynthesis.speak(u)}catch(e){if(onend)onend()}};
+    try{const u=new SpeechSynthesisUtterance(anorm(t).replace(/\(.*?\)|[\/~]/g," "));u.lang="ko-KR";if(KV)u.voice=KV;u.rate=.9*rate;u.volume=Math.min(1,vVol());if(onend){u.onend=onend;u.onerror=onend}speechSynthesis.speak(u)}catch(e){if(onend)onend()}};
   if(!HAS_AUDIO){tts();return}
-  try{const a=new Audio(afile(...akey(voice||"injoon",t)));a.playbackRate=rate;a.onended=()=>{if(onend)onend()};a.onerror=tts;player=a;const p=a.play();if(p&&p.catch)p.catch(tts)}catch(e){tts()}
+  try{const a=new Audio(afile(...akey(voice||"injoon",t)));a.playbackRate=rate;a.onended=()=>{if(onend)onend()};a.onerror=tts;player=a;vRoute(a);const p=a.play();if(p&&p.catch)p.catch(tts)}catch(e){tts()}
 }
 // Ce qu'on fait entendre pour une carte : le mot s'il se prononce, sinon la phrase d'exemple.
 const sndMode=()=>S.cfg.snd||(S.cfg.auto===false?"off":"front");
@@ -1340,7 +1361,7 @@ const goodDev=()=>koVoices().some(v=>/premium|enhanced|améliorée|yuna|sora|min
 const storyDev=()=>canSpeak&&koVoices().length>0&&(S.cfg.sv?S.cfg.sv==="dev":!HAS_AUDIO);
 function sayDev(t,role,onend){stopAudio();try{const sc=v=>(/premium/i.test(v.name)?4:/enhanced|améliorée|siri|natural|neural/i.test(v.name)?3:/google/i.test(v.name)?2:1);
   const vs=koVoices().sort((a,b)=>sc(b)-sc(a)),male=role!=="sunhi",v=vs.find(x=>MALEV.test(x.name)===male)||vs[0],fit=v&&MALEV.test(v.name)===male;
-  const u=new SpeechSynthesisUtterance(t.replace(/\(.*?\)|[\/~]/g," "));u.lang="ko-KR";if(v)u.voice=v;u.rate=(S.cfg.slow?.78:.97);
+  const u=new SpeechSynthesisUtterance(t.replace(/\(.*?\)|[\/~]/g," "));u.lang="ko-KR";if(v)u.voice=v;u.rate=(S.cfg.slow?.78:.97);u.volume=Math.min(1,vVol());
   u.pitch=fit?(role==="injoon2"?.9:1):(male?(role==="injoon2"?.72:.82):1.12);if(onend){u.onend=onend;u.onerror=onend}speechSynthesis.speak(u)}catch(e){if(onend)onend()}}
 function sayStory(t,role,onend){if(storyDev())sayDev(t,role,onend);else speak(t,role,onend)}
 const kf=s=>{const p=String(s||"").split(" ~ ");return [p[0],p[1]||"",p[2]||""]}; // coréen ~ français ~ anglais
@@ -1468,6 +1489,7 @@ function vHome(){capJourHome();
     <div class="setrow"><span>기억 목표 · Rétention visée (FSRS)</span><span class="stepper">${[0.85,0.9,0.95].map(r=>`<button class="chip" aria-pressed="${(S.cfg.ret||0.9)===r}" data-ret="${r}">${Math.round(r*100)} %</button>`).join("")}</span></div>
     <p class="count">90 % est le bon équilibre. 85 % : moins de révisions, un peu plus d'oublis. 95 % : beaucoup plus de révisions. ${S.cfg.fm?`FSRS est ajusté à ta mémoire (tes ${Math.min(S.cfg.fmN,FIT_WIN)} dernières révisions) : tu retiens ${S.cfg.fm>=1.05?"mieux que":S.cfg.fm<=0.95?"un peu moins bien que":"comme"} la moyenne, intervalles × ${String(S.cfg.fm).replace(".",",")}.`:`FSRS s'ajustera à ta mémoire après 300 révisions (${(S.rl||[]).length} pour l'instant).`}</p>
     <div class="setrow"><span>복습 중 소리 · Son pendant la révision</span><button class="mini snd ${sndMode()}" data-act="snd">${SND[sndMode()]}</button></div>
+    <div class="setrow"><span>목소리 음량 · Volume des voix (cartes, histoires, émissions, parler)</span>${volCtl()}</div>
     <div class="setrow"><span>효과음 · Effets sonores (clics, bonnes réponses, fêtes)</span><span class="stepper"><button class="chip" aria-pressed="${sfxOn()}" data-act="sfx">${sfxOn()?"켜짐 · Activés":"꺼짐 · Coupés"}</button>${sfxOn()?[[.5,"🔈"],[1,"🔉"],[1.8,"🔊"]].map(([v,ic])=>`<button class="chip" aria-pressed="${(S.cfg.sfxv||1)===v}" data-act="sfxv" data-v="${v}" aria-label="Volume">${ic}</button>`).join(""):""}</span></div>
     <p class="count">Indépendants de la voix des cartes. Sur iPhone, le bouton silencieux coupe aussi ces sons.</p>
     <div class="setrow"><span>Son des clics sur les boutons</span><span class="stepper">${Object.entries(TAPS).map(([k,v])=>`<button class="chip" aria-pressed="${S.cfg.sfxtap!==false&&(S.cfg.tapst||"soft")===k}" data-act="sfxtap" data-st="${k}">${v[0]} · ${v[1]}</button>`).join("")}<button class="chip" aria-pressed="${S.cfg.sfxtap===false}" data-act="sfxtap" data-st="off">끄기 · Coupé</button></span></div>
@@ -1713,7 +1735,7 @@ function vStory(s){
   <div class="chat">${st.lines.map((raw,i)=>{const l=lineOf(raw),v=SPK[l[0]]||"injoon",nar=l[0]==="N",me=l[0]==="루카",tr=s.all||s.open[i];
    return `<div class="line ${nar?"nar":me?"me":"them"} v-${v}">${nar?"":`<i class="av v-${v}">${esc(l[0][0])}</i>`}<div class="bub">${nar?"":`<span class="spk v-${v}">${esc(l[0])}</span>`}<p class="s${s.hide&&!s.open[i]?" hidden":""}">${l[1].split(" ").map(w=>`<span>${esc(w)}</span>`).join(" ")}</p>
    ${tr?`<p class="tr"><b>${esc(l[2])}</b>${esc(l[3])}</p>`:""}<div class="meta"><button class="mini" data-line="${i}">▶ 듣기</button><button class="mini" data-tr="${i}">${tr?"숨기기 · Masquer":(s.hide?"글 보기 · Texte":"번역 · Traduction")}</button>${recButtons(st.id,i)}</div></div></div>`}).join("")}</div>
-  <div class="player"><button class="btn" data-act="playall">${playing&&playing.id===st.id?"■ 멈추기 · Arrêter":"▶ 전체 듣기 · Tout écouter"}</button><button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">천천히 · Lent</button><button class="chip" aria-pressed="${!!s.all}" data-act="alltr">번역 · Traductions</button><button class="chip" aria-pressed="${!!s.hide}" data-act="hide">글 숨기기 · Sans texte</button>${canSpeak&&koVoices().length?`<button class="chip" data-act="sv">목소리 · ${storyDev()?"Mac / appareil":"Microsoft"}</button>`:""}<button class="chip" aria-pressed="${!!rd}" data-act="read" data-on="${rd?1:0}">${rd?"✓ 읽었어요 · Lu":"다 읽었어요 · J'ai tout lu"}</button></div>
+  <div class="player"><button class="btn" data-act="playall">${playing&&playing.id===st.id?"■ 멈추기 · Arrêter":"▶ 전체 듣기 · Tout écouter"}</button><button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">천천히 · Lent</button><button class="chip" aria-pressed="${!!s.all}" data-act="alltr">번역 · Traductions</button><button class="chip" aria-pressed="${!!s.hide}" data-act="hide">글 숨기기 · Sans texte</button>${canSpeak&&koVoices().length?`<button class="chip" data-act="sv">목소리 · ${storyDev()?"Mac / appareil":"Microsoft"}</button>`:""}${volCtl()}<button class="chip" aria-pressed="${!!rd}" data-act="read" data-on="${rd?1:0}">${rd?"✓ 읽었어요 · Lu":"다 읽었어요 · J'ai tout lu"}</button></div>
   ${st.voc&&st.voc.length?`<section><h2><span class="ko">단어</span> · Vocabulaire</h2><div class="vocg">${st.voc.map(v=>`<button class="voc" data-say="${esc(v[0])}"><b class="ko">${esc(v[0])}</b><span>${esc(v[1])}</span>${v[2]?`<span class="en">${esc(v[2])}</span>`:""}</button>`).join("")}</div></section>`:""}
   ${st.gram&&st.gram.length?`<section><h2><span class="ko">문법</span> · Grammaire</h2><div class="tablebox"><table class="f">${st.gram.map(v=>`<tr><td class="k">${esc(v[0])}</td><td>${esc(v[1])}</td></tr>`).join("")}</table></div></section>`:""}
   ${st.q&&st.q.length?`<section><h2><span class="ko">이해 문제</span> · Compréhension</h2><p class="count">Réponds en coréen ; la traduction apparaît après ta réponse (ou avec « 번역 · Traductions »).</p>${st.q.map((q,qi)=>{const [qk,qf,qe]=kf(q[0]),done=s.ans[qi]!=null,show=done||s.all;
@@ -1732,11 +1754,11 @@ function vPod(s){
   const p=PODCASTS.find(x=>x.id===s.id);s.open=s.open||{};const next=nextPod(p),hd=isHeard(p.id);
   $("#view").innerHTML=`${backBtn()}<h1>${esc(p.ko)}<small>${esc(p.t)} · <span class="lvl ${p.l}">${p.l}</span> · ≈ ${podDur(p)} min</small></h1>
   ${HAS_AUDIO?`<audio id="podau" controls preload="metadata" src="${afile(p.v,"pod2:"+p.id)}" style="width:100%"></audio><p class="count" id="poderr"></p>`:`<div class="actions"><button class="btn" data-act="podtts">듣기 · Écouter</button></div>`}
-  <div class="actions"><button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">천천히 · Lent</button><button class="chip" aria-pressed="${!!s.text}" data-act="podtext">글 보기 · Voir le texte</button><button class="chip" aria-pressed="${!!s.all}" data-act="alltr">번역 · Traductions</button></div>
+  <div class="actions"><button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">천천히 · Lent</button>${volCtl()}<button class="chip" aria-pressed="${!!s.text}" data-act="podtext">글 보기 · Voir le texte</button><button class="chip" aria-pressed="${!!s.all}" data-act="alltr">번역 · Traductions</button></div>
   <div class="actions"><button class="btn${hd?" ghost":""}" data-act="heard" data-on="${hd?1:0}">${hd?"✓ 들었어요 · J'ai écouté":"다 들었어요 · J'ai tout écouté"}</button>${hd&&next?`<button class="btn" data-pod="${next.id}">다음 방송 · Émission suivante ▶</button>`:""}</div>
   ${s.text?`<p class="count">Touche un mot pour le retrouver dans tes cartes.</p><div class="rows story">${p.lines.map((l,i)=>`<div class="line"><p class="s">${l[0].split(" ").map(w=>`<span>${esc(w)}</span>`).join(" ")}</p>${s.all||s.open[i]?`<p class="tr"><b>${esc(l[1])}</b>${l[2]?esc(l[2]):""}</p>`:`<div class="meta"><button class="mini" data-tr="${i}">번역 · Traduction</button></div>`}</div>`).join("")}</div>`:`<p class="intro">Écoute d'abord sans le texte. Affiche-le ensuite pour vérifier ce que tu as compris.</p>`}
   <div class="actions"><button class="btn ghost" data-node="p:${esc(p.id)}">뇌 · Réseau</button>${s.text?`<button class="btn${hd?" ghost":""}" data-act="heard" data-on="${hd?1:0}">${hd?"✓ 들었어요 · J'ai écouté":"다 들었어요 · J'ai tout écouté"}</button>`:""}${next&&(s.text||!hd)?`<button class="btn${hd?"":" ghost"}" data-pod="${next.id}">다음 방송 · Émission suivante : ${esc(next.ko)} ▶</button>`:""}</div>`;
-  const au=$("#podau");if(au){au.playbackRate=S.cfg.slow?.8:1;au.onerror=()=>{const e=$("#poderr");if(e)e.textContent="L'audio de cet épisode n'est pas encore enregistré. Réessaie plus tard."};au.onended=()=>{S.heard=S.heard||{};S.heard[p.id]=today();save();if(cur()===s){s.keepScroll=true;render();s.keepScroll=false}};
+  const au=$("#podau");if(au){vRoute(au,true);au.playbackRate=S.cfg.slow?.8:1;au.onerror=()=>{const e=$("#poderr");if(e)e.textContent="L'audio de cet épisode n'est pas encore enregistré. Réessaie plus tard."};au.onended=()=>{S.heard=S.heard||{};S.heard[p.id]=today();save();if(cur()===s){s.keepScroll=true;render();s.keepScroll=false}};
     try{if("mediaSession" in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:p.ko,artist:"한국어 노트",album:p.t})}catch(e){}}
 }
 const HEADS=CARDS.filter(c=>c.p!=="gram"&&!/[?\s\/(]/.test(c.k)).map(c=>({c,stem:c.k.replace(/하다$/,"").replace(/다$/,"")})).filter(h=>h.stem.length>=1);

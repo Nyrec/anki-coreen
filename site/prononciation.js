@@ -142,7 +142,7 @@ function prPick(rec,st){if(!canCheck)return null;const u=(S.pron&&S.pron.u)||{},
   const sc=x=>{let h=0,n=0;for(const ch of x.ko)if(/[가-힣]/.test(ch)){n++;const j=prJ(ch);if(T.some(c=>PR_SND[c]&&PR_SND[c](j)))h++}return h/Math.max(1,n)+Math.random()*.15};
   const best=C.map(x=>[x,sc(x)]).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);
   return {t:"pron",j:0,sents:best,focus:top.length?top.map(c=>PR_TIP[c][0]).join(" · "):""}}
-function prBody(s,it){const x=it.sents[it.j],slowB=`<button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">천천히 · Lent</button>`;
+function prBody(s,it){const x=it.sents[it.j],slowB=`<button class="chip" aria-pressed="${!!S.cfg.slow}" data-act="slow">천천히 · Lent</button>${volCtl()}`;
   const last=it.j+1>=it.sents.length;
   return `<div class="flash spk"><span class="tag">🎯 발음 · Prononciation · phrase ${it.j+1} / ${it.sents.length}</span>
     ${it.focus?`<p class="count">Ciblé sur ce que tu rates le plus : <b>${esc(it.focus)}</b></p>`:`<p class="count">Écoute, puis lis la phrase à voix haute. Le correcteur te dit quelles syllabes il a comprises.</p>`}

@@ -241,7 +241,7 @@ let MICHID=null;document.addEventListener("visibilitychange",()=>{clearTimeout(M
 // 12 déc. : « ma voix » est suivie, pour que changer de phrase la coupe aussi.
 let MINE=null;
 function stopMine(){if(MINE){try{MINE.onended=null;MINE.pause()}catch(e){}MINE=null}}
-function playMine(url,then){stopAudio();const a=new Audio(url);MINE=a;a.onended=()=>{if(MINE===a)MINE=null;if(then)then()};a.play().catch(()=>{})}
+function playMine(url,then){stopAudio();const a=new Audio(url);MINE=a;vRoute(a);a.onended=()=>{if(MINE===a)MINE=null;if(then)then()};a.play().catch(()=>{})}
 function recButtons(id,i){if(!canRec)return "";const u=RECS[id+":"+i];
   return `<button class="mini" data-rec="${i}">🎙 따라 하기</button>${u?`<button class="mini" data-mine="${i}">▶ 내 목소리 · Ma voix</button><button class="mini" data-cmp="${i}">⇄ 비교 · Comparer</button>`:""}`}
 
