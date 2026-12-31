@@ -1,0 +1,5 @@
+#separator:tab
+#html:true
+#deck:Coréen::Du jour
+#tags column:5
+다짐	resolution, pledge, firm resolve<br><i>résolution, engagement (pris envers soi-même)</i>	새해 다짐이 뭐예요? 저는 매일 한국어를 공부하기로 했어요.<br>What's your New Year's resolution? I've decided to study Korean every day.<br><i>C'est quoi ta résolution pour la nouvelle année ? Moi, j'ai décidé d'étudier le coréen tous les jours.</i>	[dajim] Native Korean word. Verb form 다짐하다, usually with -기로 다짐하다 (to resolve to do). 새해 다짐 = New Year's resolution. Close to 결심 (決心), but 다짐 stresses a promise made to oneself; 마음먹다 is more casual.	quotidien::2026-12-31 명사 niveau::B1

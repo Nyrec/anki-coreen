@@ -1,0 +1,24 @@
+#separator:tab
+#html:true
+#tags column:5
+#deck column:6
+평범하다	to be ordinary, plain	평범했어요. 특별한 일은 없었어요.<br>It was pretty ordinary. Nothing special happened.	평범했어요 = it was ordinary. Used for an unremarkable day or event.	cours::J28 회화 형용사 niveau::A2	Coréen::Jihyeon::J28 · Free talk (-ㄹ까 봐 / -ㄹ 줄 알았는데)
+무덤	tomb, grave	경주에는 왕과 왕비의 무덤이 있어요.<br>In Gyeongju there are tombs of kings and queens.	Hanja-free native noun. 왕릉 = royal tomb.	cours::J28 회화 명사 niveau::B1	Coréen::Jihyeon::J28 · Free talk (-ㄹ까 봐 / -ㄹ 줄 알았는데)
+왕비	queen (king's wife)	왕과 왕비의 무덤이 있어요.<br>There are tombs of the king and queen.	왕 = king, 여왕 = reigning queen.	cours::J28 회화 명사 niveau::B1	Coréen::Jihyeon::J28 · Free talk (-ㄹ까 봐 / -ㄹ 줄 알았는데)
+워라밸	work-life balance	한국과 문화 차이가 커요. 워라밸이 많이 달라요.<br>The cultural difference with Korea is big. Work-life balance is very different.	Short for 워크라이프밸런스. Very common in modern Korean.	cours::J28 회화 명사 niveau::B1	Coréen::Jihyeon::J28 · Free talk (-ㄹ까 봐 / -ㄹ 줄 알았는데)
+맞이하다	to greet, welcome	직원이 손님을 맞이해요.<br>The staff greet the customers.	More formal than 맞다. 새해를 맞이하다 = to welcome the new year.	cours::J28 회화 동사 niveau::B1	Coréen::Jihyeon::J28 · Free talk (-ㄹ까 봐 / -ㄹ 줄 알았는데)
+불평하다	to complain	저는 불평하지 않았어요.<br>I didn't complain.	불평 = complaint. 불평불만 = grievances. Also 투덜대다 (grumble).	cours::J28 회화 동사 niveau::B1	Coréen::Jihyeon::J28 · Free talk (-ㄹ까 봐 / -ㄹ 줄 알았는데)
+진로	career path, future direction	내년에 진로를 결정할 거예요.<br>I'll decide on my career path next year.	진로를 정하다/결정하다. Hanja 進路.	cours::J28 회화 명사 niveau::B1	Coréen::Jihyeon::J28 · Free talk (-ㄹ까 봐 / -ㄹ 줄 알았는데)
+예상하다	to expect, predict	한국에 대해서 아무것도 몰라서 예상할 수 없었어요.<br>I knew nothing about Korea so I couldn't expect anything.	예상 = expectation. 예상과 달리 = unlike expected.	cours::J28 회화 동사 niveau::B1	Coréen::Jihyeon::J28 · Free talk (-ㄹ까 봐 / -ㄹ 줄 알았는데)
+맞히다	to guess right, to hit (a target)	제 좋아하는 과일을 맞혀 보세요.<br>Try guessing my favorite fruit.	Different from 맞다 (to be correct). 맞혀 보세요 = take a guess.	cours::J28 회화 동사 niveau::B1	Coréen::Jihyeon::J28 · Free talk (-ㄹ까 봐 / -ㄹ 줄 알았는데)
+첫째 / 둘째 / 셋째	first-born / second-born / third-born	저는 셋째예요.<br>I'm the third child.	Ordinal for birth order. 막내 = youngest.	cours::J28 회화 명사 niveau::A2	Coréen::Jihyeon::J28 · Free talk (-ㄹ까 봐 / -ㄹ 줄 알았는데)
+-(으)ㄹ까 봐 (걱정되다)	(worry) in case, for fear that	시험이 어려울까 봐 열심히 공부했어요.<br>I studied hard because I was worried the exam might be difficult.	Expresses worry about a possible outcome. Followed by 걱정하다/걱정되다 or an action to prevent it.	cours::J28 회화 문법 niveau::B1	Coréen::Jihyeon::J28 · Free talk (-ㄹ까 봐 / -ㄹ 줄 알았는데)
+-(으)ㄹ까 봐 + 걱정되다	worry that it might...	배가 아플까 봐 걱정돼요.<br>I'm worried my stomach might hurt.	Use the verb stem + -ㄹ까 봐. Present/past stems both work: 어색했을까 봐.	cours::J28 회화 문법 niveau::B1	Coréen::Jihyeon::J28 · Free talk (-ㄹ까 봐 / -ㄹ 줄 알았는데)
+-(으)ㄹ 줄 알았는데	I thought (it would)..., but...	키가 클 줄 알았는데 크지 않았어요.<br>I thought you'd be tall, but you weren't.	Expectation contradicted. Future form -(으)ㄹ 줄 알았다; past/state -(으)ㄴ/는 줄 알았다.	cours::J28 회화 문법 niveau::B1	Coréen::Jihyeon::J28 · Free talk (-ㄹ까 봐 / -ㄹ 줄 알았는데)
+-자마자	as soon as	프랑스에 도착하자마자 이 주 동안 수업이 있어요.<br>As soon as I arrive in France I have classes for two weeks.	No tense on 자마자 itself. Second clause cannot be a request.	cours::J28 회화 문법 niveau::B1	Coréen::Jihyeon::J28 · Free talk (-ㄹ까 봐 / -ㄹ 줄 알았는데)
+에 따라 다르다	it depends on	뭐인지에 따라 달라요.<br>It depends on what it is.	N에 따라 다르다 = depends on N. Common answer to open questions.	cours::J28 회화 표현 niveau::B1	Coréen::Jihyeon::J28 · Free talk (-ㄹ까 봐 / -ㄹ 줄 알았는데)
+손을 들다	to raise one's hand	손을 들어서 직원을 불러요.<br>You raise your hand to call the staff.	들다 = to lift/hold. Contrast: 손을 내리다.	cours::J28 회화 표현 niveau::A2	Coréen::Jihyeon::J28 · Free talk (-ㄹ까 봐 / -ㄹ 줄 알았는데)
+메뉴판을 닫다	to close the menu (signal ready to order)	주문할 준비가 되면 메뉴판을 닫아야 돼요.<br>When you're ready to order you must close the menu.	Cultural tip from the lesson. 준비가 되다 = to be ready.	cours::J28 회화 표현 niveau::B1	Coréen::Jihyeon::J28 · Free talk (-ㄹ까 봐 / -ㄹ 줄 알았는데)
+-(으)ㄹ 때가 있다	there are times when...	직원이 안 올 때가 있어요.<br>Sometimes the staff don't come.	Verb stem + -(으)ㄹ 때가 있다 = sometimes.	cours::J28 회화 문법 niveau::B1	Coréen::Jihyeon::J28 · Free talk (-ㄹ까 봐 / -ㄹ 줄 알았는데)
+적어도	at least	적응하려면 적어도 2주 정도 걸려요.<br>It takes at least two weeks to adjust.	적어도 = at the very least. 최소한 is more formal.	cours::J28 회화 부사 niveau::B1	Coréen::Jihyeon::J28 · Free talk (-ㄹ까 봐 / -ㄹ 줄 알았는데)
+-(으)려면	if you want to (do)	적응하려면 시간이 걸려요.<br>If you want to adjust, it takes time.	-(으)려고 하면 contracted. Followed by must/need/takes.	cours::J28 회화 문법 niveau::B1	Coréen::Jihyeon::J28 · Free talk (-ㄹ까 봐 / -ㄹ 줄 알았는데)
