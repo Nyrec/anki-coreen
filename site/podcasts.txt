@@ -572,3 +572,33 @@
 - 한국 사람들은 이날 고조선의 건국을 기념해요. 공휴일이라서 학교도 회사도 쉬어요. | Ce jour-là, les Coréens célèbrent la fondation de Gojoseon. C'est un jour férié, donc les écoles et les entreprises sont fermées. | On this day Koreans celebrate the founding of Gojoseon. It's a public holiday, so schools and companies are closed.
 - 여러분이 곰이었다면 백 일 동안 쑥과 마늘만 먹을 수 있었을까요? | Et vous, si vous étiez l'ours, auriez-vous pu ne manger que de l'armoise et de l'ail pendant cent jours ? | If you were the bear, could you have eaten only mugwort and garlic for a hundred days?
 - 오늘 방송은 여기까지예요. 다음에 또 만나요! | L'émission d'aujourd'hui s'arrête là. À la prochaine ! | That's all for today's show. See you next time!
+
+= pod-ondol | B1 | moyen | sunhi | L'ondol, le chauffage par le sol | 온돌 이야기
+- 안녕하세요, 여러분. 오늘은 한국의 전통 난방, 온돌에 대해서 이야기해 볼게요. | Bonjour à tous. Aujourd'hui, je vais vous parler du chauffage traditionnel coréen, l'ondol. | Hello everyone. Today I'm going to talk about Korea's traditional heating, ondol.
+- 한국 집에 가면 바닥이 따뜻해서 놀라는 외국 사람이 많아요. | Beaucoup d'étrangers sont surpris, en entrant dans une maison coréenne, de trouver le sol chaud. | Many foreigners are surprised to find the floor warm when they go into a Korean home.
+- 한국 사람들은 집 안에서 신발을 벗고 바닥에 앉거나 누워요. | Chez eux, les Coréens enlèvent leurs chaussures et s'assoient ou s'allongent par terre. | At home, Koreans take off their shoes and sit or lie on the floor.
+- 바닥이 따뜻하니까 바닥에서 생활하는 게 편하거든요. | C'est que, comme le sol est chaud, c'est agréable de vivre au ras du sol. | That's because the floor is warm, so living on the floor is comfortable.
+- 온돌을 순우리말로는 구들이라고 해요. | En coréen d'origine, on appelle l'ondol « gudeul ». | In native Korean, ondol is called "gudeul".
+- 그럼 옛날 온돌은 어떻게 작동했을까요? | Alors, comment fonctionnait l'ondol d'autrefois ? | So how did the old ondol work?
+- 먼저 부엌에 있는 아궁이에 불을 피워요. | D'abord, on allume un feu dans le foyer de la cuisine. | First, you light a fire in the fire hole in the kitchen.
+- 아궁이는 불을 때는 구멍이에요. 여기서 밥도 지었어요. | L'agungi, c'est l'ouverture où l'on fait le feu. On y cuisait aussi le riz. | The agungi is the opening where you make the fire. People also cooked rice there.
+- 불에서 나온 뜨거운 연기는 방바닥 밑으로 지나가요. | La fumée chaude qui sort du feu passe sous le sol de la pièce. | The hot smoke from the fire passes under the floor of the room.
+- 방바닥 밑에는 넓고 평평한 돌이 깔려 있어요. | Sous le sol de la pièce, de grandes pierres plates sont posées. | Under the floor, wide flat stones are laid.
+- 이 돌을 구들장이라고 해요. | Ces pierres s'appellent des gudeuljang. | These stones are called gudeuljang.
+- 뜨거운 연기가 구들장을 데우고, 마지막에 굴뚝으로 나가요. | La fumée chaude réchauffe les pierres, puis sort enfin par la cheminée. | The hot smoke heats the stones and finally goes out through the chimney.
+- 그러니까 밥을 하는 불 하나로 방까지 따뜻하게 만든 거예요. | Autrement dit, avec un seul feu pour cuire le riz, on chauffait aussi la pièce. | In other words, with one fire for cooking rice, they warmed the room too.
+- 정말 똑똑한 방법이죠? | C'est vraiment astucieux, non ? | Really clever, isn't it?
+- 과학적으로 보면 돌은 열을 오래 저장할 수 있어요. | D'un point de vue scientifique, la pierre peut stocker la chaleur longtemps. | Scientifically speaking, stone can store heat for a long time.
+- 그래서 저녁에 불을 때면 밤새 바닥이 따뜻했어요. | Donc, si on faisait du feu le soir, le sol restait chaud toute la nuit. | So if you made a fire in the evening, the floor stayed warm all night.
+- 그리고 따뜻한 공기는 위로 올라가니까 방 전체가 골고루 따뜻해져요. | Et comme l'air chaud monte, toute la pièce se réchauffe de façon homogène. | And since warm air rises, the whole room warms up evenly.
+- 아궁이에서 가까운 곳이 제일 따뜻한데, 이곳을 아랫목이라고 불러요. | L'endroit le plus proche du foyer est le plus chaud, on l'appelle l'araenmok. | The spot closest to the fire hole is the warmest, and it's called the araenmok.
+- 옛날에는 아랫목을 할아버지, 할머니 같은 어른에게 양보했어요. | Autrefois, on laissait l'araenmok aux aînés, comme le grand-père ou la grand-mère. | In the past, people gave the araenmok to elders, like grandfather or grandmother.
+- 온돌은 아주 오래된 기술이에요. | L'ondol est une technique très ancienne. | Ondol is a very old technique.
+- 고구려 시대에도 온돌과 비슷한 난방을 썼다는 기록과 흔적이 있어요. | Des textes et des vestiges montrent qu'on utilisait déjà un chauffage proche de l'ondol à l'époque de Goguryeo. | There are records and remains showing that heating similar to ondol was already used in the Goguryeo period.
+- 요즘 아파트에는 아궁이도 굴뚝도 없어요. | Aujourd'hui, dans les appartements, il n'y a ni foyer ni cheminée. | In today's apartments, there's no fire hole and no chimney.
+- 대신 바닥 밑에 관을 깔고 보일러로 데운 뜨거운 물을 보내요. | À la place, on pose des tuyaux sous le sol et on y fait circuler de l'eau chauffée par une chaudière. | Instead, pipes are laid under the floor and water heated by a boiler is sent through them.
+- 방식은 바뀌었지만 바닥을 데운다는 생각은 똑같아요. | La méthode a changé, mais l'idée de chauffer le sol est la même. | The method has changed, but the idea of heating the floor is the same.
+- 추운 겨울날 따뜻한 바닥에 누워 있으면 정말 행복해요. | Par une froide journée d'hiver, s'allonger sur un sol chaud, c'est le vrai bonheur. | On a cold winter day, lying on a warm floor is pure happiness.
+- 요즘은 다른 나라에서도 바닥 난방을 쓰는 집이 늘고 있어요. | Aujourd'hui, dans d'autres pays aussi, de plus en plus de logements ont un chauffage par le sol. | These days, more and more homes in other countries use floor heating too.
+- 여러분 집은 어떻게 난방해요? 바닥이 따뜻한 집에서 살아 보고 싶지 않아요? | Et chez vous, comment chauffez-vous ? Vous n'aimeriez pas vivre dans une maison au sol chaud ? | How is your home heated? Wouldn't you like to live in a house with a warm floor?
+- 오늘 방송은 여기까지예요. 다음에 또 만나요! | L'émission d'aujourd'hui s'arrête là. À la prochaine ! | That's all for today's show. See you next time!

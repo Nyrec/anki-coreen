@@ -650,3 +650,31 @@ g V-기 어렵다 | « être difficile de V » : 들어가다 → 들어가기 �
 g V-거든요 | Donne une explication que l'autre ne connaît pas : 그림이 나왔거든요 = c'est qu'on y a trouvé une peinture.
 q 천마총은 언제 발굴했어요? ~ Quand le Cheonmachong a-t-il été fouillé ? ~ When was Cheonmachong excavated? | 천구백칠십삼 년에 발굴했어요 ~ En 1973 ~ In 1973 | 천구백오십삼 년에 발굴했어요 ~ En 1953 ~ In 1953 | 이천삼 년에 발굴했어요 ~ En 2003 ~ In 2003
 q 진짜 금관은 지금 어디에 있어요? ~ Où se trouve la vraie couronne d'or aujourd'hui ? ~ Where is the real gold crown now? | 박물관에 있어요 ~ Au musée ~ In the museum | 천마총 안에 있어요 ~ Dans le Cheonmachong ~ Inside Cheonmachong | 민호 씨 집에 있어요 ~ Chez Minho ~ At Minho's house
+
+= gyeongju3 | B1 | Gyeongju, l'ancienne capitale de Silla | 천년 고도 경주 | 3 | Le son de la cloche divine | 신종의 소리
+@ N | 오후에 두 사람은 국립경주박물관에 갔어요. | L'après-midi, tous les deux sont allés au musée national de Gyeongju. | In the afternoon, the two of them went to the Gyeongju National Museum.
+@ 루카 | 이게 천마총에서 나온 진짜 금관이에요? 반짝반짝하네요. | C'est la vraie couronne d'or sortie du Cheonmachong ? Elle étincelle. | Is this the real gold crown from Cheonmachong? It really sparkles.
+@ 민호 | 네, 위의 장식은 나뭇가지 모양이라고 보는 학자가 많아요. | Oui, beaucoup de spécialistes pensent que les ornements du dessus représentent des branches d'arbre. | Yes, many scholars think the ornaments on top are shaped like tree branches.
+@ 루카 | 밖에 있는 저 큰 종은 뭐예요? | Et cette grande cloche dehors, c'est quoi ? | What's that big bell outside?
+@ 민호 | 성덕대왕신종이에요. 칠백칠십일 년에 완성됐어요. | C'est la cloche divine du roi Seongdeok. Elle a été achevée en 771. | It's the Divine Bell of King Seongdeok. It was completed in 771.
+@ 민호 | 높이가 삼 미터가 넘고 무게는 거의 십구 톤이에요. | Elle mesure plus de trois mètres de haut et pèse près de dix-neuf tonnes. | It's over three meters tall and weighs almost nineteen tons.
+@ 루카 | 그렇게 무거운 걸 천이백여 년 전에 어떻게 만들었을까요? | Comment ont-ils bien pu fabriquer quelque chose d'aussi lourd il y a plus de mille deux cents ans ? | How could they have made something so heavy over twelve hundred years ago?
+@ 민호 | 청동을 녹여서 거푸집에 부어 만들었어요. | Ils ont fondu du bronze et l'ont coulé dans un moule. | They melted bronze and poured it into a mold.
+@ 민호 | 치면 소리가 커졌다 작아졌다 하면서 오래 울려요. | Quand on la frappe, le son enfle puis faiblit, encore et encore, et résonne longtemps. | When you strike it, the sound swells and fades again and again and rings for a long time.
+@ 루카 | 아, 물리 시간에 배웠어요. 맥놀이 아니에요? | Ah, j'ai appris ça en cours de physique. Ce ne sont pas des battements ? | Oh, I learned that in physics class. Isn't that beats?
+@ 민호 | 맞아요. 주파수가 비슷한 두 소리가 만나서 생기는 현상이에요. | Exactement. C'est un phénomène qui apparaît quand deux sons de fréquences proches se rencontrent. | Right. It's a phenomenon that happens when two sounds with similar frequencies meet.
+@ 민호 | 종이 완벽하게 대칭이 아니라서 그런 소리가 난다고 해요. | On dit que ce son vient du fait que la cloche n'est pas parfaitement symétrique. | They say it sounds like that because the bell isn't perfectly symmetrical.
+@ 루카 | 지금도 직접 칠 수 있어요? 꼭 들어 보고 싶어요. | On peut encore la frapper aujourd'hui ? Je veux absolument l'entendre. | Can you still strike it today? I really want to hear it.
+@ 민호 | 지금은 보호하려고 안 쳐요. 녹음한 소리만 들을 수 있어요. | Aujourd'hui, on ne la frappe plus, pour la protéger. On peut seulement écouter un enregistrement. | These days they don't strike it, to protect it. You can only hear a recording.
+v 종 | cloche | bell
+v 무게 | poids | weight
+v 청동 | bronze | bronze
+v 거푸집 | moule (de fonderie) | casting mold
+v 울리다 | résonner, sonner | to ring, to resonate
+v 맥놀이 | battement (entre deux sons) | beats (acoustics)
+v 대칭 | symétrie | symmetry
+g V-았/었다 V-았/었다 하다 | Deux états qui alternent : 커지다 / 작아지다 → 커졌다 작아졌다 해요 = ça grandit puis diminue, tour à tour.
+g V-(으)ㄹ까요? | Se demander quelque chose à voix haute, faire une supposition : 어떻게 만들었을까요? = comment ont-ils bien pu la fabriquer ?
+g V-(으)려고 | But d'une action, « pour, afin de » : 보호하다 → 보호하려고 안 쳐요 = on ne la frappe pas, pour la protéger.
+q 성덕대왕신종은 언제 완성됐어요? ~ Quand la cloche divine du roi Seongdeok a-t-elle été achevée ? ~ When was the Divine Bell of King Seongdeok completed? | 칠백칠십일 년에 완성됐어요 ~ En 771 ~ In 771 | 천사백사십육 년에 완성됐어요 ~ En 1446 ~ In 1446 | 천구백칠십삼 년에 완성됐어요 ~ En 1973 ~ In 1973
+q 지금은 왜 종을 치지 않아요? ~ Pourquoi ne frappe-t-on plus la cloche aujourd'hui ? ~ Why isn't the bell struck today? | 종을 보호하려고요 ~ Pour la protéger ~ To protect it | 소리가 너무 작아서요 ~ Parce que le son est trop faible ~ Because the sound is too quiet | 종이 깨져서요 ~ Parce qu'elle est cassée ~ Because it's broken
